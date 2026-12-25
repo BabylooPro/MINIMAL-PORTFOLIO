@@ -5,6 +5,12 @@ import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/feature
 import type { Portfolio } from "@/src/types/portfolio";
 
 const experienceContent = {
+	"mihos-lead-engineer": {
+		role: "Lead Engineer",
+		employmentType: "Freiberuflich",
+		location: "Remote, vor Ort",
+		description: "Entwicklung einer KI-Plattform für Vertriebscoaching, die Verkaufsgespräche vor Ort transkribiert und aus Kundeneinwänden Rollenspiele erstellt.",
+	},
 	"muum-software-engineer": {
 		role: "Softwareentwickler",
 		employmentType: "Freiberuflich",
