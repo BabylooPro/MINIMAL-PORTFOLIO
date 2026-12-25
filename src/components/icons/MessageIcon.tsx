@@ -1,18 +1,12 @@
 export function MessageIcon() {
 	return (
-		<svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 24 24">
+		<svg aria-hidden="true" className="size-5.25 shrink-0" fill="none" viewBox="0 0 24 24">
 			<path
-				d="M5 5.5h14v10H9l-4 3v-13Z"
-				stroke="currentColor"
-				strokeLinejoin="round"
-				strokeWidth="1.75"
-			/>
-
-			<path
-				d="M8.5 9.5h7M8.5 12.5h4"
+				d="M2.5 3.5h19v13h-11l-5.5 4v-4H2.5z M7.5 9v2 M12 7v6 M16.5 8.5v3"
 				stroke="currentColor"
 				strokeLinecap="round"
-				strokeWidth="1.75"
+				strokeLinejoin="round"
+				strokeWidth="2"
 			/>
 		</svg>
 	);

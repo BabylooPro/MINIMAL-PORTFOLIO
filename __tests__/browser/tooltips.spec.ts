@@ -1,14 +1,33 @@
 import { expect, test } from "@playwright/test";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
-test("uses a single standard desktop trigger for language tooltips", async ({ page }) => {
+test("shows localized language skills without tooltips", async ({ page }) => {
+	for (const [locale, skills] of [
+		["en", ["Listening", "Speaking", "Writing"]],
+		["fr", ["Écouter", "Parler", "Écrire"]],
+		["de", ["Hören", "Sprechen", "Schreiben"]],
+	] as const) {
+		await page.goto(`/${locale}/`);
+		const section = page.locator('section[aria-labelledby="languages-title"]');
+		await expect(section.locator("button, [data-tooltip]")).toHaveCount(0);
+		const rows = section.locator("ul > li > ul");
+		await expect(rows).toHaveCount(3);
+		for (const [index, labels] of [skills, skills, [skills[0]]].entries()) {
+			const row = rows.nth(index);
+			await expect(row.locator("li")).toHaveText([...labels], { useInnerText: true });
+			await expect(row.locator('svg[aria-hidden="true"]')).toHaveCount(labels.length);
+		}
+	}
+});
+
+test("uses a single standard desktop trigger for footer tooltips", async ({ page }) => {
 	await page.setViewportSize({ width: 1_280, height: 800 });
 	await page.goto("/en/");
 
-	const trigger = page.locator('[data-tooltip-trigger][aria-describedby="language-0-listening"]');
-	const tooltip = page.locator("#language-0-listening");
+	const trigger = page.locator('[data-tooltip-trigger][aria-describedby="footer-version"]');
+	const tooltip = page.locator("#footer-version");
 
-	await expect(trigger).toHaveAttribute("aria-label", "More information");
+	await expect(trigger).toHaveAttribute("aria-label", "Project version");
 	await expect(trigger).not.toHaveAttribute("aria-expanded", /.+/);
 	await expect(tooltip).toHaveAttribute("role", "tooltip");
 	await expect(tooltip.locator("a, button, input, select, textarea")).toHaveCount(0);
@@ -31,7 +50,7 @@ test("uses a single standard desktop trigger for language tooltips", async ({ pa
 	await expect(tooltip).toHaveCSS("opacity", "1");
 });
 
-test("opens language tooltips as toggletips on tablet touch input", async ({ browser }) => {
+test("opens footer tooltips as toggletips on tablet touch input", async ({ browser }) => {
 	const context = await browser.newContext({
 		hasTouch: true,
 		isMobile: true,
@@ -40,8 +59,8 @@ test("opens language tooltips as toggletips on tablet touch input", async ({ bro
 	const page = await context.newPage();
 
 	await page.goto("/en/");
-	const trigger = page.locator('[data-tooltip-trigger][aria-controls="language-0-listening"]');
-	const tooltip = page.locator("#language-0-listening");
+	const trigger = page.locator('[data-tooltip-trigger][aria-controls="footer-version"]');
+	const tooltip = page.locator("#footer-version");
 	await expect(trigger).toBeVisible();
 	await expect(trigger).toHaveAttribute("aria-expanded", "false");
 	await expect(tooltip).toHaveAttribute("role", "status");
@@ -59,7 +78,7 @@ test("opens language tooltips as toggletips on tablet touch input", async ({ bro
 	await context.close();
 });
 
-test("keeps language tooltips inside every touch viewport", async ({ browser }) => {
+test("keeps footer tooltips inside every touch viewport", async ({ browser }) => {
 	for (const { locale, viewport } of [
 		{ locale: "en", viewport: { width: 390, height: 844 } },
 		{ locale: "fr", viewport: { width: 1_125, height: 844 } },
@@ -69,15 +88,15 @@ test("keeps language tooltips inside every touch viewport", async ({ browser }) 
 
 		await page.goto(`/${locale}/`);
 
-		const trigger = page.locator('[data-tooltip-trigger][aria-controls="language-0-writing"]');
+		const trigger = page.locator('[data-tooltip-trigger][aria-controls="footer-version"]');
 		await revealBelowStickyHeader(trigger);
 		await trigger.click();
 
-		const tooltip = page.locator("#language-0-writing");
+		const tooltip = page.locator("#footer-version");
 		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 		await expect(tooltip).toHaveCSS("opacity", "1");
 
-		await expectOverlayStack(page, "#language-0-writing");
+		await expectOverlayStack(page, "#footer-version");
 
 		const bounds = await tooltip.evaluate((element) => {
 			const { left, right } = element.getBoundingClientRect();

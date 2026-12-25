@@ -65,6 +65,12 @@ const skillGroupLabels = {
 	platform: "Plateformes",
 } satisfies LocalizedSkillGroupLabels;
 
+const languageCapabilities = {
+	listening: "Écouter",
+	speaking: "Parler",
+	writing: "Écrire",
+};
+
 export const portfolioFr = {
 	...sharedPortfolioDetails,
 	role: "Ingénieur logiciel | Développeur FullStack | Athlète de montagne",
@@ -72,26 +78,19 @@ export const portfolioFr = {
 	summary: "Un couteau suisse de l’informatique, avec +10 ans d’expérience.\nFreelance et entièrement autodidacte, sans diplôme.",
 	languages: [
 		{
-			label: "Français - Maternelle (C2)",
-			capabilities: {
-				listening: "Compréhension orale",
-				speaking: "Expression orale fluide",
-				writing: "Expression écrite",
-			},
+			label: "Français",
+			level: "Maternelle (C2)",
+			capabilities: languageCapabilities,
 		},
 		{
-			label: "Anglais - Intermédiaire (B1+)",
-			capabilities: {
-				listening: "Compréhension orale",
-				speaking: "Expression orale de niveau intermédiaire",
-				writing: "Expression écrite",
-			},
+			label: "Anglais",
+			level: "Intermédiaire (B1+)",
+			capabilities: languageCapabilities,
 		},
 		{
-			label: "Allemand - Débutant (A1)",
-			capabilities: {
-				listening: "Compréhension orale",
-			},
+			label: "Allemand",
+			level: "Débutant (A1)",
+			capabilities: { listening: languageCapabilities.listening },
 		},
 	],
 	experiences: createLocalizedExperiences(experienceContent),

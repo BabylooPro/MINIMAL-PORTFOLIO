@@ -25,6 +25,7 @@ export type SkillGroup = {
 
 export type Language = {
 	label: string;
+	level: string;
 	capabilities: {
 		listening?: string;
 		speaking?: string;

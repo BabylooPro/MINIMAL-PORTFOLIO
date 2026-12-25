@@ -65,6 +65,12 @@ const skillGroupLabels = {
 	platform: "Platforms",
 } satisfies LocalizedSkillGroupLabels;
 
+const languageCapabilities = {
+	listening: "Listening",
+	speaking: "Speaking",
+	writing: "Writing",
+};
+
 export const portfolioEn = {
 	...sharedPortfolioDetails,
 	role: "Software Engineer | FullStack Developer | Mountain Athlete",
@@ -72,26 +78,19 @@ export const portfolioEn = {
 	summary: "A Swiss Army Knife in tech with +10 years of experience.\nFreelance and entirely self-taught, with no formal degree.",
 	languages: [
 		{
-			label: "French - Native (C2)",
-			capabilities: {
-				listening: "Listening",
-				speaking: "Fluent speaking",
-				writing: "Writing",
-			},
+			label: "French",
+			level: "Native (C2)",
+			capabilities: languageCapabilities,
 		},
 		{
-			label: "English - Intermediate (B1+)",
-			capabilities: {
-				listening: "Listening",
-				speaking: "Intermediate speaking",
-				writing: "Writing",
-			},
+			label: "English",
+			level: "Intermediate (B1+)",
+			capabilities: languageCapabilities,
 		},
 		{
-			label: "German - Beginner (A1)",
-			capabilities: {
-				listening: "Listening",
-			},
+			label: "German",
+			level: "Beginner (A1)",
+			capabilities: { listening: languageCapabilities.listening },
 		},
 	],
 	experiences: createLocalizedExperiences(experienceContent),
