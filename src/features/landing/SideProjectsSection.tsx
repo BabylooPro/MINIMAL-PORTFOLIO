@@ -48,12 +48,8 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 											</span>
 										) : null}
 
-										{project.primaryLanguage && project.topics.length > 0 ? (<>
-											<span className="sr-only">, </span>
-											<span aria-hidden="true"> • </span>
-										</>) : null}
-
-										{project.topics.join(" • ")}
+										{project.primaryLanguage && project.topics.length > 0 ? ", " : null}
+										{project.topics.join(", ")}
 									</p>
 								) : (
 									<div aria-hidden="true" />
