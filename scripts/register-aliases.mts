@@ -1,3 +1,5 @@
-import { register } from "node:module";
+import { registerHooks } from "node:module";
 
-register("./alias-loader.mts", import.meta.url);
+import { resolve } from "./alias-loader.mts";
+
+registerHooks({ resolve });
