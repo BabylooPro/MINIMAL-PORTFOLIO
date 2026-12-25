@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { performanceBudget } from "@/config/performance-budget.mts";
 import { rootUrl } from "@/config/site.mts";
@@ -37,20 +38,16 @@ const builtAssetPaths = [
 ].filter((assetPath) => assetPath !== undefined);
 if (builtAssetPaths.length !== 2) throw new Error("The built homepage must reference a hashed stylesheet and a hashed site controller.");
 
-async function fetchPublished(url, isPublished, describeFailure) {
-	const attempts = 12;
+async function fetchPublished(url, isPublished, describeFailure, attempt = 1): Promise<{ response: Response; body: string }> {
+	const maxAttempts = 12;
+	const response = await fetch(url, { redirect: "manual", cache: "no-store" });
+	const body = await response.text();
 
-	for (let attempt = 1; attempt <= attempts; attempt += 1) {
-		const response = await fetch(url, { redirect: "manual", cache: "no-store" });
-		const body = await response.text();
+	if (isPublished(response, body)) return { response, body };
+	if (attempt === maxAttempts) throw new Error(`${describeFailure(response)} Gave up after ${maxAttempts} attempts.`);
 
-		if (isPublished(response, body)) return { response, body };
-		if (attempt === attempts) throw new Error(`${describeFailure(response)} Gave up after ${attempts} attempts.`);
-
-		await new Promise((resolve) => setTimeout(resolve, 5_000));
-	}
-
-	throw new Error("Unreachable.");
+	await delay(5_000);
+	return fetchPublished(url, isPublished, describeFailure, attempt + 1);
 }
 
 const { response: homepageResponse, body: homepageHtml } = await fetchPublished(
@@ -73,7 +70,7 @@ for (const [, scriptSource] of homepageHtml.matchAll(/<script\b[^>]*\bsrc=["']([
 	if (!allowedScriptOrigins.has(scriptOrigin)) throw new Error(`The deployed homepage loads a script from an unexpected origin: ${scriptSource}.`);
 }
 
-for (const assetPath of builtAssetPaths) {
+await Promise.all(builtAssetPaths.map(async (assetPath) => {
 	const { response: assetResponse } = await fetchPublished(
 		new URL(assetPath, siteUrl),
 		(response) => response.ok,
@@ -81,7 +78,8 @@ for (const assetPath of builtAssetPaths) {
 	);
 
 	requireHeader(assetResponse, "cache-control", "immutable");
-}
+}));
+
 const mediaSourceMatch = /<source src="([^"]+)" type="video\/mp4"/u.exec(homepageHtml);
 if (!mediaSourceMatch?.[1]) throw new Error("The homepage does not contain a Proof Work MP4 source.");
 
@@ -96,8 +94,8 @@ const localizedNotFoundChecks = [
 	...locales.map((locale) => ({ locale, pathname: `/${locale}/missing-cloudflare-check` })),
 ];
 
-for (const { locale, pathname } of localizedNotFoundChecks) {
-	await requireLocalizedNotFound(pathname, getDictionary(locale).messages.notFound.title);
-}
+await Promise.all(localizedNotFoundChecks.map(({ locale, pathname }) =>
+	requireLocalizedNotFound(pathname, getDictionary(locale).messages.notFound.title),
+));
 
 console.log(`Cloudflare deployment verified: ${siteUrl.origin}`);

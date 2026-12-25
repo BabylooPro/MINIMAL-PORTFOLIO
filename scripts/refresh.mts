@@ -14,15 +14,17 @@ try {
 
 	if (taskPaths.length === 0) throw new Error("No refresh tasks were found.");
 
-	for (const taskPath of taskPaths) {
+	const messages = await Promise.all(taskPaths.map(async (taskPath) => {
 		const task = await import(pathToFileURL(taskPath).href);
 		if (typeof task.label !== "string" || typeof task.refresh !== "function") throw new TypeError(`Refresh task ${path.basename(taskPath)} must export a label and refresh function.`);
 
 		const result = await task.refresh({ projectDirectory });
 		const source = result && typeof result === "object" && "source" in result && typeof result.source === "string" ? ` from ${result.source}` : "";
 
-		console.log(`${task.label} refreshed${source}.`);
-	}
+		return `${task.label} refreshed${source}.`;
+	}));
+
+	console.log(messages.join("\n"));
 } catch (error) {
 	console.error(error instanceof Error ? error.message : String(error));
 	process.exitCode = 1;
