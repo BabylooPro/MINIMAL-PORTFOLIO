@@ -69,7 +69,7 @@ export const portfolioDe = {
 	...sharedPortfolioDetails,
 	role: "Softwareentwickler | FullStack-Entwickler | Bergsportler",
 	location: "Moudon, Waadt, Schweiz",
-	summary: "Ein Schweizer Taschenmesser-Entwickler mit 10 Jahren Erfahrung als Freiberufler.\nVollständig autodidaktisch, ohne formalen Abschluss.",
+	summary: "Ein Schweizer Taschenmesser der IT mit +10 Jahren Erfahrung.\nFreelancer und Autodidakt, ganz ohne formalen Abschluss.",
 	languages: [
 		{
 			label: "Französisch - Muttersprache (C2)",

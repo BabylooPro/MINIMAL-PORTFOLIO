@@ -69,7 +69,7 @@ export const portfolioFr = {
 	...sharedPortfolioDetails,
 	role: "Ingénieur logiciel | Développeur FullStack | Athlète de montagne",
 	location: "Moudon, Vaud, Suisse",
-	summary: "Un développeur couteau suisse avec 10 ans d’expérience en freelance.\nEntièrement autodidacte, sans diplôme formel.",
+	summary: "Un couteau suisse de l’informatique, avec +10 ans d’expérience.\nFreelance et entièrement autodidacte, sans diplôme.",
 	languages: [
 		{
 			label: "Français - Maternelle (C2)",

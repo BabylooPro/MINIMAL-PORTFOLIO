@@ -69,7 +69,7 @@ export const portfolioEn = {
 	...sharedPortfolioDetails,
 	role: "Software Engineer | FullStack Developer | Mountain Athlete",
 	location: "Moudon, Vaud, Switzerland",
-	summary: "A Swiss Army knife developer with 10 years of freelance experience.\nEntirely self-taught, with no formal degree.",
+	summary: "A Swiss Army Knife in tech with +10 years of experience.\nFreelance and entirely self-taught, with no formal degree.",
 	languages: [
 		{
 			label: "French - Native (C2)",
