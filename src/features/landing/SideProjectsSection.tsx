@@ -63,15 +63,13 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 									{content.createdLabel} {createdAt}
 								</p>
 
-								<p className="mt-3 pb-5 text-sm font-medium text-(--foreground-color)">
+								<p className="mt-3 flex items-center pb-5 text-sm font-medium text-(--foreground-color)">
 									<ExternalLink className="inline-flex hover:underline focus-visible:underline" href={project.repositoryUrl}>
 										{content.repositoryLabel}
 									</ExternalLink>
 
 									{project.homepageUrl ? (<>
-										<span aria-hidden="true" className="text-(--muted-color)">
-											{" • "}
-										</span>
+										<span aria-hidden="true" className="mx-1 h-3 w-px bg-(--border-color)" />
 
 										<ExternalLink className="inline-flex hover:underline focus-visible:underline" href={project.homepageUrl}>
 											{content.liveDemoLabel}
