@@ -19,7 +19,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				aria-expanded="false"
 				aria-label={label}
 				className={[
-					"flex size-6 items-center justify-center rounded-full text-(--muted-color) hover:text-(--foreground-color)",
+					"flex size-6 items-center justify-center text-(--muted-color) hover:text-(--foreground-color)",
 					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 				].join(" ")}
 				data-popover-trigger
@@ -38,7 +38,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				className={[
 					// BASE STYLING
 					"fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
-					"rounded-md border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
+					"border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
 					// DESKTOP/HOVER+POINTER OVERRIDES
 					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:absolute",
 					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:top-full",
@@ -55,7 +55,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				<button
 					aria-label={getDictionary(locale).messages.labels.close}
 					className={[
-						"absolute right-2 top-2 flex size-6 items-center justify-center rounded-sm text-lg leading-none text-(--muted-color)",
+						"absolute right-2 top-2 flex size-6 items-center justify-center text-lg leading-none text-(--muted-color)",
 						"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden",
 						"hover:text-(--foreground-color) focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 					].join(" ")}

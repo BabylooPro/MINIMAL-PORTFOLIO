@@ -62,7 +62,7 @@ function VideoPreviewButton({ direction, label, positionClassName, video }: Read
 				// PREVIEW CARD LAYOUT
 				"absolute top-1/2 z-0 aspect-square w-[min(42vw,12rem,45svh)] -translate-y-1/2 overflow-hidden sm:w-[min(52vw,15rem,45svh)]",
 				// PREVIEW CARD SURFACE
-				"rounded-lg border border-(--border-color) bg-black p-0",
+				"border border-(--border-color) bg-black p-0",
 				// POINTER AND KEYBOARD FEEDBACK
 				"cursor-pointer opacity-70 transition-[opacity,scale] hover:scale-[1.1] hover:opacity-100",
 				"focus-visible:scale-[1.1] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:-outline-offset-2",
@@ -149,12 +149,12 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 							// CENTERED ACTIVE CARD
 							"absolute left-1/2 top-1/2 z-10 w-[min(56vw,17rem,60svh)] -translate-x-1/2 -translate-y-1/2 sm:w-[min(72vw,22rem,60svh)]",
 							// CARD SURFACE
-							"relative aspect-square rounded-lg border border-transparent",
-							"after:pointer-events-none after:absolute after:-inset-px after:z-10 after:rounded-[inherit] after:border after:border-(--border-color)",
+							"relative aspect-square border border-transparent",
+							"after:pointer-events-none after:absolute after:-inset-px after:z-10 after:border after:border-(--border-color)",
 						].join(" ")}
 						data-proof-work-active-card
 					>
-						<div className="absolute -inset-px overflow-hidden rounded-lg bg-black">
+						<div className="absolute -inset-px overflow-hidden bg-black">
 							<img
 								alt=""
 								aria-hidden="true"
@@ -170,7 +170,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 								data-proof-work-transition-loader
 								hidden
 							>
-								<span className="size-20 animate-spin rounded-full border-[3px] border-white border-t-transparent motion-reduce:animate-none" />
+								<span className="size-20 animate-spin border-[3px] border-white border-t-transparent motion-reduce:animate-none" />
 							</div>
 
 							<video

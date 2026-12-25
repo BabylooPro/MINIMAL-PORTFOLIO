@@ -27,7 +27,7 @@ export function NotFoundPage({ dictionary, locale }: Readonly<NotFoundPageProps>
 					<a
 						className={[
 							// BASE
-							"mt-6 inline-flex rounded-md px-4 py-2 border border-(--border-color) bg-(--background-color)",
+							"mt-6 inline-flex px-4 py-2 border border-(--border-color) bg-(--background-color)",
 							// TYPOGRAPHY
 							"text-sm font-medium text-(--foreground-color)",
 							// EFFECTS

@@ -15,7 +15,7 @@ export function Tooltip({ children, id, trigger, triggerClassName, triggerLabel 
 				aria-describedby={id}
 				aria-label={triggerLabel}
 				className={[
-					triggerClassName ?? "flex size-6 items-center justify-center rounded-full text-(--muted-color) hover:text-(--foreground-color)",
+					triggerClassName ?? "flex size-6 items-center justify-center text-(--muted-color) hover:text-(--foreground-color)",
 					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 				].join(" ")}
 				data-tooltip-trigger
@@ -29,7 +29,7 @@ export function Tooltip({ children, id, trigger, triggerClassName, triggerLabel 
 				className={[
 					// BASE STYLING
 					"fixed left-(--tooltip-left,50%) top-(--tooltip-top,50%) z-30 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto",
-					"rounded-md border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
+					"border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
 					// TOOLTIP PLACEMENT
 					"data-[tooltip-placement=above]:-translate-y-full",
 					// HIDDEN STYLES AND TRANSITIONS
