@@ -25,7 +25,7 @@ function resolveAlias(specifier) {
 	return target;
 }
 
-export async function resolve(specifier, context, nextResolve) {
+export function resolve(specifier, context, nextResolve) {
 	const target = resolveAlias(specifier);
 	if (!target) return nextResolve(specifier, context);
 	return { shortCircuit: true, url: pathToFileURL(target).href };

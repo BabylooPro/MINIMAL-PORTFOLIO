@@ -136,10 +136,10 @@ async function validateJavaScriptOutput(files, allowedJavaScriptFiles) {
 		throw new Error("The production build contains unexpected JavaScript assets.");
 	}
 
-	for (const filePath of javascriptFiles) {
+	await Promise.all(javascriptFiles.map(async (filePath) => {
 		const source = await readFile(filePath, "utf8");
 		if (/react-dom|react-jsx-runtime|createRoot|hydrateRoot/i.test(source)) throw new Error(`The React runtime is still shipped in ${path.basename(filePath)}.`);
-	}
+	}));
 }
 
 function validateSitemapUrls(renderedPages, sitemap) {
