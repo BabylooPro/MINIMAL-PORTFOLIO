@@ -32,7 +32,7 @@ export function PrivacySection({ content, email }: Readonly<PrivacySectionProps>
 			<LegalSection description={content.contactDescription} id="privacy-contact-title" title={content.contactTitle}>
 				<ContactEmail email={email} />
 
-				<ExternalLink className="mt-1 block w-fit underline underline-offset-2" href={privacyPolicyUrls.google}>
+				<ExternalLink className="mt-1 flex w-fit underline underline-offset-2" href={privacyPolicyUrls.google}>
 					{content.emailProviderPrivacyPolicyLabel}
 				</ExternalLink>
 			</LegalSection>

@@ -64,7 +64,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 								</p>
 
 								<p className="mt-3 pb-5 text-sm font-medium text-(--foreground-color)">
-									<ExternalLink className="hover:underline focus-visible:underline" href={project.repositoryUrl}>
+									<ExternalLink className="inline-flex hover:underline focus-visible:underline" href={project.repositoryUrl}>
 										{content.repositoryLabel}
 									</ExternalLink>
 
@@ -73,7 +73,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 											{" • "}
 										</span>
 
-										<ExternalLink className="hover:underline focus-visible:underline" href={project.homepageUrl}>
+										<ExternalLink className="inline-flex hover:underline focus-visible:underline" href={project.homepageUrl}>
 											{content.liveDemoLabel}
 										</ExternalLink>
 									</>) : null}
