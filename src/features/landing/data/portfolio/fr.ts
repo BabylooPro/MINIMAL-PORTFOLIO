@@ -67,7 +67,7 @@ const skillGroupLabels = {
 
 export const portfolioFr = {
 	...sharedPortfolioDetails,
-	role: "Ingénieur logiciel | Développeur full-stack | Athlète de montagne",
+	role: "Ingénieur logiciel | Développeur FullStack | Athlète de montagne",
 	location: "Moudon, Vaud, Suisse",
 	summary: "Un développeur couteau suisse avec 10 ans d’expérience en freelance.\nEntièrement autodidacte, sans diplôme formel.",
 	languages: [
