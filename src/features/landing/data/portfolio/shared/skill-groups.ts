@@ -39,7 +39,7 @@ const sharedSkillGroups = [
 	},
 	{
 		id: "game-development",
-		skills: [["Unity", "unity"], ["Three.js", "threejs"], ["Blender", "blender"], ["Lua", "lua"], ["SQF", "script"]],
+		skills: [["Unity", "unity"], ["Three.js", "threejs"], ["Blender", "blender"], ["Lua", "lua"], ["SQF Syntax", "script"]],
 	},
 	{
 		id: "platform",
