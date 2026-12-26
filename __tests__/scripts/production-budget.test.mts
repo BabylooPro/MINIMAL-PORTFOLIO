@@ -131,6 +131,8 @@ test("discovers every expected generated HTML page and applies its individual bu
 		validation.checks.filter((check) => check.section === "HTML" || check.section === "Secondary HTML").length,
 		performanceBudget.html.expectedOutputPaths.length,
 	);
+	assert.equal(validation.checks.find((check) => check.id === "html-fr/index.html")?.maximum, performanceBudget.html.maximumGzipBytesByPath["fr/index.html"]);
+	assert.equal(validation.checks.find((check) => check.id === "html-fr/legal/index.html")?.maximum, performanceBudget.html.maximumGzipBytesPerPage);
 });
 
 test("fails a metric that exceeds its configured budget", async (t) => {
@@ -217,6 +219,14 @@ test("reports every relaxed budget value and ignores tightened ones", () => {
 		{ path: "css.maximumGzipBytes", baseline: performanceBudget.css.maximumGzipBytes, current: performanceBudget.css.maximumGzipBytes + 1 },
 		{ path: "architecture.expectedClientHydration", baseline: false, current: true },
 		{ path: "architecture.allowedRuntimeOrigins", baseline: null, current: "https://cdn.example.test" },
+	]);
+});
+
+test("compares new page limits to the previous default", () => {
+	const baseline = { html: { maximumGzipBytesPerPage: 100 } };
+	const current = { html: { ...baseline.html, maximumGzipBytesByPath: { "fr/index.html": 120, "en/index.html": 95 } } };
+	assert.deepEqual(getBudgetIncreases(baseline, current), [
+		{ path: "html.maximumGzipBytesByPath.fr/index.html", baseline: 100, current: 120 },
 	]);
 });
 

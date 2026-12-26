@@ -19,9 +19,9 @@ export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProp
 				{skillGroups.map(({ id, label, skills }) => (
 					<div key={id} className="sm:col-span-full sm:grid sm:grid-cols-subgrid">
 						<dt className="font-semibold text-(--foreground-color)">{label}</dt>
-						<dd className="mt-1 flex gap-1.5 sm:mt-0">
+						<dd className="mt-1 flex min-w-0 gap-1.5 sm:mt-0">
 							<span aria-hidden="true" className="my-1 w-px shrink-0 bg-(--border-color)" />
-							<SkillList items={skills} />
+							<SkillList items={skills} expandAcronyms className="min-w-0 origin-left sm:whitespace-nowrap" />
 						</dd>
 					</div>
 				))}

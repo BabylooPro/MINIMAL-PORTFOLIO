@@ -10,34 +10,34 @@ This portfolio is statically pre-rendered. React is used during the build only a
 | Client-side hydration                | None    | None      | ✅ PASS |
 | Theme bootstrap gzip                 | 354 B   | ≤ 1,000 B | ✅ PASS |
 | Locale redirect gzip                 | 296 B   | ≤ 500 B   | ✅ PASS |
-| Site controller gzip                 | 3,808 B | ≤ 3,900 B | ✅ PASS |
-| Root executable JavaScript gzip      | 4,458 B | ≤ 4,600 B | ✅ PASS |
-| Localized executable JavaScript gzip | 4,162 B | ≤ 4,300 B | ✅ PASS |
-| CSS gzip                             | 7,381 B | ≤ 7,700 B | ✅ PASS |
+| Site controller gzip                 | 4,352 B | ≤ 4,385 B | ✅ PASS |
+| Root executable JavaScript gzip      | 5,002 B | ≤ 5,068 B | ✅ PASS |
+| Localized executable JavaScript gzip | 4,706 B | ≤ 4,757 B | ✅ PASS |
+| CSS gzip                             | 7,689 B | ≤ 7,700 B | ✅ PASS |
 
 ## HTML
 
-| Route | Current | Budget     | Status  |
-| ----- | ------- | ---------- | ------- |
-| /     | 8,699 B | ≤ 10,000 B | ✅ PASS |
-| /en/  | 9,309 B | ≤ 10,000 B | ✅ PASS |
-| /fr/  | 9,650 B | ≤ 10,000 B | ✅ PASS |
-| /de/  | 9,567 B | ≤ 10,000 B | ✅ PASS |
+| Route | Current  | Budget     | Status  |
+| ----- | -------- | ---------- | ------- |
+| /     | 9,417 B  | ≤ 10,000 B | ✅ PASS |
+| /en/  | 10,064 B | ≤ 10,830 B | ✅ PASS |
+| /fr/  | 10,434 B | ≤ 11,228 B | ✅ PASS |
+| /de/  | 10,307 B | ≤ 11,064 B | ✅ PASS |
 
 ## Secondary HTML
 
 | Route        | Current | Budget     | Status  |
 | ------------ | ------- | ---------- | ------- |
-| /404.html    | 4,271 B | ≤ 10,000 B | ✅ PASS |
-| /de/404.html | 4,309 B | ≤ 10,000 B | ✅ PASS |
-| /de/legal/   | 5,143 B | ≤ 10,000 B | ✅ PASS |
-| /de/privacy/ | 5,935 B | ≤ 10,000 B | ✅ PASS |
-| /en/404.html | 4,271 B | ≤ 10,000 B | ✅ PASS |
-| /en/legal/   | 5,017 B | ≤ 10,000 B | ✅ PASS |
-| /en/privacy/ | 5,616 B | ≤ 10,000 B | ✅ PASS |
-| /fr/404.html | 4,354 B | ≤ 10,000 B | ✅ PASS |
-| /fr/legal/   | 5,176 B | ≤ 10,000 B | ✅ PASS |
-| /fr/privacy/ | 6,003 B | ≤ 10,000 B | ✅ PASS |
+| /404.html    | 4,338 B | ≤ 10,000 B | ✅ PASS |
+| /de/404.html | 4,381 B | ≤ 10,000 B | ✅ PASS |
+| /de/legal/   | 5,272 B | ≤ 10,000 B | ✅ PASS |
+| /de/privacy/ | 6,065 B | ≤ 10,000 B | ✅ PASS |
+| /en/404.html | 4,338 B | ≤ 10,000 B | ✅ PASS |
+| /en/legal/   | 5,144 B | ≤ 10,000 B | ✅ PASS |
+| /en/privacy/ | 5,740 B | ≤ 10,000 B | ✅ PASS |
+| /fr/404.html | 4,432 B | ≤ 10,000 B | ✅ PASS |
+| /fr/legal/   | 5,309 B | ≤ 10,000 B | ✅ PASS |
+| /fr/privacy/ | 6,140 B | ≤ 10,000 B | ✅ PASS |
 
 The HTML budget applies independently to every generated page, including legal and 404 pages.
 

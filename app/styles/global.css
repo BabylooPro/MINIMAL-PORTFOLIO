@@ -107,6 +107,14 @@ main > * {
 	overflow-x: clip;
 }
 
+/* Searchable hidden content needs a box that supports size containment. */
+@supports (content-visibility: hidden) {
+	abbr [hidden="until-found"] {
+		display: block;
+		content-visibility: hidden;
+	}
+}
+
 @media (width >= 40rem) {
 	[data-header-morph="avatar"] {
 		translate: 0 calc(var(--header-morph) * 0.5rem);

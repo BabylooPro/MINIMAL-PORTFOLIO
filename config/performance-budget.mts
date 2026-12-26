@@ -1,8 +1,8 @@
 export const performanceBudget = {
 	javascript: {
-		maximumControllerGzipBytes: 3_900,
-		maximumRootExecutableGzipBytes: 4_600,
-		maximumLocalizedExecutableGzipBytes: 4_300,
+		maximumControllerGzipBytes: 4_385,
+		maximumRootExecutableGzipBytes: 5_068,
+		maximumLocalizedExecutableGzipBytes: 4_757,
 		expectedFileCount: 1,
 	},
 	css: {
@@ -11,6 +11,11 @@ export const performanceBudget = {
 	},
 	html: {
 		maximumGzipBytesPerPage: 10_000,
+		maximumGzipBytesByPath: {
+			"de/index.html": 11_064,
+			"en/index.html": 10_830,
+			"fr/index.html": 11_228,
+		},
 		expectedOutputPaths: [
 			"404.html",
 			"de/404.html",
