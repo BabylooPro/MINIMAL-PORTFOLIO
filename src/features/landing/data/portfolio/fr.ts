@@ -56,10 +56,10 @@ const experienceContent = {
 } satisfies LocalizedExperienceContent;
 
 const skillGroupLabels = {
-	"programming-languages": "Langages de programmation",
+	"programming-languages": "Langages de Programmation",
 	backend: "Backend",
 	frontend: "Frontend",
-	databases: "Bases de données",
+	databases: "Bases de Données",
 	"devops-cloud": "DevOps et cloud",
 	practices: "Pratiques",
 	platform: "Plateformes",
