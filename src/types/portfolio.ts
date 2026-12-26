@@ -28,6 +28,7 @@ export type Language = {
 	level: string;
 	capabilities: {
 		listening?: string;
+		reading?: string;
 		speaking?: string;
 		writing?: string;
 	};

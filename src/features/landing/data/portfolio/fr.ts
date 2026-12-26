@@ -24,7 +24,7 @@ export const portfolioFr = {
 		{
 			label: "Allemand",
 			level: "Débutant (A1)",
-			capabilities: { listening: languageCapabilities().listening },
+			capabilities: receptiveCapabilities(),
 		},
 	],
 	experiences: createLocalizedExperiences(experienceContent()),
@@ -42,9 +42,16 @@ function skillGroupLabels() {
 	} satisfies LocalizedSkillGroupLabels;
 }
 
-function languageCapabilities() {
+function receptiveCapabilities() {
 	return {
 		listening: "Écouter",
+		reading: "Lire",
+	};
+}
+
+function languageCapabilities() {
+	return {
+		...receptiveCapabilities(),
 		speaking: "Parler",
 		writing: "Écrire",
 	};

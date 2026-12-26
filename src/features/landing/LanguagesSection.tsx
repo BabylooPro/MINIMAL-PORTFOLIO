@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { BookOpenIcon } from "@/src/components/icons/BookOpenIcon";
 import { EarIcon } from "@/src/components/icons/EarIcon";
 import { MessageIcon } from "@/src/components/icons/MessageIcon";
 import { PencilIcon } from "@/src/components/icons/PencilIcon";
@@ -16,6 +17,7 @@ type LanguageCapability = keyof Language["capabilities"];
 
 const capabilityDefinitions = [
 	{ id: "listening", Icon: EarIcon },
+	{ id: "reading", Icon: BookOpenIcon },
 	{ id: "speaking", Icon: MessageIcon },
 	{ id: "writing", Icon: PencilIcon },
 ] as const satisfies readonly { id: LanguageCapability; Icon: ComponentType }[];

@@ -3,16 +3,16 @@ import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
 test("shows localized language skills without tooltips", async ({ page }) => {
 	for (const [locale, skills] of [
-		["en", ["Listening", "Speaking", "Writing"]],
-		["fr", ["Écouter", "Parler", "Écrire"]],
-		["de", ["Hören", "Sprechen", "Schreiben"]],
+		["en", ["Listening", "Reading", "Speaking", "Writing"]],
+		["fr", ["Écouter", "Lire", "Parler", "Écrire"]],
+		["de", ["Hören", "Lesen", "Sprechen", "Schreiben"]],
 	] as const) {
 		await page.goto(`/${locale}/`);
 		const section = page.locator('section[aria-labelledby="languages-title"]');
 		await expect(section.locator("button, [data-tooltip]")).toHaveCount(0);
 		const rows = section.locator("ul > li > ul");
 		await expect(rows).toHaveCount(3);
-		for (const [index, labels] of [skills, skills, [skills[0]]].entries()) {
+		for (const [index, labels] of [skills, skills, skills.slice(0, 2)].entries()) {
 			const row = rows.nth(index);
 			await expect(row.locator("li")).toHaveCount(labels.length);
 			await expect(row).toHaveText(labels.join(", "), { useInnerText: true });
