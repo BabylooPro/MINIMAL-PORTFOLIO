@@ -26,9 +26,10 @@ export const enMessages = {
 	},
 	proofWork: {
 		tooltipLabel: "About Proof of Work",
-		description: "Real development sessions where I write the code myself, condensed into ultra-fast timelapses. I use little to no AI in them, just to relive the good old days :)\n\nSlower versions are available on my YouTube channel.",
-		postscript: "P.S. Outside these videos, I do use agentic AI to move faster, but never to “vibe code”. I stay in charge of the thinking, architecture, code, and technical decisions.",
-		summary: "Timelapses of real development sessions.",
+		description: "Coding the old-fashioned way, with little or no AI.\nSlower versions on YouTube.",
+		postscript: "PS: Off camera, AI agents speed up development. Vibe coding, meanwhile, is still waiting for its pull request to be approved.",
+		summary: "Coding sessions in time-lapse.",
+		play: "Play",
 		previousVideo: "Previous video",
 		video: "Timelapse",
 		nextVideo: "Next video",

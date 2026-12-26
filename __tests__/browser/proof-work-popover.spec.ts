@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
 test("keeps the mobile Proof Work popover above the sticky header and restores focus", async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 350 });
+	await page.setViewportSize({ width: 390, height: 250 });
 	await page.goto("/en/");
 
 	const trigger = page.locator("[data-popover-trigger]");
@@ -110,7 +110,7 @@ test("keeps the header details sharp behind the desktop Proof Work popover", asy
 	await page.setViewportSize({ width: 1_280, height: 800 });
 	await page.goto("/en/");
 
-	await page.locator("[data-popover-trigger]").hover();
+	await page.locator("[data-popover-trigger]").click();
 
 	await expect(page.locator("#proof-work")).toBeVisible();
 	await expect(page.locator("[data-header-details-backdrop]")).toBeHidden();
@@ -123,7 +123,7 @@ test("localizes the Proof Work popover close action", async ({ page }) => {
 	}
 });
 
-test("keeps the desktop Proof Work popover hoverable below the sticky header", async ({ page }) => {
+test("temporarily shows the desktop Proof Work popover on hover and pins it on click", async ({ page }) => {
 	await page.setViewportSize({ width: 1_280, height: 800 });
 	await page.goto("/en/");
 
@@ -137,14 +137,33 @@ test("keeps the desktop Proof Work popover hoverable below the sticky header", a
 	await expect(popover).toBeVisible();
 	await popover.hover();
 	await page.clock.fastForward(200);
-	await expect(popover).toBeVisible();
+	await expect(popover.getByRole("link", { name: "YouTube" })).toHaveAttribute("href", /youtube\.com\//);
 
 	await page.mouse.move(0, 0);
 	await page.clock.fastForward(150);
 	await expect(popover).toBeHidden();
-
-	await trigger.evaluate((element) => (element as HTMLButtonElement).focus());
+	await trigger.hover();
+	await page.clock.fastForward(300);
 	await expect(popover).toBeVisible();
+	await trigger.click();
+	await page.mouse.move(0, 0);
+	await page.clock.fastForward(400);
+	await expect(popover).toBeVisible();
+
+	await trigger.click();
+	await page.clock.fastForward(400);
+	await expect(popover).toBeHidden();
+	await trigger.click();
+	await page.mouse.click(0, 0);
+	await expect(popover).toBeHidden();
+	await trigger.focus();
+	await page.keyboard.press("Enter");
+	await expect(popover).toBeVisible();
+	await popover.getByRole("link").focus();
+	await page.keyboard.press("Escape");
+	await expect(trigger).toBeFocused();
+	await expect(popover).toBeHidden();
+	await trigger.click();
 	await expect(trigger).not.toHaveAttribute("aria-haspopup", /.+/);
 	await expect(trigger).toHaveAttribute("aria-expanded", "true");
 	await expect(popover.getByRole("button", { name: "Close" })).toBeHidden();

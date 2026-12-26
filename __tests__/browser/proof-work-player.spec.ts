@@ -17,9 +17,11 @@ test("updates the Proof Work carousel and exposes pause controls for reduced mot
 	await page.locator('[data-proof-work-direction="next"]').click();
 
 	await expect(player).toHaveAttribute("aria-label", "Timelapse 2");
+	await expect(page.locator("[aria-live] > .sr-only")).toHaveText("Video 2 of 6");
+	expect(await player.evaluate((video) => video.closest(".reel")?.getAnimations({ subtree: true }).some((animation) => animation instanceof CSSTransition))).toBe(false);
 	await expect(player.locator("source")).toHaveAttribute("src", `${mediaOrigin}/videos/timelapse/2.mp4`);
 	await expect(player).toHaveAttribute("poster", /\/videos\/timelapse\/previews\/2\.avif$/);
-	await expect(page.locator("[data-proof-work-counter]")).toHaveText("Video 2 of 6");
+	await expect(page.locator("[data-proof-work-counter]")).toHaveText("02/06");
 
 	await expect
 		.poll(() =>
@@ -55,11 +57,14 @@ test("recovers the Proof Work player after a rejected autoplay request", async (
 
 	await player.scrollIntoViewIfNeeded();
 	await expect.poll(isPaused).toBe(true);
+	const play = page.getByRole("button", { name: "Play", exact: true });
+	await expect(play).toBeVisible();
 
 	await page.evaluate(() => (window as unknown as { allowProofWorkPlayback: () => void }).allowProofWorkPlayback());
 	await page.keyboard.press("Escape");
 
 	await expect.poll(isPaused).toBe(false);
+	await expect(play).toBeHidden();
 });
 
 test("reveals Proof Work pause controls on tap while autoplaying on touch", async ({ browser }) => {
@@ -109,7 +114,7 @@ test("hides Proof Work controls again once the visitor switches clips", async ({
 	if (!box) throw new Error("The Proof Work next control must be laid out.");
 	await page.touchscreen.tap(box.x + box.width - 20, box.y + box.height / 2);
 
-	await expect(page.locator("[data-proof-work-counter]")).toHaveText("Video 2 of 6");
+	await expect(page.locator("[data-proof-work-counter]")).toHaveText("02/06");
 	await expect(player).toHaveJSProperty("controls", false);
 
 	await player.tap();
@@ -224,7 +229,32 @@ test("does not resume a Proof Work clip the visitor paused", async ({ page }) =>
 	await expect.poll(() => player.evaluate((element) => (element as HTMLVideoElement).paused)).toBe(true);
 });
 
-test("advances the Proof Work carousel when a clip ends", async ({ page }) => {
+test("preserves the Proof Work audio preference across manual clip changes", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 950 });
+	await page.goto("/en/");
+
+	const player = page.locator("video[data-proof-work-player]");
+	await expect(player).toHaveJSProperty("paused", false);
+	await expect(player).toHaveJSProperty("muted", true);
+	await player.evaluate((video: HTMLVideoElement) => {
+		video.muted = false;
+		video.volume = 0.4;
+	});
+
+	await page.locator('[data-proof-work-direction="next"]').click();
+	await expect(player).toHaveAttribute("aria-label", "Timelapse 2");
+	await expect(player).toHaveJSProperty("paused", false);
+	await expect(player).toHaveJSProperty("muted", false);
+	await expect(player).toHaveJSProperty("volume", 0.4);
+
+	await player.evaluate((video: HTMLVideoElement) => { video.muted = true });
+	await page.locator('[data-proof-work-direction="previous"]').click();
+	await expect(player).toHaveAttribute("aria-label", "Timelapse 1");
+	await expect(player).toHaveJSProperty("paused", false);
+	await expect(player).toHaveJSProperty("muted", true);
+});
+
+test("advances the Proof Work carousel with sound when an unmuted clip ends", async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto("/en/");
 
@@ -238,13 +268,15 @@ test("advances the Proof Work carousel when a clip ends", async ({ page }) => {
 			new Promise<void>((resolve) => {
 				const video = element as HTMLVideoElement;
 				video.addEventListener("ended", () => resolve(), { once: true });
+				video.muted = false;
 				video.currentTime = Math.max(0, video.duration - 0.2);
 			}),
 	);
 
-	await expect(page.locator("[data-proof-work-counter]")).toHaveText("Video 2 of 6");
+	await expect(page.locator("[data-proof-work-counter]")).toHaveText("02/06");
 	await expect.poll(currentSource, { timeout: 20_000 }).toContain("/videos/timelapse/2.mp4");
 	await expect.poll(isPaused, { timeout: 20_000 }).toBe(false);
+	await expect(player).toHaveJSProperty("muted", false);
 });
 
 test("keeps the Proof Work clip playing after the visitor presses the native play button", async ({ page }) => {
@@ -315,8 +347,8 @@ test("restores a visible Proof Work player when a clip fails to load", async ({ 
 
 	await page.locator('[data-proof-work-direction="next"]').click();
 
-	await expect.poll(() => player.evaluate((element) => element.dataset.loading)).toBeUndefined();
-	expect(await player.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
+	await expect(player).toHaveAttribute("aria-label", "Timelapse 2");
+	await expect(player).toHaveCSS("opacity", "1");
 	await expect(page.locator("[data-proof-work-transition-loader]")).toBeHidden();
 });
 
@@ -328,6 +360,7 @@ test("keeps the Proof Work player visible when a clip switch cannot autoplay", a
 	await settle();
 
 	await page.evaluate(() => {
+		Object.assign(window, { originalPlay: HTMLMediaElement.prototype.play });
 		HTMLMediaElement.prototype.play = function play() {
 			return Promise.reject(new DOMException("Autoplay blocked by test.", "NotAllowedError"));
 		};
@@ -335,10 +368,15 @@ test("keeps the Proof Work player visible when a clip switch cannot autoplay", a
 
 	await page.locator('[data-proof-work-direction="next"]').click();
 
-	await expect.poll(() => player.evaluate((element) => element.dataset.loading)).toBeUndefined();
-	expect(await player.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
-	await expect(page.locator("[data-proof-work-transition-preview]")).toBeHidden();
+	await expect(player).toHaveAttribute("aria-label", "Timelapse 2");
+	await expect(player).toHaveCSS("opacity", "1");
+	const play = page.getByRole("button", { name: "Play", exact: true });
+	await expect(play).toBeVisible();
 	await expect(page.locator("[data-proof-work-transition-loader]")).toBeHidden();
+	await page.evaluate(() => { HTMLMediaElement.prototype.play = (window as unknown as { originalPlay: typeof HTMLMediaElement.prototype.play }).originalPlay });
+	await play.click();
+	await expect(player).toHaveJSProperty("paused", false);
+	await expect(play).toBeHidden();
 });
 
 test("loads the selected Proof Work clip while the card is below the visibility threshold", async ({ page }) => {
@@ -354,7 +392,7 @@ test("loads the selected Proof Work clip while the card is below the visibility 
 	await page.locator('[data-proof-work-direction="next"]').dispatchEvent("click");
 
 	await expect.poll(currentSource, { timeout: 20_000 }).toContain("/videos/timelapse/2.mp4");
-	await expect(page.locator("[data-proof-work-counter]")).toHaveText("Video 2 of 6");
+	await expect(page.locator("[data-proof-work-counter]")).toHaveText("02/06");
 });
 
 test("keeps the Proof Work clip playing while it reports as the picture-in-picture element", async ({ page }) => {
@@ -379,4 +417,71 @@ test("keeps the Proof Work clip playing while it reports as the picture-in-pictu
 	await expect.poll(isPaused).toBe(false);
 
 	expect(await player.evaluate((element) => element.getBoundingClientRect().bottom < 0)).toBe(true);
+});
+
+test("navigates Proof Work in both directions while reserving player keys and browser shortcuts", async ({ page }) => {
+	await page.goto("/fr/");
+	const { player, settle } = proofWorkPlayer(page);
+	await settle();
+	const counter = page.locator("[data-proof-work-counter]");
+	const previous = page.locator('[data-proof-work-direction="previous"]');
+	const next = page.locator('[data-proof-work-direction="next"]');
+	await expect(counter).toHaveText("01/06");
+
+	await previous.focus();
+	await page.keyboard.press("ArrowLeft");
+	await expect(counter).toHaveText("06/06");
+	await expect(page.locator("[aria-live] > .sr-only")).toHaveText("Vidéo 6 sur 6");
+	await expect(player.locator("source")).toHaveAttribute("src", /6\.mp4$/);
+	await page.keyboard.press("ArrowRight");
+	await expect(counter).toHaveText("01/06");
+
+	await page.keyboard.press("Shift+ArrowLeft");
+	await player.focus();
+	await page.keyboard.press("ArrowRight");
+	await next.click();
+	await expect(counter).toHaveText("02/06");
+	await expect(player).toHaveJSProperty("paused", false);
+});
+
+test("keeps Proof Work aligned through rapid direction changes", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 950 });
+	await page.goto("/de/");
+	const player = page.locator("[data-proof-work-player]");
+	await expect(player).toHaveJSProperty("paused", false);
+	const carousel = page.locator("[data-proof-work-carousel]");
+	const bounds = await carousel.boundingBox();
+	const sequence = ["next", "next", "previous", "next", "next"];
+	for (const direction of sequence) await carousel.locator(`[data-proof-work-direction="${direction}"]`).dispatchEvent("click");
+
+	await expect(carousel.locator("[data-proof-work-counter]")).toHaveText("04/06");
+	await expect(carousel.locator("[aria-live] > .sr-only")).toHaveText("Video 4 von 6");
+	await expect(player).toHaveJSProperty("paused", false);
+	await expect(carousel.locator("video")).toHaveCount(1);
+	await expect(carousel.locator('img[data-proof-work-preview="previous"]')).toHaveAttribute("src", /3\.avif$/);
+	await expect(carousel.locator('img[data-proof-work-preview="next"]')).toHaveAttribute("src", /5\.avif$/);
+	expect(await carousel.boundingBox()).toEqual(bounds);
+});
+
+test("keeps the Proof Work border above native controls without intercepting clicks", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 950 });
+	await page.goto("/en/");
+	const player = page.locator("[data-proof-work-player]");
+	await player.hover();
+	await expect(player).toHaveJSProperty("controls", true);
+
+	const frame = await player.evaluate((video) => {
+		const card = video.parentElement as HTMLElement;
+		const border = getComputedStyle(card, "::after");
+		return {
+			width: border.borderWidth,
+			color: border.borderColor,
+			pointerEvents: border.pointerEvents,
+			layer: Number(border.zIndex),
+		};
+	});
+	expect(frame.width).toBe("1px");
+	expect(frame.color).not.toBe("transparent");
+	expect(frame.pointerEvents).toBe("none");
+	expect(frame.layer).toBeGreaterThan(0);
 });

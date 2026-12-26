@@ -13,13 +13,13 @@ type PopoverProps = {
 
 export function Popover({ children, id, label, locale, trigger }: Readonly<PopoverProps>) {
 	return (
-		<div data-popover className="relative flex [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:static">
+		<div data-popover className="flex">
 			<button
 				aria-controls={id}
 				aria-expanded="false"
 				aria-label={label}
 				className={[
-					"flex size-6 items-center justify-center text-(--muted-color) hover:text-(--foreground-color)",
+					"flex size-6 cursor-pointer items-center justify-center text-(--muted-color) hover:text-(--foreground-color)",
 					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 				].join(" ")}
 				data-popover-trigger
@@ -29,24 +29,15 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 			</button>
 
 			<div
-				className="fixed inset-0 z-20 backdrop-blur-sm [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden"
+				className="fixed inset-0 z-20 [backdrop-filter:blur(8px)] [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden"
 				data-popover-backdrop
 				hidden
 			/>
 
 			<div
 				className={[
-					// BASE STYLING
 					"fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
 					"border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
-					// DESKTOP/HOVER+POINTER OVERRIDES
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:absolute",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:top-full",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:z-30",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:mt-2",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:max-h-none",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:max-w-96",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:translate-y-0",
 				].join(" ")}
 				data-popover-panel
 				hidden
@@ -55,7 +46,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				<button
 					aria-label={getDictionary(locale).messages.labels.close}
 					className={[
-						"absolute right-2 top-2 flex size-6 items-center justify-center text-lg leading-none text-(--muted-color)",
+						"absolute right-2 top-2 flex size-6 cursor-pointer items-center justify-center text-lg leading-none text-(--muted-color)",
 						"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden",
 						"hover:text-(--foreground-color) focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 					].join(" ")}
@@ -65,10 +56,10 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 					<span aria-hidden="true">×</span>
 				</button>
 
-				<div className="pr-8">
+				<div className="pr-8 [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:pr-0">
 					{children}
 				</div>
 			</div>
-		</div >
+		</div>
 	);
 }

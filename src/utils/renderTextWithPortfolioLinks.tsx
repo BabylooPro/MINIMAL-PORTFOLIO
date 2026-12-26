@@ -24,7 +24,7 @@ export function renderTextWithPortfolioLinks(text: string, links: readonly Exter
 				rel={isExternalHttpLink(nextLink.link.href) ? "noopener noreferrer" : undefined}
 				target={isExternalHttpLink(nextLink.link.href) ? "_blank" : undefined}
 			>
-				{nextLink.link.label}
+				<b>{nextLink.link.label}</b>
 			</a>,
 		);
 

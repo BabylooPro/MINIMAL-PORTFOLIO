@@ -27,6 +27,7 @@ export type Messages = {
 		description: string;
 		postscript: string;
 		summary: string;
+		play: string;
 		previousVideo: string;
 		video: string;
 		nextVideo: string;

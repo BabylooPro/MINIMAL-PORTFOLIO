@@ -6,11 +6,6 @@ const viewportInset = 16;
 
 let tooltips: Overlay[] = [];
 
-function applyAttribute(element: HTMLElement, name: string, value: string | null): void {
-	if (value === null) element.removeAttribute(name);
-	else element.setAttribute(name, value);
-}
-
 function updateTooltipPlacement({ panel, trigger }: Overlay): void {
 	panel.style.removeProperty("max-height");
 
@@ -39,12 +34,12 @@ function syncTooltipSemantics({ panel, trigger }: Overlay): void {
 	const isDesktop = isDesktopPointer();
 	const isOpen = panel.dataset.open === "true";
 
-	panel.setAttribute("role", isDesktop ? "tooltip" : "status");
-	panel.setAttribute("aria-live", isDesktop ? "off" : "polite");
-	applyAttribute(panel, "aria-hidden", isDesktop ? null : String(!isOpen));
-	applyAttribute(trigger, "aria-describedby", isDesktop ? panel.id : null);
-	applyAttribute(trigger, "aria-controls", isDesktop ? null : panel.id);
-	applyAttribute(trigger, "aria-expanded", isDesktop ? null : String(isOpen));
+	panel.role = isDesktop ? "tooltip" : "status";
+	panel.ariaLive = isDesktop ? "off" : "polite";
+	panel.ariaHidden = isDesktop ? null : String(!isOpen);
+	trigger.ariaExpanded = isDesktop ? null : String(isOpen);
+	trigger.removeAttribute(isDesktop ? "aria-controls" : "aria-describedby");
+	trigger.setAttribute(isDesktop ? "aria-describedby" : "aria-controls", panel.id);
 }
 
 function closeTooltip(tooltip: Overlay): void {

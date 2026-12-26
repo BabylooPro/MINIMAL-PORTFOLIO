@@ -234,7 +234,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								aria-hidden="true"
 								className={[
 									// BACKDROP OVER HEADER DETAILS ONLY
-									"pointer-events-none absolute hidden backdrop-blur-sm",
+									"pointer-events-none absolute hidden [backdrop-filter:blur(8px)]",
 									// BLEED FOR BLUR
 									"-inset-x-6 top-0 -bottom-3 sm:-inset-x-8 sm:-bottom-4",
 									// SHOWN WHEN BLUR

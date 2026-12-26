@@ -20,11 +20,10 @@ export function collectOverlays(name: string): Overlay[] {
 
 export function clearOverlayTimer(overlay: Overlay): void {
 	clearTimeout(overlay.timer);
-	overlay.timer = undefined;
 }
 
-export function isOverlayEngaged({ panel, root, trigger }: Overlay): boolean {
-	return trigger.matches(":hover") || panel.matches(":hover") || root.contains(document.activeElement);
+export function isOverlayEngaged({ root }: Overlay): boolean {
+	return root.matches(":hover, :has(:focus-visible)");
 }
 
 function onDesktop(action: () => void): () => void {
@@ -38,14 +37,10 @@ export function bindOverlayHover(overlay: Overlay, open: () => void, close: () =
 	}
 
 	const scheduleClose = onDesktop(() => schedule(() => { if (!isOverlayEngaged(overlay)) close() }, hoverCloseDelay));
-	const cancelClose = onDesktop(() => clearOverlayTimer(overlay));
 
-	overlay.trigger.addEventListener("pointerenter", onDesktop(() => schedule(open, hoverOpenDelay)));
-	overlay.trigger.addEventListener("focus", onDesktop(open));
-	overlay.trigger.addEventListener("blur", scheduleClose);
-	overlay.panel.addEventListener("pointerenter", cancelClose);
-	overlay.panel.addEventListener("focusin", cancelClose);
-	overlay.panel.addEventListener("focusout", scheduleClose);
-
-	for (const element of [overlay.trigger, overlay.panel]) element.addEventListener("pointerleave", scheduleClose);
+	overlay.trigger.onpointerenter = onDesktop(() => schedule(open, hoverOpenDelay));
+	overlay.trigger.onfocus = onDesktop(open);
+	overlay.panel.onpointerenter = onDesktop(() => clearOverlayTimer(overlay));
+	overlay.root.addEventListener("focusout", scheduleClose);
+	overlay.root.onpointerleave = scheduleClose;
 }

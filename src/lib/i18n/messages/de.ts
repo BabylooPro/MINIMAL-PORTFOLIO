@@ -26,9 +26,10 @@ export const deMessages = {
 	},
 	proofWork: {
 		tooltipLabel: "Über die Arbeitsproben",
-		description: "Echte Entwicklungssessions, in denen ich den Code selbst schreibe, verdichtet zu ultraschnellen Zeitraffern. Ich nutze darin wenig bis keine KI, einfach, um das gute alte Gefühl wiederzufinden :)\n\nLangsamere Versionen gibt es auf meinem YouTube-Kanal.",
-		postscript: "P.S. Außerhalb dieser Videos nutze ich agentische KI, um schneller voranzukommen, aber niemals für „Vibe Coding“. Denken, Architektur, Code und technische Entscheidungen bleiben bei mir.",
-		summary: "Zeitraffer von echten Entwicklungssessions.",
+		description: "Programmieren wie früher, mit wenig oder ganz ohne KI.\nLangsamere Versionen auf YouTube.",
+		postscript: "PS: Abseits der Kamera beschleunigen KI-Agenten die Entwicklung. «Vibe Coding» wartet noch immer auf die Freigabe seines Pull Requests.",
+		summary: "Coding-Sessions im Zeitraffer.",
+		play: "Video abspielen",
 		previousVideo: "Vorheriges Video",
 		video: "Zeitraffer",
 		nextVideo: "Nächstes Video",

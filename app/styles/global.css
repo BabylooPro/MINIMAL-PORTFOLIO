@@ -1,5 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "@/app/styles/print.css";
+@source "../**/*.tsx";
+@source "../../src/**/*.tsx";
 
 :root {
 	--background-color: #ffffff;
