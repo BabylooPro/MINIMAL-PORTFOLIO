@@ -63,7 +63,6 @@ export const frMessages = {
 	},
 	theme: {
 		legend: "Thème de couleur",
-		system: "Système",
 		light: "Clair",
 		dark: "Sombre",
 	},
@@ -74,7 +73,7 @@ export const frMessages = {
 			description: "La manière dont ce portfolio traite les préférences techniques et les coordonnées de contact.",
 			intro: "Ce portfolio ne propose ni compte, ni formulaire de contact, ni outil de mesure d’audience, ni traceur publicitaire.",
 			themeTitle: "Préférence de thème",
-			themeDescription: "Le choix Système, Clair ou Sombre enregistre uniquement cette préférence dans le stockage local de votre navigateur. Le site ne transmet pas cette préférence à Max Remy Dev.",
+			themeDescription: "Par défaut, le site suit le thème de votre système. Si vous choisissez un autre thème, votre navigateur enregistre cette préférence dans son stockage local. Sélectionner le thème actuel du système efface ce choix. Le site ne transmet pas cette préférence à Max Remy Dev.",
 			languageTitle: "Langue",
 			languageDescription:
 				"Le site lit la langue configurée dans votre navigateur afin de rediriger les navigateurs en français et en allemand vers leurs URL localisées. L’anglais et les langues non prises en charge restent sur la page d’accueil anglaise. Cette détection s’effectue localement, n’est pas enregistrée et n’est pas transmise à Max Remy Dev. Le choix manuel d’une langue utilise un lien vers l’URL correspondante et n’est pas enregistré non plus.",

@@ -63,7 +63,6 @@ export const deMessages = {
 	},
 	theme: {
 		legend: "Farbschema",
-		system: "System",
 		light: "Hell",
 		dark: "Dunkel",
 	},
@@ -74,7 +73,7 @@ export const deMessages = {
 			description: "Wie dieses Portfolio technische Einstellungen und Kontaktdaten verarbeitet.",
 			intro: "Dieses Portfolio bietet kein Konto, kein Kontaktformular, kein Reichweitenmessungs-Tool und keinen Werbetracker.",
 			themeTitle: "Theme-Einstellung",
-			themeDescription: "Die Auswahl von System, Hell oder Dunkel speichert nur diese Einstellung im lokalen Speicher Ihres Browsers. Die Website übermittelt diese Einstellung nicht an Max Remy Dev.",
+			themeDescription: "Die Website folgt standardmässig dem Farbschema Ihres Systems. Wenn Sie ein anderes Farbschema wählen, speichert Ihr Browser diese Einstellung lokal. Wenn Sie das aktuelle Farbschema Ihres Systems wählen, wird die Einstellung gelöscht. Die Website übermittelt diese Einstellung nicht an Max Remy Dev.",
 			languageTitle: "Sprache",
 			languageDescription:
 				"Die Website liest die im Browser konfigurierte Sprache aus, um Browser auf Französisch und Deutsch zu ihren lokalisierten URLs weiterzuleiten. Englisch und nicht unterstützte Sprachen verbleiben auf der englischen Startseite. Diese Erkennung erfolgt lokal, wird nicht gespeichert und nicht an Max Remy Dev übermittelt. Die manuelle Sprachauswahl verwendet einen Link zur entsprechenden URL und wird ebenfalls nicht gespeichert.",

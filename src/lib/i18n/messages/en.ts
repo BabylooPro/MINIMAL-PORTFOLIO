@@ -63,7 +63,6 @@ export const enMessages = {
 	},
 	theme: {
 		legend: "Color theme",
-		system: "System",
 		light: "Light",
 		dark: "Dark",
 	},
@@ -74,7 +73,7 @@ export const enMessages = {
 			description: "How this portfolio handles technical preferences and contact details.",
 			intro: "This portfolio has no account, contact form, audience measurement tool, or advertising tracker.",
 			themeTitle: "Theme preference",
-			themeDescription: "Choosing System, Light, or Dark stores only that preference in your browser's local storage. The site does not send that preference to Max Remy Dev.",
+			themeDescription: "The site follows your system theme by default. Choosing a different theme saves that preference in your browser's local storage. Choosing your current system theme clears it. The site does not send this preference to Max Remy Dev.",
 			languageTitle: "Language",
 			languageDescription:
 				"The site reads your browser language to redirect French and German browsers to their localized URLs. English and unsupported languages stay on the English root page. That detection happens locally, is not stored, and is not sent to Max Remy Dev. Choosing a language manually uses a link to the corresponding URL and is not stored either.",

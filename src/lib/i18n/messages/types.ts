@@ -49,7 +49,6 @@ export type Messages = {
 	};
 	theme: {
 		legend: string;
-		system: string;
 		light: string;
 		dark: string;
 	};
