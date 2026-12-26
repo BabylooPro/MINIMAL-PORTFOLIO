@@ -60,7 +60,7 @@ export function initializeScrollStateController(): void {
 
 	function handleObservedResize(): void {
 		measureHeaderElements();
-		scheduleScrollStateUpdate();
+		updateScrollState();
 	}
 
 	addEventListener("scroll", handleScroll, { passive: true });

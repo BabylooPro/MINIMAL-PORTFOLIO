@@ -56,7 +56,11 @@
 		display: none;
 	}
 
-	[data-page-header-shell], [data-page-footer] {
+	[data-header-space] {
+		height: auto;
+	}
+
+	[data-header-space], [data-page-header-shell], [data-page-footer] {
 		position: static;
 	}
 

@@ -21,7 +21,7 @@ export default function RootLayout({ children, dictionary, locale, page, usePage
 	const { messages, portfolio } = dictionary;
 
 	return (
-		<div className="overflow-x-clip">
+		<div className="overflow-x-clip" id="top">
 			<Header
 				currentLocale={locale}
 				labels={messages.labels}

@@ -16,8 +16,8 @@ let identity: HTMLElement | null = null;
 let identityHeight = 0;
 let identityTransition: HTMLElement | null = null;
 
-let initialPaddingBottom = -1;
-let initialPaddingTop = -1;
+let initialPaddingBottom = 0;
+let initialPaddingTop = 0;
 
 let pageTop: HTMLElement | null = null;
 
@@ -57,22 +57,20 @@ export function updateBackToTopVisibility(): void {
 }
 
 export function measureHeaderElements(): void {
-	if (identity && compactIdentity) {
-		const normalHeight = identity.getBoundingClientRect().height;
-		const compactHeight = compactIdentity.getBoundingClientRect().height;
+	if (!header || !identity || !compactIdentity || !collapsibleContent || !collapsible) return;
 
-		if (normalHeight > 0) identityHeight = normalHeight;
-		if (compactHeight > 0) compactIdentityHeight = compactHeight;
-	}
+	header.style.removeProperty("padding");
+	const style = getComputedStyle(header);
+	initialPaddingTop = Number.parseFloat(style.paddingTop);
+	initialPaddingBottom = Number.parseFloat(style.paddingBottom);
+	identityHeight = identity.getBoundingClientRect().height;
+	compactIdentityHeight = compactIdentity.getBoundingClientRect().height;
+	collapsibleHeight = collapsibleContent.getBoundingClientRect().height;
 
-	if (collapsibleContent && collapsible) {
-		const height = collapsibleContent.getBoundingClientRect().height;
-
-		if (height > 0) {
-			collapsibleHeight = height;
-			collapsible.style.setProperty("--header-details-height", `${height}px`);
-		}
-	}
+	// Reserve the expanded height so the sticky header can shrink without moving the page.
+	const height = initialPaddingTop + identityHeight + collapsibleHeight + initialPaddingBottom + Number.parseFloat(style.borderBottomWidth);
+	pageTop?.parentElement?.style.setProperty("--header-height", `${height}px`);
+	collapsible.style.setProperty("--header-details-height", `${collapsibleHeight}px`);
 }
 
 export function updateCollapsibleElements(progress: number): void {
@@ -126,13 +124,6 @@ export function resetDesktopHeaderStyles(): void {
 }
 
 export function updateDesktopScrollState(progress: number, isAtPageBottom: boolean): void {
-	if (header && initialPaddingTop < 0) {
-		const style = getComputedStyle(header);
-
-		initialPaddingBottom = Number.parseFloat(style.paddingBottom) || 0;
-		initialPaddingTop = Number.parseFloat(style.paddingTop) || 0;
-	}
-
 	header?.toggleAttribute("data-scrolled", progress > 0);
 	header?.toggleAttribute("data-fully-compact", progress === 1);
 	footer?.toggleAttribute("data-expanded", isAtPageBottom);
@@ -140,7 +131,7 @@ export function updateDesktopScrollState(progress: number, isAtPageBottom: boole
 	if (!header) return;
 
 	header.style.paddingTop = `${interpolate(initialPaddingTop, 16, progress)}px`;
-	header.style.paddingBottom = `${progress === 1 ? 16 : interpolate(initialPaddingBottom, 16, progress)}px`;
+	header.style.paddingBottom = `${interpolate(initialPaddingBottom, 16, progress)}px`;
 }
 
 export function markCollapsibleElementsReady(): void {

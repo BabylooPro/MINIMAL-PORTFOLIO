@@ -29,15 +29,13 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 	const profileLinks = portfolio.links.filter((link) => isExternalHttpLink(link.href));
 
 	return (
-		<>
-			<span aria-hidden="true" className="block h-0" id="top" />
-
-			<header className="sticky top-0 z-40 bg-(--background-color) pt-[env(safe-area-inset-top)]" data-page-top data-page-header-shell tabIndex={-1}>
+		<div className="pointer-events-none sticky top-0 z-40 h-[calc(var(--header-height)+env(safe-area-inset-top))]" data-header-space>
+			<header className="pointer-events-auto relative z-40 bg-(--background-color) pt-[env(safe-area-inset-top)]" data-page-top data-page-header-shell tabIndex={-1}>
 				<Container>
 					<div
 						className={[
 							// HEADER SPACING AND BORDER
-							"group/header border-b border-(--header-border-color) [--header-border-color:transparent] pb-9 pt-10 text-left",
+							"border-b border-(--header-border-color) [--header-border-color:transparent] pb-9 pt-10 text-left",
 							// SCROLL STATE TRANSITION
 							"transition-colors duration-150 ease-[ease] data-scrolled:[--header-border-color:var(--border-color)]",
 							// MOBILE SPACING
@@ -110,15 +108,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 										))}
 									</p>
 
-									<p
-										className={[
-											// DEFAULT ROLE STYLE
-											"mt-2 hidden font-medium text-(--foreground-color)",
-											// DESKTOP COMPACT TRANSITION
-											"sm:block sm:pb-1 sm:group-data-fully-compact/header:pb-0",
-										].join(" ")}
-										data-header-morph="role"
-									>
+									<p className="mt-2 hidden font-medium text-(--foreground-color) sm:block sm:pb-1" data-header-morph="role">
 										{portfolio.role}
 									</p>
 								</div>
@@ -245,7 +235,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 						</div>
 					</div>
 				</Container>
-			</header >
-		</>
+			</header>
+		</div>
 	);
 }

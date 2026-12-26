@@ -1,5 +1,26 @@
 import { expect, test } from "@playwright/test";
 
+test("keeps the content anchored while the sticky header collapses and expands", async ({ page }) => {
+	const details = page.locator("[data-header-scroll-hidden][data-ready]");
+	const contentTop = () => page.locator("main").evaluate((main) => main.getBoundingClientRect().top + scrollY);
+	const scrollToY = (top: number) => page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top);
+
+	for (const width of [320, 390, 1_280]) {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto("/fr/");
+		await expect(details).toBeVisible();
+		const initialTop = await contentTop();
+
+		await scrollToY(width < 640 ? 25 : 180);
+		await expect(details).toHaveCSS("height", "0px");
+		expect(await contentTop()).toBeCloseTo(initialTop);
+
+		await scrollToY(0);
+		await expect(details).toHaveCSS("opacity", "1");
+		expect(await contentTop()).toBeCloseTo(initialTop);
+	}
+});
+
 test("keeps the mobile role stable when reduced motion is requested", async ({ page }) => {
 	await page.clock.install();
 	await page.emulateMedia({ reducedMotion: "reduce" });
