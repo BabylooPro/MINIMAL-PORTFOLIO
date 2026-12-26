@@ -5,33 +5,56 @@ export type Messages = {
 		ogDescription: string;
 		socialImageAlt: string;
 	};
-	notFound: {
-		title: string;
-		description: string;
+	labels: {
+		email: string;
+		phone: string;
+		languageSwitcher: string;
+		downloadCv: string;
+		close: string;
+		present: string;
+		backToPortfolio: string;
 	};
 	sections: {
 		profile: string;
+		proofWork: string;
 		skills: string;
 		languages: string;
-		proofWork: string;
-		experience: string;
 		sideProjects: string;
+		experience: string;
 	};
-	labels: {
-		downloadCv: string;
-		languageSwitcher: string;
-		present: string;
-		email: string;
-		phone: string;
-		backToPortfolio: string;
-		close: string;
+	proofWork: {
+		tooltipLabel: string;
+		description: string;
+		postscript: string;
+		summary: string;
+		previousVideo: string;
+		video: string;
+		nextVideo: string;
+		videoCounterTemplate: string;
+	};
+	sideProjects: {
+		createdLabel: string;
+		repositoryLabel: string;
+		liveDemoLabel: string;
+		projects: {
+			[repositorySlug: string]: {
+				title: string;
+				description: string;
+			};
+		};
 	};
 	footer: {
+		backToTop: string;
+		version: string;
 		navigationLabel: string;
 		privacy: string;
 		legal: string;
-		backToTop: string;
-		version: string;
+	};
+	theme: {
+		legend: string;
+		system: string;
+		light: string;
+		dark: string;
 	};
 	legalPages: {
 		lastUpdated: string;
@@ -89,31 +112,8 @@ export type Messages = {
 			externalLinksDescription: string;
 		};
 	};
-	proofWork: {
+	notFound: {
+		title: string;
 		description: string;
-		summary: string;
-		postscript: string;
-		tooltipLabel: string;
-		previousVideo: string;
-		nextVideo: string;
-		video: string;
-		videoCounterTemplate: string;
-	};
-	sideProjects: {
-		repositoryLabel: string;
-		liveDemoLabel: string;
-		createdLabel: string;
-		projects: {
-			[repositorySlug: string]: {
-				title: string;
-				description: string;
-			};
-		};
-	};
-	theme: {
-		legend: string;
-		system: string;
-		light: string;
-		dark: string;
 	};
 };

@@ -7,33 +7,72 @@ export const deMessages = {
 		ogDescription: "Autodidaktischer freiberuflicher Entwickler in Waadt, Schweiz, mit 10 Jahren Erfahrung.",
 		socialImageAlt: "Porträt von Max Remy mit Schwimmbrille und erhobenem Daumen.",
 	},
-	notFound: {
-		title: "Seite nicht gefunden",
-		description: "Die angeforderte Seite existiert nicht oder wurde verschoben.",
+	labels: {
+		email: "E-Mail",
+		phone: "Telefon",
+		languageSwitcher: "Sprache",
+		downloadCv: "Lebenslauf herunterladen",
+		close: "Schliessen",
+		present: "Heute",
+		backToPortfolio: "Zurück zum Portfolio",
 	},
 	sections: {
 		profile: "Profil",
+		proofWork: "Arbeitsproben",
 		skills: "Kompetenzen",
 		languages: "Sprachen",
-		proofWork: "Arbeitsproben",
-		experience: "Berufliche Erfahrung",
 		sideProjects: "Öffentliche Nebenprojekte",
+		experience: "Berufliche Erfahrung",
 	},
-	labels: {
-		downloadCv: "Lebenslauf herunterladen",
-		languageSwitcher: "Sprache",
-		present: "Heute",
-		email: "E-Mail",
-		phone: "Telefon",
-		backToPortfolio: "Zurück zum Portfolio",
-		close: "Schliessen",
+	proofWork: {
+		tooltipLabel: "Über die Arbeitsproben",
+		description: "Echte Entwicklungssessions, in denen ich den Code selbst schreibe, verdichtet zu ultraschnellen Zeitraffern. Ich nutze darin wenig bis keine KI, einfach, um das gute alte Gefühl wiederzufinden :)\n\nLangsamere Versionen gibt es auf meinem YouTube-Kanal.",
+		postscript: "P.S. Außerhalb dieser Videos nutze ich agentische KI, um schneller voranzukommen, aber niemals für „Vibe Coding“. Denken, Architektur, Code und technische Entscheidungen bleiben bei mir.",
+		summary: "Zeitraffer von echten Entwicklungssessions.",
+		previousVideo: "Vorheriges Video",
+		video: "Zeitraffer",
+		nextVideo: "Nächstes Video",
+		videoCounterTemplate: "Video {current} von {total}",
+	},
+	sideProjects: {
+		createdLabel: "Erstellt",
+		repositoryLabel: "Repository",
+		liveDemoLabel: "Live-Demo",
+		projects: {
+			"babyloopro/contactform.csharp": {
+				title: "ContactForm.csharp",
+				description:
+					"Eine .NET-8-Backend-API für Kontaktformular-Anfragen und die Zustellung von E-Mails.",
+			},
+			"babyloopro/open-autotools": {
+				title: "Open AutoTools",
+				description:
+					"Ein Python-Kommandozeilenwerkzeug für wiederkehrende alltägliche Entwicklungsaufgaben.",
+			},
+			"maxremydev/dont-commit-just-save": {
+				title: "DONT COMMIT JUST SAVE",
+				description:
+					"Eine VS-Code-Erweiterung, die Git-Pushes nach einem DONT-COMMIT-JUST-SAVE-Commit blockiert.",
+			},
+			"babyloopro/showgooglereviews.jsx": {
+				title: "ShowGoogleReviews.jsx",
+				description:
+					"Eine React-Komponente zum Anzeigen von Google-Bewertungen in Weboberflächen.",
+			},
+		},
 	},
 	footer: {
+		backToTop: "Nach oben",
+		version: "Projektversion",
 		navigationLabel: "Footer-Navigation",
 		privacy: "Datenschutz",
 		legal: "Impressum",
-		backToTop: "Nach oben",
-		version: "Projektversion",
+	},
+	theme: {
+		legend: "Farbschema",
+		system: "System",
+		light: "Hell",
+		dark: "Dunkel",
 	},
 	legalPages: {
 		lastUpdated: "Letzte Aktualisierung: 30. Juli 2026",
@@ -95,47 +134,8 @@ export const deMessages = {
 			externalLinksDescription: "Max Remy Dev hat keinen Einfluss auf Inhalte oder Datenbearbeitung von verlinkten Websites Dritter.",
 		},
 	},
-	proofWork: {
-		description: "Echte Entwicklungssessions, in denen ich den Code selbst schreibe, verdichtet zu ultraschnellen Zeitraffern. Ich nutze darin wenig bis keine KI, einfach, um das gute alte Gefühl wiederzufinden :)\n\nLangsamere Versionen gibt es auf meinem YouTube-Kanal.",
-		summary: "Zeitraffer von echten Entwicklungssessions.",
-		postscript: "P.S. Außerhalb dieser Videos nutze ich agentische KI, um schneller voranzukommen, aber niemals für „Vibe Coding“. Denken, Architektur, Code und technische Entscheidungen bleiben bei mir.",
-		tooltipLabel: "Über die Arbeitsproben",
-		previousVideo: "Vorheriges Video",
-		nextVideo: "Nächstes Video",
-		video: "Zeitraffer",
-		videoCounterTemplate: "Video {current} von {total}",
-	},
-	sideProjects: {
-		repositoryLabel: "Repository",
-		liveDemoLabel: "Live-Demo",
-		createdLabel: "Erstellt",
-		projects: {
-			"babyloopro/contactform.csharp": {
-				title: "ContactForm.csharp",
-				description:
-					"Eine .NET-8-Backend-API für Kontaktformular-Anfragen und die Zustellung von E-Mails.",
-			},
-			"babyloopro/open-autotools": {
-				title: "Open AutoTools",
-				description:
-					"Ein Python-Kommandozeilenwerkzeug für wiederkehrende alltägliche Entwicklungsaufgaben.",
-			},
-			"maxremydev/dont-commit-just-save": {
-				title: "DONT COMMIT JUST SAVE",
-				description:
-					"Eine VS-Code-Erweiterung, die Git-Pushes nach einem DONT-COMMIT-JUST-SAVE-Commit blockiert.",
-			},
-			"babyloopro/showgooglereviews.jsx": {
-				title: "ShowGoogleReviews.jsx",
-				description:
-					"Eine React-Komponente zum Anzeigen von Google-Bewertungen in Weboberflächen.",
-			},
-		},
-	},
-	theme: {
-		legend: "Farbschema",
-		system: "System",
-		light: "Hell",
-		dark: "Dunkel",
+	notFound: {
+		title: "Seite nicht gefunden",
+		description: "Die angeforderte Seite existiert nicht oder wurde verschoben.",
 	},
 } satisfies Messages;

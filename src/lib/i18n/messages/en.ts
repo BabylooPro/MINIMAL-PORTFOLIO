@@ -7,33 +7,71 @@ export const enMessages = {
 		ogDescription: "Self-taught freelance developer based in Vaud, Switzerland, with 10 years of experience.",
 		socialImageAlt: "Portrait of Max Remy wearing swim goggles and giving a thumbs-up.",
 	},
-	notFound: {
-		title: "Page not found",
-		description: "The page you requested does not exist or has moved.",
+	labels: {
+		email: "Email",
+		phone: "Phone",
+		languageSwitcher: "Language",
+		downloadCv: "Download CV",
+		close: "Close",
+		present: "Present",
+		backToPortfolio: "Back to portfolio",
 	},
 	sections: {
 		profile: "Profile",
+		proofWork: "Proof of Work",
 		skills: "Skills",
 		languages: "Languages",
-		proofWork: "Proof of Work",
-		experience: "Professional Experience",
 		sideProjects: "Public Side Projects",
+		experience: "Professional Experience",
 	},
-	labels: {
-		downloadCv: "Download CV",
-		languageSwitcher: "Language",
-		present: "Present",
-		email: "Email",
-		phone: "Phone",
-		backToPortfolio: "Back to portfolio",
-		close: "Close",
+	proofWork: {
+		tooltipLabel: "About Proof of Work",
+		description: "Real development sessions where I write the code myself, condensed into ultra-fast timelapses. I use little to no AI in them, just to relive the good old days :)\n\nSlower versions are available on my YouTube channel.",
+		postscript: "P.S. Outside these videos, I do use agentic AI to move faster, but never to “vibe code”. I stay in charge of the thinking, architecture, code, and technical decisions.",
+		summary: "Timelapses of real development sessions.",
+		previousVideo: "Previous video",
+		video: "Timelapse",
+		nextVideo: "Next video",
+		videoCounterTemplate: "Video {current} of {total}",
+	},
+	sideProjects: {
+		createdLabel: "Created",
+		repositoryLabel: "Repository",
+		liveDemoLabel: "Live demo",
+		projects: {
+			"babyloopro/contactform.csharp": {
+				title: "ContactForm.csharp",
+				description:
+					"A .NET 8 backend API for secure contact-form submissions and email delivery.",
+			},
+			"babyloopro/open-autotools": {
+				title: "Open AutoTools",
+				description:
+					"A Python command-line toolkit for recurring everyday developer tasks.",
+			},
+			"maxremydev/dont-commit-just-save": {
+				title: "DONT COMMIT JUST SAVE",
+				description:
+					"A VS Code extension that blocks Git pushes after a DONT COMMIT JUST SAVE commit message.",
+			},
+			"babyloopro/showgooglereviews.jsx": {
+				title: "ShowGoogleReviews.jsx",
+				description: "A React component for displaying Google reviews in web interfaces.",
+			},
+		},
 	},
 	footer: {
+		backToTop: "Back to top",
+		version: "Project version",
 		navigationLabel: "Footer navigation",
 		privacy: "Privacy",
 		legal: "Legal notice",
-		backToTop: "Back to top",
-		version: "Project version",
+	},
+	theme: {
+		legend: "Color theme",
+		system: "System",
+		light: "Light",
+		dark: "Dark",
 	},
 	legalPages: {
 		lastUpdated: "Last updated: 30 July 2026",
@@ -95,46 +133,8 @@ export const enMessages = {
 			externalLinksDescription: "Max Remy Dev has no control over the content or data processing of linked third-party websites.",
 		},
 	},
-	proofWork: {
-		description: "Real development sessions where I write the code myself, condensed into ultra-fast timelapses. I use little to no AI in them, just to relive the good old days :)\n\nSlower versions are available on my YouTube channel.",
-		summary: "Timelapses of real development sessions.",
-		postscript: "P.S. Outside these videos, I do use agentic AI to move faster, but never to “vibe code”. I stay in charge of the thinking, architecture, code, and technical decisions.",
-		tooltipLabel: "About Proof of Work",
-		previousVideo: "Previous video",
-		nextVideo: "Next video",
-		video: "Timelapse",
-		videoCounterTemplate: "Video {current} of {total}",
-	},
-	sideProjects: {
-		repositoryLabel: "Repository",
-		liveDemoLabel: "Live demo",
-		createdLabel: "Created",
-		projects: {
-			"babyloopro/contactform.csharp": {
-				title: "ContactForm.csharp",
-				description:
-					"A .NET 8 backend API for secure contact-form submissions and email delivery.",
-			},
-			"babyloopro/open-autotools": {
-				title: "Open AutoTools",
-				description:
-					"A Python command-line toolkit for recurring everyday developer tasks.",
-			},
-			"maxremydev/dont-commit-just-save": {
-				title: "DONT COMMIT JUST SAVE",
-				description:
-					"A VS Code extension that blocks Git pushes after a DONT COMMIT JUST SAVE commit message.",
-			},
-			"babyloopro/showgooglereviews.jsx": {
-				title: "ShowGoogleReviews.jsx",
-				description: "A React component for displaying Google reviews in web interfaces.",
-			},
-		},
-	},
-	theme: {
-		legend: "Color theme",
-		system: "System",
-		light: "Light",
-		dark: "Dark",
+	notFound: {
+		title: "Page not found",
+		description: "The page you requested does not exist or has moved.",
 	},
 } satisfies Messages;
