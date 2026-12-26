@@ -1,8 +1,10 @@
+const htmlPageLimit = 10_000;
+
 export const performanceBudget = {
 	javascript: {
-		maximumControllerGzipBytes: 4_385,
-		maximumRootExecutableGzipBytes: 5_068,
-		maximumLocalizedExecutableGzipBytes: 4_757,
+		maximumControllerGzipBytes: 3_900,
+		maximumRootExecutableGzipBytes: 4_600,
+		maximumLocalizedExecutableGzipBytes: 4_300,
 		expectedFileCount: 1,
 	},
 	css: {
@@ -10,11 +12,11 @@ export const performanceBudget = {
 		expectedFileCount: 1,
 	},
 	html: {
-		maximumGzipBytesPerPage: 10_000,
+		maximumGzipBytesPerPage: htmlPageLimit,
 		maximumGzipBytesByPath: {
-			"de/index.html": 11_064,
-			"en/index.html": 10_830,
-			"fr/index.html": 11_228,
+			"de/index.html": htmlPageLimit,
+			"en/index.html": htmlPageLimit,
+			"fr/index.html": htmlPageLimit,
 		},
 		expectedOutputPaths: [
 			"404.html",

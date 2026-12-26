@@ -1,46 +1,30 @@
 export function initializeMobileRoleRotator(): void {
-	const mobileViewport = matchMedia("(max-width: 39.999rem)");
-	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+	const enabled = matchMedia("(width < 40rem) and (prefers-reduced-motion: no-preference)");
 
-	const roleRotators = Array.from(document.querySelectorAll<HTMLElement>("[data-mobile-role-rotator]")).flatMap((element) => {
-		const roles = Array.from(element.querySelectorAll<HTMLElement>("[data-mobile-role]"));
+	for (const element of document.querySelectorAll<HTMLElement>("[data-mobile-role-rotator]")) {
+		const roles = element.querySelectorAll<HTMLElement>("[data-mobile-role]");
+		if (roles.length < 2) continue;
 
-		if (roles.length < 2) return [];
-
-		let activeIndex = Math.max(roles.findIndex((role) => !role.hidden), 0);
-		let timeout: number | undefined;
-
-		function queueRoleChange(): void {
-			const fadeDuration = reducedMotion.matches ? 0 : 500;
-
-			timeout = setTimeout(() => {
-				element.dataset.roleFading = "";
-
-				timeout = setTimeout(() => {
-					roles[activeIndex]?.setAttribute("hidden", "");
-					activeIndex = (activeIndex + 1) % roles.length;
-					roles[activeIndex]?.removeAttribute("hidden");
-					delete element.dataset.roleFading;
-					queueRoleChange();
-				}, fadeDuration);
-			}, 5000 - fadeDuration);
-		}
-
-		return [() => {
-			clearTimeout(timeout);
-			timeout = undefined;
-
+		let index = 0;
+		let timer: number;
+		const synchronize = () => {
+			clearTimeout(timer);
 			delete element.dataset.roleFading;
+			if (!enabled.matches || document.hidden) return;
 
-			if (mobileViewport.matches && !document.hidden && !reducedMotion.matches) queueRoleChange();
-		}];
-	});
+			timer = setTimeout(() => {
+				element.dataset.roleFading = "";
+				timer = setTimeout(() => {
+					roles[index]?.setAttribute("hidden", "");
+					index = (index + 1) % roles.length;
+					roles[index]?.removeAttribute("hidden");
+					synchronize();
+				}, 500);
+			}, 4_500);
+		};
 
-	for (const synchronizeRoleRotator of roleRotators) {
-		synchronizeRoleRotator();
-
-		mobileViewport.addEventListener("change", synchronizeRoleRotator);
-		reducedMotion.addEventListener("change", synchronizeRoleRotator);
-		document.addEventListener("visibilitychange", synchronizeRoleRotator);
+		enabled.addEventListener("change", synchronize);
+		document.addEventListener("visibilitychange", synchronize);
+		synchronize();
 	}
 }
