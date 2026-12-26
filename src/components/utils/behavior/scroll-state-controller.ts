@@ -62,7 +62,7 @@ export function initializeScrollStateController(): void {
 	addEventListener("resize", schedule);
 	addEventListener("pageshow", update);
 	addEventListener("beforeprint", () => {
-		details.removeAttribute("data-collapsed");
+		delete details.dataset.collapsed;
 		details.inert = false;
 	});
 	addEventListener("afterprint", measure);

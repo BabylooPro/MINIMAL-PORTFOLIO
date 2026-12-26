@@ -53,7 +53,7 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 							) : null}
 							{definition ? (
 								<span>
-									<abbr className="inline-block overflow-hidden align-top" tabIndex={0} aria-describedby={id}>
+									<abbr className="inline-block overflow-hidden align-top" aria-describedby={id}>
 										<span>{label}</span>
 										<span id={id} lang="en" data-until-found="" ref={hideDefinition}>{definition}</span>
 									</abbr>{comma}

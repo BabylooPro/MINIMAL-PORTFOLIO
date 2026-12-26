@@ -53,6 +53,11 @@ export function initializeSkillExpansions(): void {
 		return (event.target as Element).closest<HTMLElement>("abbr");
 	}
 
+	const syncKeyboardAccess = () => {
+		show();
+		for (const term of skills.querySelectorAll("abbr")) term.tabIndex = desktop.matches ? 0 : -1;
+	};
+
 	skills.addEventListener("pointermove", (event) => {
 		// WebKit can emit pointer moves at unchanged coordinates after a scroll or reflow.
 		if (pointer?.clientX === event.clientX && pointer.clientY === event.clientY) return;
@@ -87,7 +92,8 @@ export function initializeSkillExpansions(): void {
 
 	addEventListener("pointerdown", cancel);
 	addEventListener("scroll", cancel);
-	desktop.addEventListener("change", () => show());
+	desktop.addEventListener("change", syncKeyboardAccess);
+	syncKeyboardAccess();
 	new ResizeObserver(() => skills.querySelectorAll("ul").forEach(fit)).observe(skills);
 	addEventListener("keydown", (event) => { if (event.key === "Escape") show() });
 }
