@@ -66,6 +66,28 @@ test("morphs the desktop identity in step with the scroll position", async ({ pa
 	await expect.poll(nameScale).toBe(1);
 });
 
+test("keeps language and theme options aligned when the selection changes", async ({ page }) => {
+	await page.goto("/en/");
+
+	const options = page.locator("header a[hreflang], footer button[data-theme-preference]");
+	const positions = () => options.evaluateAll((elements) => elements.map((element) => {
+		const { x, width } = element.getBoundingClientRect();
+		return [x, width];
+	}));
+	const initial = await positions();
+
+	for (const theme of ["light", "dark", "system"]) {
+		await page.locator(`button[data-theme-preference="${theme}"]`).click();
+		expect(await positions()).toEqual(initial);
+	}
+
+	for (const locale of ["fr", "de", "en"]) {
+		await page.locator(`a[hreflang="${locale}"]`).click();
+		await expect(page.locator("html")).toHaveAttribute("lang", locale);
+		expect(await positions()).toEqual(initial);
+	}
+});
+
 test("persists the theme and applies desktop and mobile header states", async ({ page }) => {
 	await page.goto("/en/");
 
