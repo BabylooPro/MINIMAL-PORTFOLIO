@@ -74,10 +74,12 @@ export function initializeTooltipController(): void {
 		});
 	}
 
-	document.addEventListener("pointerdown", (event) => {
-		if (isDesktopGesture()) return;
-		for (const tooltip of tooltips) if (!tooltip.root.contains(event.target as Node)) closeTooltip(tooltip);
-	});
+	for (const type of ["pointerdown", "mousedown"]) {
+		document.addEventListener(type, (event) => {
+			if (isDesktopGesture()) return;
+			for (const tooltip of tooltips) if (!tooltip.root.contains(event.target as Node)) closeTooltip(tooltip);
+		});
+	}
 
 	document.addEventListener("keydown", (event) => {
 		if (event.key !== "Escape") return;
