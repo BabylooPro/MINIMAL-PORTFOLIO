@@ -1,4 +1,5 @@
 import { createLocalizedExperiences, type LocalizedExperienceContent } from "@/src/features/landing/data/portfolio/shared/experiences";
+import { createLanguages } from "@/src/features/landing/data/portfolio/shared/languages";
 import { sharedPortfolioDetails } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/features/landing/data/portfolio/shared/skill-groups";
 
@@ -10,23 +11,12 @@ export const portfolioEn = {
 	location: "Moudon, Vaud, Switzerland",
 	summary: "A Swiss Army Knife in tech with +10 years of experience.\nFreelance and entirely self-taught, with no formal degree.",
 	skillGroups: createSkillGroups(skillGroupLabels()),
-	languages: [
-		{
-			label: "French",
-			level: "Native (C2)",
-			capabilities: languageCapabilities(),
-		},
-		{
-			label: "English",
-			level: "Intermediate (B1+)",
-			capabilities: languageCapabilities(),
-		},
-		{
-			label: "German",
-			level: "Beginner (A1)",
-			capabilities: receptiveCapabilities(),
-		},
-	],
+	languages: createLanguages({
+		french: { label: "French", level: "Native" },
+		english: { label: "English", level: "Intermediate" },
+		german: { label: "German", level: "Beginner" },
+		capabilities: { listening: "Listening", reading: "Reading", speaking: "Speaking", writing: "Writing" },
+	}),
 	experiences: createLocalizedExperiences(experienceContent()),
 } satisfies Portfolio;
 
@@ -34,27 +24,16 @@ function skillGroupLabels() {
 	return {
 		"programming-languages": "Programming Languages",
 		backend: "Backend",
-		frontend: "Frontend & Mobile",
-		databases: "Databases",
+		frontend: "Frontend",
+		"mobile-desktop": "Mobile & Desktop",
+		databases: "Databases & BaaS",
+		"ai-integration": "AI Integration",
 		"devops-cloud": "DevOps & Cloud",
-		practices: "Engineering Practices",
+		"game-development": "Game Development & 3D",
 		platform: "Platforms",
+		practices: "Engineering Practices",
+		"system-administration": "System Administration",
 	} satisfies LocalizedSkillGroupLabels;
-}
-
-function receptiveCapabilities() {
-	return {
-		listening: "Listening",
-		reading: "Reading",
-	};
-}
-
-function languageCapabilities() {
-	return {
-		...receptiveCapabilities(),
-		speaking: "Speaking",
-		writing: "Writing",
-	};
 }
 
 function experienceContent() {

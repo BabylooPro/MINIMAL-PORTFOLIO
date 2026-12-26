@@ -45,7 +45,7 @@ function assertEqualDateData(expected: Portfolio, actual: Portfolio, locale: str
 function assertEqualTechnologies(expected: Portfolio, actual: Portfolio, locale: string): void {
 	const expectedSkills = expected.skillGroups.flatMap((skillGroup) => skillGroup.skills);
 	const actualSkills = actual.skillGroups.flatMap((skillGroup) => skillGroup.skills);
-	assertEqualValues(expectedSkills, actualSkills, "Technologies", locale);
+	assertEqualValues(expectedSkills.map((skill) => skill.id), actualSkills.map((skill) => skill.id), "Technologies", locale);
 }
 
 function validatePortfolio(locale: string, portfolio: Portfolio): void {

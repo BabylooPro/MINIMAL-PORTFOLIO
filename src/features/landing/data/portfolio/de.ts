@@ -1,4 +1,5 @@
 import { createLocalizedExperiences, type LocalizedExperienceContent } from "@/src/features/landing/data/portfolio/shared/experiences";
+import { createLanguages } from "@/src/features/landing/data/portfolio/shared/languages";
 import { sharedPortfolioDetails } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/features/landing/data/portfolio/shared/skill-groups";
 
@@ -10,23 +11,12 @@ export const portfolioDe = {
 	location: "Moudon, Waadt, Schweiz",
 	summary: "Ein Schweizer Taschenmesser der IT mit +10 Jahren Erfahrung.\nFreelancer und Autodidakt, ganz ohne formalen Abschluss.",
 	skillGroups: createSkillGroups(skillGroupLabels()),
-	languages: [
-		{
-			label: "Französisch",
-			level: "Muttersprache (C2)",
-			capabilities: languageCapabilities(),
-		},
-		{
-			label: "Englisch",
-			level: "Mittelstufe (B1+)",
-			capabilities: languageCapabilities(),
-		},
-		{
-			label: "Deutsch",
-			level: "Anfänger (A1)",
-			capabilities: receptiveCapabilities(),
-		},
-	],
+	languages: createLanguages({
+		french: { label: "Französisch", level: "Muttersprache" },
+		english: { label: "Englisch", level: "Mittelstufe" },
+		german: { label: "Deutsch", level: "Anfänger" },
+		capabilities: { listening: "Hören", reading: "Lesen", speaking: "Sprechen", writing: "Schreiben" },
+	}),
 	experiences: createLocalizedExperiences(experienceContent()),
 } satisfies Portfolio;
 
@@ -34,27 +24,24 @@ function skillGroupLabels() {
 	return {
 		"programming-languages": "Programmiersprachen",
 		backend: "Backend",
-		frontend: "Frontend & Mobile",
-		databases: "Datenbanken",
+		frontend: "Frontend",
+		"mobile-desktop": "Mobile- und Desktop-Apps",
+		databases: "Datenbanken & BaaS",
+		"ai-integration": "KI-Integration",
 		"devops-cloud": "DevOps & Cloud",
-		practices: "Engineering-Praktiken",
+		"game-development": "Spieleentwicklung & 3D",
 		platform: "Plattformen",
+		practices: "Entwicklungspraktiken",
+		"system-administration": "Systemadministration",
+		terms: {
+			"LLM APIs": "LLM-APIs",
+			"Conversational AI": "Konversationelle KI",
+			"REST APIs": "REST-APIs",
+			"Agile/Scrum": "Agil/Scrum",
+			"Linux Server": "Linux-Server",
+			"Dedicated Servers": "Dedizierte Server",
+		},
 	} satisfies LocalizedSkillGroupLabels;
-}
-
-function receptiveCapabilities() {
-	return {
-		listening: "Hören",
-		reading: "Lesen",
-	};
-}
-
-function languageCapabilities() {
-	return {
-		...receptiveCapabilities(),
-		speaking: "Sprechen",
-		writing: "Schreiben",
-	};
 }
 
 function experienceContent() {

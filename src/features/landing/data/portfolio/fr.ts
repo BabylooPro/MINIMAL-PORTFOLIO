@@ -1,4 +1,5 @@
 import { createLocalizedExperiences, type LocalizedExperienceContent } from "@/src/features/landing/data/portfolio/shared/experiences";
+import { createLanguages } from "@/src/features/landing/data/portfolio/shared/languages";
 import { sharedPortfolioDetails } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/features/landing/data/portfolio/shared/skill-groups";
 
@@ -10,51 +11,36 @@ export const portfolioFr = {
 	location: "Moudon, Vaud, Suisse",
 	summary: "Un couteau suisse de l’informatique, avec +10 ans d’expérience.\nFreelance et entièrement autodidacte, sans diplôme.",
 	skillGroups: createSkillGroups(skillGroupLabels()),
-	languages: [
-		{
-			label: "Français",
-			level: "Maternelle (C2)",
-			capabilities: languageCapabilities(),
-		},
-		{
-			label: "Anglais",
-			level: "Intermédiaire (B1+)",
-			capabilities: languageCapabilities(),
-		},
-		{
-			label: "Allemand",
-			level: "Débutant (A1)",
-			capabilities: receptiveCapabilities(),
-		},
-	],
+	languages: createLanguages({
+		french: { label: "Français", level: "Langue maternelle" },
+		english: { label: "Anglais", level: "Intermédiaire" },
+		german: { label: "Allemand", level: "Débutant" },
+		capabilities: { listening: "Écouter", reading: "Lire", speaking: "Parler", writing: "Écrire" },
+	}),
 	experiences: createLocalizedExperiences(experienceContent()),
 } satisfies Portfolio;
 
 function skillGroupLabels() {
 	return {
-		"programming-languages": "Langages de Programmation",
+		"programming-languages": "Langages de programmation",
 		backend: "Backend",
-		frontend: "Frontend & Mobile",
-		databases: "Bases de Données",
+		frontend: "Frontend",
+		"mobile-desktop": "Mobile et desktop",
+		databases: "Bases de données et BaaS",
+		"ai-integration": "Intégration IA",
 		"devops-cloud": "DevOps et cloud",
-		practices: "Pratiques d'Ingénierie",
+		"game-development": "Développement de jeux et 3D",
 		platform: "Plateformes",
+		practices: "Pratiques d'ingénierie",
+		"system-administration": "Administration système",
+		terms: {
+			"LLM APIs": "API de LLM",
+			"Conversational AI": "IA conversationnelle",
+			"REST APIs": "API REST",
+			"Linux Server": "Serveurs Linux",
+			"Dedicated Servers": "Serveurs dédiés",
+		},
 	} satisfies LocalizedSkillGroupLabels;
-}
-
-function receptiveCapabilities() {
-	return {
-		listening: "Écouter",
-		reading: "Lire",
-	};
-}
-
-function languageCapabilities() {
-	return {
-		...receptiveCapabilities(),
-		speaking: "Parler",
-		writing: "Écrire",
-	};
 }
 
 function experienceContent() {
