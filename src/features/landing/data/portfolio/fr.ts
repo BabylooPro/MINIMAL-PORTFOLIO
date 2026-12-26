@@ -9,6 +9,7 @@ export const portfolioFr = {
 	role: "Ingénieur logiciel | Développeur FullStack | Athlète de montagne",
 	location: "Moudon, Vaud, Suisse",
 	summary: "Un couteau suisse de l’informatique, avec +10 ans d’expérience.\nFreelance et entièrement autodidacte, sans diplôme.",
+	skillGroups: createSkillGroups(skillGroupLabels()),
 	languages: [
 		{
 			label: "Français",
@@ -27,7 +28,6 @@ export const portfolioFr = {
 		},
 	],
 	experiences: createLocalizedExperiences(experienceContent()),
-	skillGroups: createSkillGroups(skillGroupLabels()),
 } satisfies Portfolio;
 
 function skillGroupLabels() {

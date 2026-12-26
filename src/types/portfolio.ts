@@ -39,9 +39,8 @@ export type Portfolio = {
 	role: string;
 	location: string;
 	summary: string;
-	availability?: string;
 	links: readonly ExternalLink[];
-	experiences: readonly Experience[];
 	skillGroups: readonly SkillGroup[];
 	languages: readonly Language[];
+	experiences: readonly Experience[];
 };
