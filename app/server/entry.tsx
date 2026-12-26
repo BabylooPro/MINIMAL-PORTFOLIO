@@ -15,7 +15,7 @@ import { createStructuredData, createWebPageStructuredData } from "@/src/lib/seo
 
 export type { AppRoute as StaticRoute } from "@/app/routing/routes";
 
-export type RenderedPage = {
+type RenderedPage = {
 	appHtml: string;
 	lang: string;
 	indexable: boolean;
