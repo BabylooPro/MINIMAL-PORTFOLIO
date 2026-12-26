@@ -50,6 +50,26 @@ test("reveals a native text match inline below the sticky header", async ({ page
 	})).toBe(true);
 });
 
+test("keeps both forms searchable without scrolling back to a previous match", async ({ page }) => {
+	await page.goto("/en/");
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
+	const term = page.locator('abbr[aria-describedby="MCP"]');
+	const hidden = term.locator('[hidden="until-found"]');
+
+	for (const text of ["Model Context Protocol", "MCP", "Model Context Protocol"]) {
+		await expect(hidden).toHaveText(text);
+		await hidden.dispatchEvent("beforematch");
+		await expect(term).toHaveText(text, { useInnerText: true });
+		await expect(term.locator("span:last-child")).toHaveAttribute("hidden", "until-found");
+	}
+
+	const nextMatch = page.locator("#experience-title");
+	await nextMatch.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+	await page.clock.runFor(500);
+	await expect(nextMatch).toBeInViewport();
+});
+
 test("expands after 350 ms of hover and keeps the row in place", async ({ page }) => {
 	await page.goto("/fr/");
 	const term = page.locator('abbr[aria-describedby="CI/CD"]');

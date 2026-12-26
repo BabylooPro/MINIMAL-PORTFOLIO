@@ -8,22 +8,31 @@ export function initializeSkillExpansions(): void {
 	let pointer: PointerEvent | undefined;
 	const desktop = matchMedia("(min-width: 40rem)");
 	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
 	function cancel(): void {
 		clearTimeout(timer);
 		timer = undefined;
 	}
 
-	function swap(term: HTMLElement, expand: boolean, animate: boolean): void {
-		const list = term.closest("ul");
-		if (!list) return;
-		const width = term.offsetWidth;
-		const [short, full] = term.children;
-		(expand ? short : full)?.setAttribute("hidden", "until-found");
-		(expand ? full : short)?.removeAttribute("hidden");
+	// Keep long rows visible even with wider system fonts.
+	function fit(list: HTMLElement): void {
+		const ratio = list.clientWidth / list.scrollWidth;
+		list.style.scale = ratio < 1 ? `${ratio} 1` : "";
+	}
 
-		// Keep the row on one line when a long definition exhausts the available space.
+	function swap(term: HTMLElement, animate: boolean): void {
+		const list = term.closest("ul");
+		const current = term.firstElementChild;
+		if (!list || !current) return;
+		const width = term.offsetWidth;
+
+		// Chrome can skip a hidden match preceding the current result in the same term.
+		current.setAttribute("hidden", "until-found");
+		term.lastElementChild?.removeAttribute("hidden");
+		term.append(current);
+
 		const scale = list.style.scale || "1";
-		list.style.scale = expand ? `${list.clientWidth / list.scrollWidth} 1` : "";
+		fit(list);
 		if (animate && !reducedMotion.matches) {
 			const timing = { duration: 150, easing: "ease-out" };
 			list.animate({ scale: [scale, list.style.scale || "1"] }, timing);
@@ -35,8 +44,8 @@ export function initializeSkillExpansions(): void {
 		cancel();
 		if (next === active) return;
 		animation?.finish();
-		if (active) swap(active, false, !next);
-		if (next) swap(next, true, true);
+		if (active) swap(active, !next);
+		if (next) swap(next, true);
 		active = next;
 	}
 
@@ -56,28 +65,29 @@ export function initializeSkillExpansions(): void {
 			if (term.matches(":hover") && getSelection()?.isCollapsed) show(term);
 		}, 350);
 	});
-	skills.addEventListener("pointerout", (event) => {
-		const term = termAt(event);
-		if (!term || term.contains(event.relatedTarget as Node | null)) return;
+	skills.addEventListener("pointerleave", (event) => {
+		const term = event.target as HTMLElement;
+		if (!term.matches("abbr")) return;
 		pointer = undefined;
 		cancel();
 		if (active === term && !event.buttons && getSelection()?.isCollapsed) show();
-	});
+	}, true);
 	skills.addEventListener("focusin", (event) => {
 		const term = termAt(event);
-		if (term?.matches(":focus-visible") && desktop.matches) show(term);
+		// Closing the browser's Find bar can focus the selected acronym.
+		if (term?.matches(":focus-visible") && desktop.matches && getSelection()?.isCollapsed) show(term);
 	});
 	skills.addEventListener("focusout", (event) => { if (active === event.target) show() });
 	skills.addEventListener("beforematch", (event) => {
 		const term = termAt(event);
 		if (!term) return;
-		show(event.target === term.lastElementChild ? term : undefined);
-		// Wait for the sticky header to collapse after the browser's search jump.
-		setTimeout(() => term.scrollIntoView({ block: "center", behavior: "instant" }), 100);
+		const definition = (event.target as HTMLElement).id === term.getAttribute("aria-describedby");
+		show(definition ? term : undefined);
 	});
 
 	addEventListener("pointerdown", cancel);
 	addEventListener("scroll", cancel);
-	addEventListener("resize", () => show());
+	desktop.addEventListener("change", () => show());
+	new ResizeObserver(() => skills.querySelectorAll("ul").forEach(fit)).observe(skills);
 	addEventListener("keydown", (event) => { if (event.key === "Escape") show() });
 }
