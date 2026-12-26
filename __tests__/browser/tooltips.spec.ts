@@ -14,7 +14,8 @@ test("shows localized language skills without tooltips", async ({ page }) => {
 		await expect(rows).toHaveCount(3);
 		for (const [index, labels] of [skills, skills, [skills[0]]].entries()) {
 			const row = rows.nth(index);
-			await expect(row.locator("li")).toHaveText([...labels], { useInnerText: true });
+			await expect(row.locator("li")).toHaveCount(labels.length);
+			await expect(row).toHaveText(labels.join(", "), { useInnerText: true });
 			await expect(row.locator('svg[aria-hidden="true"]')).toHaveCount(labels.length);
 		}
 	}

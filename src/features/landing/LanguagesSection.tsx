@@ -27,25 +27,22 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 		<Section labelledBy="languages-title">
 			<SectionHeading id="languages-title">{title}</SectionHeading>
 
-			<ul className="mt-2 grid gap-x-4 gap-y-1.5 sm:grid-cols-[max-content_1fr]">
+			<ul className="mt-2 grid grid-cols-[auto_auto_auto_1fr] gap-1.5 sm:text-[min(2vw,0.85rem)] sm:leading-6 sm:tracking-tight">
 				{languages.map((language) => (
-					<li className="sm:col-span-full sm:grid sm:grid-cols-subgrid sm:items-center" key={language.label}>
-						<p>
-							<span className="font-semibold text-(--foreground-color)">{language.label}</span> - {language.level}
-						</p>
+					<li className="col-span-full grid grid-cols-subgrid sm:items-center" key={language.label}>
+						<span className="font-semibold text-(--foreground-color)">{language.label}</span>
+						<span aria-hidden="true">-</span>
+						<span>{language.level}</span>
 
-						<ul className="mt-1 flex items-center gap-3 max-[23rem]:grid max-[23rem]:grid-cols-3 sm:mt-0 sm:gap-4 sm:before:h-4 sm:before:w-px sm:before:bg-(--border-color) [&_svg]:text-(--foreground-color)">
-							{capabilityDefinitions.map(({ Icon, id }) => {
-								const capability = language.capabilities[id];
-								if (!capability) return null;
-
-								return (
-									<li className="flex items-center gap-1 max-[23rem]:flex-col sm:gap-1.5" key={id}>
+						<ul className="mt-1 flex flex-wrap items-center gap-x-1 max-sm:col-span-full sm:mt-0 sm:before:mr-0.5 sm:before:h-4 sm:before:w-px sm:before:bg-(--border-color) [&_svg]:text-(--foreground-color)">
+							{capabilityDefinitions
+								.filter(({ id }) => language.capabilities[id])
+								.map(({ Icon, id }, index, capabilities) => (
+									<li className="flex items-center gap-0.5" key={id}>
 										<Icon />
-										{capability}
+										{language.capabilities[id]}{index < capabilities.length - 1 ? "," : ""}
 									</li>
-								);
-							})}
+								))}
 						</ul>
 					</li>
 				))}
