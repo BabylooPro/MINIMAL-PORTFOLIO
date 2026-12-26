@@ -1,4 +1,6 @@
 import { Section, SectionHeading } from "@/src/components/ui/Section";
+import { SkillList, skillGridClass } from "@/src/features/landing/SkillList";
+
 import type { SkillGroup } from "@/src/types/portfolio";
 
 type SkillsSectionProps = {
@@ -13,17 +15,17 @@ export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProp
 		<Section labelledBy="skills-title">
 			<SectionHeading id="skills-title">{title}</SectionHeading>
 
-			<ul className="mt-2 space-y-0.5">
-				{skillGroups.map((skillGroup) => (
-					<li key={skillGroup.id} className="leading-5">
-						<h3 className="inline font-semibold text-(--foreground-color)">
-							{skillGroup.label}:{" "}
-						</h3>
-
-						<span>{skillGroup.skills.join(", ")}</span>
-					</li>
+			<dl className={`${skillGridClass} sm:grid-cols-[max-content_1fr]`}>
+				{skillGroups.map(({ id, label, skills }) => (
+					<div key={id} className="sm:col-span-full sm:grid sm:grid-cols-subgrid">
+						<dt className="font-semibold text-(--foreground-color)">{label}</dt>
+						<dd className="mt-1 flex min-w-0 gap-1.5 sm:mt-0">
+							<span aria-hidden="true" className="my-1 w-px shrink-0 bg-(--border-color)" />
+							<SkillList items={skills} expandAcronyms className="min-w-0 origin-left sm:whitespace-nowrap" />
+						</dd>
+					</div>
 				))}
-			</ul>
+			</dl>
 		</Section>
 	);
 }

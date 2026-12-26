@@ -1,14 +1,172 @@
 import { expect, test } from "@playwright/test";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
-test("uses a single standard desktop trigger for language tooltips", async ({ page }) => {
+test("limits inline expansion to complete standalone skill labels in the initial HTML", async ({ browser }) => {
+	const page = await browser.newPage({ javaScriptEnabled: false });
+	for (const locale of ["en", "fr", "de"]) {
+		await page.goto(`/${locale}/`);
+		const skills = page.locator("#skills-title + dl");
+		await expect(skills.locator('details, [role="tooltip"], [title]')).toHaveCount(0);
+		await expect(skills.locator("abbr > span:first-child")).toHaveText([
+			"SQL", "HTML", "CSS", "MCP", "STT", "TTS", "AWS", "GCP", "FTP", "SSH", "VPS", "MVC", "MVVM", "CI/CD", "TDD", "BDD",
+		]);
+		await expect(skills.locator('abbr > span[lang="en"][hidden="until-found"]')).toHaveCount(16);
+		await expect(skills.locator("#MCP")).toHaveText("Model Context Protocol");
+		await expect(skills.locator("li").filter({ hasText: "SQF" }).locator("abbr")).toHaveCount(0);
+	}
+	await page.close();
+});
+
+test("keeps skill definitions hidden until hover in development", async ({ page }) => {
+	const { createServer } = await import("vite");
+	const server = await createServer({ server: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
+	try {
+		await server.listen();
+		await page.goto(`${server.resolvedUrls?.local[0]}en/`);
+		const skills = page.locator("#skills-title + dl");
+		await expect(skills.locator('abbr > span[hidden="until-found"]')).toHaveCount(16);
+		const term = skills.locator('abbr[aria-describedby="MCP"]');
+		await expect(term).toHaveText("MCP", { useInnerText: true });
+		expect(await skills.locator("ul").evaluateAll((lists) => lists.every((list) => list.scrollWidth <= list.clientWidth + 1))).toBe(true);
+		await revealBelowStickyHeader(term);
+		await term.hover();
+		await expect(term).toHaveText("Model Context Protocol", { useInnerText: true });
+		await page.mouse.move(0, 0);
+		await expect(term).toHaveText("MCP", { useInnerText: true });
+	} finally {
+		await server.close();
+	}
+});
+
+test("reveals a native text match inline below the sticky header", async ({ page }) => {
+	await page.setViewportSize({ width: 1024, height: 540 });
+	await page.goto("/en/#:~:text=Model%20Context%20Protocol");
+	const match = page.locator("#MCP");
+	await expect(match).not.toHaveAttribute("hidden");
+	await expect(match.locator("..")).toHaveText("Model Context Protocol", { useInnerText: true });
+	await expect.poll(() => match.evaluate((el) => {
+		const header = document.querySelector("[data-page-header-shell]");
+		return el.getBoundingClientRect().top >= (header?.getBoundingClientRect().bottom ?? 0);
+	})).toBe(true);
+});
+
+test("expands after 350 ms of hover and keeps the row in place", async ({ page }) => {
+	await page.goto("/fr/");
+	const term = page.locator('abbr[aria-describedby="CI/CD"]');
+	await revealBelowStickyHeader(term);
+	const grid = page.locator("#skills-title + dl");
+	const before = await grid.boundingBox();
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
+	await term.hover();
+	await page.clock.runFor(349);
+	expect(await term.innerText()).toBe("CI/CD");
+	await page.clock.runFor(1);
+	expect(await term.innerText()).toBe("Continuous Integration / Continuous Delivery");
+	await page.clock.resume();
+	await page.waitForTimeout(200);
+	await expect(grid).toHaveJSProperty("offsetHeight", before?.height);
+	await expect(term).toBeInViewport({ ratio: 0.999 });
+	await page.mouse.move(0, 0);
+	await expect(term).toHaveText("CI/CD", { useInnerText: true });
+});
+
+test("allows a moving mouse to hover a skill on a touch-capable desktop", async ({ browser }) => {
+	const page = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 800 } });
+	await page.goto("/en/");
+	const term = page.locator('abbr[aria-describedby="MCP"]');
+	await revealBelowStickyHeader(term);
+	await term.tap();
+	await expect(term).toHaveText("MCP", { useInnerText: true });
+	const box = await term.boundingBox();
+	if (!box) throw new Error("The skill must be visible.");
+	const x = box.x + box.width / 2;
+	const y = box.y + box.height / 2;
+	for (let i = 0; i < 9; i++) {
+		await page.mouse.move(x + (i % 2), y);
+		await page.waitForTimeout(90);
+	}
+	expect(await term.innerText()).toBe("Model Context Protocol");
+	await page.mouse.move(0, 0);
+	await expect(term).toHaveText("MCP", { useInnerText: true });
+	await page.waitForTimeout(200);
+	await page.mouse.move(x, y);
+	await expect(term).toHaveText("Model Context Protocol", { useInnerText: true });
+	await page.close();
+});
+
+test("does not expand while scrolling, selecting or holding the mouse button", async ({ page }) => {
+	await page.goto("/en/");
+	const term = page.locator('abbr[aria-describedby="MCP"]');
+	await revealBelowStickyHeader(term);
+	await term.hover();
+	await page.evaluate(() => scrollBy({ top: 3, behavior: "instant" }));
+	await page.waitForTimeout(650);
+	await expect(term).toHaveText("MCP", { useInnerText: true });
+	await page.mouse.down();
+	await page.waitForTimeout(650);
+	await expect(term).toHaveText("MCP", { useInnerText: true });
+	await page.mouse.up();
+	await term.evaluate((el) => getSelection()?.selectAllChildren(el));
+	await page.mouse.move(0, 0);
+	await term.hover();
+	await page.waitForTimeout(650);
+	expect(await page.evaluate(() => getSelection()?.toString())).toBe("MCP");
+});
+
+test("supports keyboard navigation with one inline expansion and reduced motion", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/de/");
+	const term = page.locator('abbr[aria-describedby="MCP"]');
+	await term.focus();
+	await expect(term).toHaveText("Model Context Protocol", { useInnerText: true });
+	expect(await term.evaluate((el) => el.getAnimations().length)).toBe(0);
+	await page.keyboard.press("Tab");
+	const expanded = page.locator("abbr span[lang]:not([hidden])");
+	await expect(expanded).toHaveText(["Speech-to-Text"]);
+	await page.keyboard.press("Escape");
+	await expect(expanded).toHaveCount(0);
+});
+
+test("keeps skill labels static on touch screens", async ({ browser }) => {
+	const page = await browser.newPage({ hasTouch: true, viewport: { width: 320, height: 620 } });
+	await page.goto("/fr/");
+	const term = page.locator('abbr[aria-describedby="MCP"]');
+	await revealBelowStickyHeader(term);
+	await term.tap();
+	await page.waitForTimeout(650);
+	await expect(term).toHaveText("MCP", { useInnerText: true });
+	await page.close();
+});
+
+test("shows localized language skills without tooltips", async ({ page }) => {
+	for (const [locale, skills] of [
+		["en", ["Listening", "Reading", "Speaking", "Writing"]],
+		["fr", ["Écouter", "Lire", "Parler", "Écrire"]],
+		["de", ["Hören", "Lesen", "Sprechen", "Schreiben"]],
+	] as const) {
+		await page.goto(`/${locale}/`);
+		const section = page.locator('section[aria-labelledby="languages-title"]');
+		await expect(section.locator("button, [data-tooltip]")).toHaveCount(0);
+		const rows = section.locator("ul > li > ul");
+		await expect(rows).toHaveCount(3);
+		for (const [index, labels] of [skills, skills, skills.slice(0, 2)].entries()) {
+			const row = rows.nth(index);
+			await expect(row.locator("li")).toHaveCount(labels.length);
+			await expect(row).toHaveText(labels.join(", "), { useInnerText: true });
+			await expect(row.locator('svg[aria-hidden="true"]')).toHaveCount(labels.length);
+		}
+	}
+});
+
+test("uses a single standard desktop trigger for footer tooltips", async ({ page }) => {
 	await page.setViewportSize({ width: 1_280, height: 800 });
 	await page.goto("/en/");
 
-	const trigger = page.locator('[data-tooltip-trigger][aria-describedby="language-0-listening"]');
-	const tooltip = page.locator("#language-0-listening");
+	const trigger = page.locator('[data-tooltip-trigger][aria-describedby="footer-version"]');
+	const tooltip = page.locator("#footer-version");
 
-	await expect(trigger).toHaveAttribute("aria-label", "More information");
+	await expect(trigger).toHaveAttribute("aria-label", "Project version");
 	await expect(trigger).not.toHaveAttribute("aria-expanded", /.+/);
 	await expect(tooltip).toHaveAttribute("role", "tooltip");
 	await expect(tooltip.locator("a, button, input, select, textarea")).toHaveCount(0);
@@ -31,7 +189,7 @@ test("uses a single standard desktop trigger for language tooltips", async ({ pa
 	await expect(tooltip).toHaveCSS("opacity", "1");
 });
 
-test("opens language tooltips as toggletips on tablet touch input", async ({ browser }) => {
+test("opens footer tooltips as toggletips on tablet touch input", async ({ browser }) => {
 	const context = await browser.newContext({
 		hasTouch: true,
 		isMobile: true,
@@ -40,8 +198,8 @@ test("opens language tooltips as toggletips on tablet touch input", async ({ bro
 	const page = await context.newPage();
 
 	await page.goto("/en/");
-	const trigger = page.locator('[data-tooltip-trigger][aria-controls="language-0-listening"]');
-	const tooltip = page.locator("#language-0-listening");
+	const trigger = page.locator('[data-tooltip-trigger][aria-controls="footer-version"]');
+	const tooltip = page.locator("#footer-version");
 	await expect(trigger).toBeVisible();
 	await expect(trigger).toHaveAttribute("aria-expanded", "false");
 	await expect(tooltip).toHaveAttribute("role", "status");
@@ -59,7 +217,7 @@ test("opens language tooltips as toggletips on tablet touch input", async ({ bro
 	await context.close();
 });
 
-test("keeps language tooltips inside every touch viewport", async ({ browser }) => {
+test("keeps footer tooltips inside every touch viewport", async ({ browser }) => {
 	for (const { locale, viewport } of [
 		{ locale: "en", viewport: { width: 390, height: 844 } },
 		{ locale: "fr", viewport: { width: 1_125, height: 844 } },
@@ -69,15 +227,15 @@ test("keeps language tooltips inside every touch viewport", async ({ browser }) 
 
 		await page.goto(`/${locale}/`);
 
-		const trigger = page.locator('[data-tooltip-trigger][aria-controls="language-0-writing"]');
+		const trigger = page.locator('[data-tooltip-trigger][aria-controls="footer-version"]');
 		await revealBelowStickyHeader(trigger);
 		await trigger.click();
 
-		const tooltip = page.locator("#language-0-writing");
+		const tooltip = page.locator("#footer-version");
 		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 		await expect(tooltip).toHaveCSS("opacity", "1");
 
-		await expectOverlayStack(page, "#language-0-writing");
+		await expectOverlayStack(page, "#footer-version");
 
 		const bounds = await tooltip.evaluate((element) => {
 			const { left, right } = element.getBoundingClientRect();

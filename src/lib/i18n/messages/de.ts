@@ -7,34 +7,64 @@ export const deMessages = {
 		ogDescription: "Autodidaktischer freiberuflicher Entwickler in Waadt, Schweiz, mit 10 Jahren Erfahrung.",
 		socialImageAlt: "Porträt von Max Remy mit Schwimmbrille und erhobenem Daumen.",
 	},
-	notFound: {
-		title: "Seite nicht gefunden",
-		description: "Die angeforderte Seite existiert nicht oder wurde verschoben.",
+	labels: {
+		email: "E-Mail",
+		phone: "Telefon",
+		languageSwitcher: "Sprache",
+		downloadCv: "Lebenslauf herunterladen",
+		close: "Schliessen",
+		present: "Heute",
+		backToPortfolio: "Zurück zum Portfolio",
 	},
 	sections: {
 		profile: "Profil",
+		proofWork: "Arbeitsproben",
 		skills: "Kompetenzen",
 		languages: "Sprachen",
-		proofWork: "Arbeitsproben",
-		experience: "Berufliche Erfahrung",
 		sideProjects: "Öffentliche Nebenprojekte",
+		experience: "Berufliche Erfahrung",
 	},
-	labels: {
-		downloadCv: "Lebenslauf herunterladen",
-		languageSwitcher: "Sprache",
-		present: "Heute",
-		email: "E-Mail",
-		phone: "Telefon",
-		backToPortfolio: "Zurück zum Portfolio",
-		moreInformation: "Weitere Informationen",
-		close: "Schliessen",
+	proofWork: {
+		tooltipLabel: "Über die Arbeitsproben",
+		description: "Echte Entwicklungssessions, in denen ich den Code selbst schreibe, verdichtet zu ultraschnellen Zeitraffern. Ich nutze darin wenig bis keine KI, einfach, um das gute alte Gefühl wiederzufinden :)\n\nLangsamere Versionen gibt es auf meinem YouTube-Kanal.",
+		postscript: "P.S. Außerhalb dieser Videos nutze ich agentische KI, um schneller voranzukommen, aber niemals für „Vibe Coding“. Denken, Architektur, Code und technische Entscheidungen bleiben bei mir.",
+		summary: "Zeitraffer von echten Entwicklungssessions.",
+		previousVideo: "Vorheriges Video",
+		video: "Zeitraffer",
+		nextVideo: "Nächstes Video",
+		videoCounterTemplate: "Video {current} von {total}",
+	},
+	sideProjects: {
+		projects: {
+			"babyloopro/contactform.csharp": {
+				title: "ContactForm.csharp",
+				description: "Leitet Nachrichten aus einem Kontaktformular per E-Mail weiter.",
+			},
+			"babyloopro/open-autotools": {
+				title: "Open AutoTools",
+				description: "Automatisiert Routineaufgaben über die Kommandozeile.",
+			},
+			"maxremydev/dont-commit-just-save": {
+				title: "DONT COMMIT JUST SAVE",
+				description: "Blockiert Git-Pushes, wenn ein Commit als unfertig markiert ist.",
+			},
+			"babyloopro/showgooglereviews.jsx": {
+				title: "ShowGoogleReviews.jsx",
+				description: "Zeigt Google-Rezensionen mit React auf einer Website an.",
+			},
+		},
 	},
 	footer: {
+		backToTop: "Nach oben",
+		version: "Projektversion",
 		navigationLabel: "Footer-Navigation",
 		privacy: "Datenschutz",
 		legal: "Impressum",
-		backToTop: "Nach oben",
-		version: "Projektversion",
+	},
+	theme: {
+		legend: "Farbschema",
+		light: "Hell",
+		dark: "Dunkel",
 	},
 	legalPages: {
 		lastUpdated: "Letzte Aktualisierung: 30. Juli 2026",
@@ -43,7 +73,7 @@ export const deMessages = {
 			description: "Wie dieses Portfolio technische Einstellungen und Kontaktdaten verarbeitet.",
 			intro: "Dieses Portfolio bietet kein Konto, kein Kontaktformular, kein Reichweitenmessungs-Tool und keinen Werbetracker.",
 			themeTitle: "Theme-Einstellung",
-			themeDescription: "Die Auswahl von System, Hell oder Dunkel speichert nur diese Einstellung im lokalen Speicher Ihres Browsers. Die Website übermittelt diese Einstellung nicht an Max Remy Dev.",
+			themeDescription: "Die Website folgt standardmässig dem Farbschema Ihres Systems. Wenn Sie ein anderes Farbschema wählen, speichert Ihr Browser diese Einstellung lokal. Wenn Sie das aktuelle Farbschema Ihres Systems wählen, wird die Einstellung gelöscht. Die Website übermittelt diese Einstellung nicht an Max Remy Dev.",
 			languageTitle: "Sprache",
 			languageDescription:
 				"Die Website liest die im Browser konfigurierte Sprache aus, um Browser auf Französisch und Deutsch zu ihren lokalisierten URLs weiterzuleiten. Englisch und nicht unterstützte Sprachen verbleiben auf der englischen Startseite. Diese Erkennung erfolgt lokal, wird nicht gespeichert und nicht an Max Remy Dev übermittelt. Die manuelle Sprachauswahl verwendet einen Link zur entsprechenden URL und wird ebenfalls nicht gespeichert.",
@@ -96,47 +126,8 @@ export const deMessages = {
 			externalLinksDescription: "Max Remy Dev hat keinen Einfluss auf Inhalte oder Datenbearbeitung von verlinkten Websites Dritter.",
 		},
 	},
-	proofWork: {
-		description: "Echte Entwicklungssessions, in denen ich den Code selbst schreibe, verdichtet zu ultraschnellen Zeitraffern. Ich nutze darin wenig bis keine KI, einfach, um das gute alte Gefühl wiederzufinden :)\n\nLangsamere Versionen gibt es auf meinem YouTube-Kanal.",
-		summary: "Zeitraffer von echten Entwicklungssessions.",
-		postscript: "P.S. Außerhalb dieser Videos nutze ich agentische KI, um schneller voranzukommen, aber niemals für „Vibe Coding“. Denken, Architektur, Code und technische Entscheidungen bleiben bei mir.",
-		tooltipLabel: "Über die Arbeitsproben",
-		previousVideo: "Vorheriges Video",
-		nextVideo: "Nächstes Video",
-		video: "Zeitraffer",
-		videoCounterTemplate: "Video {current} von {total}",
-	},
-	sideProjects: {
-		repositoryLabel: "Repository",
-		liveDemoLabel: "Live-Demo",
-		createdLabel: "Erstellt",
-		projects: {
-			"babyloopro/contactform.csharp": {
-				title: "ContactForm.csharp",
-				description:
-					"Eine .NET-8-Backend-API für Kontaktformular-Anfragen und die Zustellung von E-Mails.",
-			},
-			"babyloopro/open-autotools": {
-				title: "Open AutoTools",
-				description:
-					"Ein Python-Kommandozeilenwerkzeug für wiederkehrende alltägliche Entwicklungsaufgaben.",
-			},
-			"maxremydev/dont-commit-just-save": {
-				title: "DONT COMMIT JUST SAVE",
-				description:
-					"Eine VS-Code-Erweiterung, die Git-Pushes nach einem DONT-COMMIT-JUST-SAVE-Commit blockiert.",
-			},
-			"babyloopro/showgooglereviews.jsx": {
-				title: "ShowGoogleReviews.jsx",
-				description:
-					"Eine React-Komponente zum Anzeigen von Google-Bewertungen in Weboberflächen.",
-			},
-		},
-	},
-	theme: {
-		legend: "Farbschema",
-		system: "System",
-		light: "Hell",
-		dark: "Dunkel",
+	notFound: {
+		title: "Seite nicht gefunden",
+		description: "Die angeforderte Seite existiert nicht oder wurde verschoben.",
 	},
 } satisfies Messages;

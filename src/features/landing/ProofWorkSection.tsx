@@ -62,10 +62,10 @@ function VideoPreviewButton({ direction, label, positionClassName, video }: Read
 				// PREVIEW CARD LAYOUT
 				"absolute top-1/2 z-0 aspect-square w-[min(42vw,12rem,45svh)] -translate-y-1/2 overflow-hidden sm:w-[min(52vw,15rem,45svh)]",
 				// PREVIEW CARD SURFACE
-				"rounded-lg border border-(--border-color) bg-black p-0",
+				"border border-(--border-color) p-0",
 				// POINTER AND KEYBOARD FEEDBACK
-				"cursor-pointer opacity-70 transition-[opacity,scale] hover:scale-[1.1] hover:opacity-100",
-				"focus-visible:scale-[1.1] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:-outline-offset-2",
+				"group cursor-pointer transition-[scale] hover:scale-[1.1]",
+				"focus-visible:scale-[1.1] focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:-outline-offset-2",
 				// SCALE TOWARD THE ACTIVE CARD
 				direction === "previous" ? "origin-left" : "origin-right",
 				// POSITION PARAMS CHOOSE
@@ -76,21 +76,24 @@ function VideoPreviewButton({ direction, label, positionClassName, video }: Read
 		>
 			<img
 				alt=""
-				className="size-full object-cover grayscale"
+				className="size-full object-cover grayscale opacity-70 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
 				data-proof-work-preview={direction}
 				loading="lazy"
 				src={video.preview}
 			/>
 
-			<span
+			<svg
 				aria-hidden="true"
 				className={[
-					"pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-3xl font-bold text-white drop-shadow",
-					direction === "previous" ? "left-2" : "right-2"
+					"pointer-events-none absolute top-1/2 size-8 -translate-y-1/2",
+					direction === "previous" ? "left-1" : "right-1 rotate-180"
 				].join(" ")}
+				fill="none"
+				viewBox="0 0 24 24"
 			>
-				{direction === "previous" ? "‹" : "›"}
-			</span>
+				<path d="M16 4 8 12l8 8" stroke="black" strokeOpacity="0.7" strokeWidth="4.5" />
+				<path d="M16 4 8 12l8 8" stroke="white" strokeWidth="2.5" />
+			</svg>
 		</button>
 	);
 }
@@ -149,12 +152,12 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 							// CENTERED ACTIVE CARD
 							"absolute left-1/2 top-1/2 z-10 w-[min(56vw,17rem,60svh)] -translate-x-1/2 -translate-y-1/2 sm:w-[min(72vw,22rem,60svh)]",
 							// CARD SURFACE
-							"relative aspect-square rounded-lg border border-transparent",
-							"after:pointer-events-none after:absolute after:-inset-px after:z-10 after:rounded-[inherit] after:border after:border-(--border-color)",
+							"relative aspect-square border border-transparent",
+							"after:pointer-events-none after:absolute after:-inset-px after:z-10 after:border after:border-(--border-color)",
 						].join(" ")}
 						data-proof-work-active-card
 					>
-						<div className="absolute -inset-px overflow-hidden rounded-lg bg-black">
+						<div className="absolute -inset-px overflow-hidden bg-black">
 							<img
 								alt=""
 								aria-hidden="true"
@@ -170,7 +173,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 								data-proof-work-transition-loader
 								hidden
 							>
-								<span className="size-20 animate-spin rounded-full border-[3px] border-white border-t-transparent motion-reduce:animate-none" />
+								<span className="size-20 animate-spin border-[3px] border-white border-t-transparent motion-reduce:animate-none" />
 							</div>
 
 							<video

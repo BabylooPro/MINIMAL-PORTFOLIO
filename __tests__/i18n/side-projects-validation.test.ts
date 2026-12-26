@@ -6,8 +6,11 @@ import { validateSideProjectTranslations } from "@/src/lib/i18n/side-projects-va
 
 const projects = [{ slug: "project-one" }, { slug: "project-two" }];
 
-test("Side Project dates use UTC", () => {
-	assert.equal(formatSideProjectDate("en", "2023-11-28T00:39:16Z"), "Nov 28, 2023");
+test("Side Project dates show the localized month and year in UTC", () => {
+	const timestamp = "2025-01-01T00:30:00+01:00";
+	assert.equal(formatSideProjectDate("en", timestamp), "Dec 2024");
+	assert.equal(formatSideProjectDate("fr", timestamp), "Déc. 2024");
+	assert.equal(formatSideProjectDate("de", timestamp), "Dez. 2024");
 });
 
 test("Side Project translations reject a missing localized project", () => {

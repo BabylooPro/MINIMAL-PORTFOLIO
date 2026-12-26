@@ -7,34 +7,64 @@ export const frMessages = {
 		ogDescription: "Développeur freelance autodidacte basé dans le canton de Vaud, en Suisse, avec 10 ans d’expérience.",
 		socialImageAlt: "Portrait de Max Remy portant des lunettes de natation et faisant un pouce levé.",
 	},
-	notFound: {
-		title: "Page introuvable",
-		description: "La page demandée n’existe pas ou a été déplacée.",
+	labels: {
+		email: "E-mail",
+		phone: "Téléphone",
+		languageSwitcher: "Langue",
+		downloadCv: "Télécharger le CV",
+		close: "Fermer",
+		present: "Aujourd’hui",
+		backToPortfolio: "Retour au portfolio",
 	},
 	sections: {
 		profile: "Profil",
+		proofWork: "Démonstration de savoir-faire",
 		skills: "Compétences",
 		languages: "Langues",
-		proofWork: "Démonstration de savoir-faire",
-		experience: "Expérience professionnelle",
 		sideProjects: "Projets personnels publics",
+		experience: "Expérience professionnelle",
 	},
-	labels: {
-		downloadCv: "Télécharger le CV",
-		languageSwitcher: "Langue",
-		present: "Aujourd’hui",
-		email: "E-mail",
-		phone: "Téléphone",
-		backToPortfolio: "Retour au portfolio",
-		moreInformation: "Plus d’informations",
-		close: "Fermer",
+	proofWork: {
+		tooltipLabel: "À propos de la démonstration de savoir-faire",
+		description: "De véritables sessions de développement où j’écris le code moi-même, condensées en timelapses ultra-rapides. J’y utilise peu, voire pas, d’IA, juste pour retrouver les sensations de la bonne époque :)\n\nDes versions plus lentes sont disponibles sur ma chaîne YouTube.",
+		postscript: "P.-S. : Hors vidéo, j’utilise bien les IA agentiques pour aller plus vite, mais jamais pour « vibe coder ». Je garde la main sur la réflexion, l’architecture, le code et les décisions techniques.",
+		summary: "De véritables sessions de développement en timelapse.",
+		previousVideo: "Vidéo précédente",
+		video: "Timelapse",
+		nextVideo: "Vidéo suivante",
+		videoCounterTemplate: "Vidéo {current} sur {total}",
+	},
+	sideProjects: {
+		projects: {
+			"babyloopro/contactform.csharp": {
+				title: "ContactForm.csharp",
+				description: "Transmet par e-mail les messages reçus via un formulaire de contact.",
+			},
+			"babyloopro/open-autotools": {
+				title: "Open AutoTools",
+				description: "Automatise les tâches courantes de développement en ligne de commande.",
+			},
+			"maxremydev/dont-commit-just-save": {
+				title: "DONT COMMIT JUST SAVE",
+				description: "Bloque les push Git pour les commits marqués comme inachevés.",
+			},
+			"babyloopro/showgooglereviews.jsx": {
+				title: "ShowGoogleReviews.jsx",
+				description: "Affiche les avis Google sur un site web avec un composant React.",
+			},
+		},
 	},
 	footer: {
+		backToTop: "Retour en haut",
+		version: "Version du projet",
 		navigationLabel: "Navigation du pied de page",
 		privacy: "Confidentialité",
 		legal: "Mentions légales",
-		backToTop: "Retour en haut",
-		version: "Version du projet",
+	},
+	theme: {
+		legend: "Thème de couleur",
+		light: "Clair",
+		dark: "Sombre",
 	},
 	legalPages: {
 		lastUpdated: "Dernière mise à jour : 30 juillet 2026",
@@ -43,7 +73,7 @@ export const frMessages = {
 			description: "La manière dont ce portfolio traite les préférences techniques et les coordonnées de contact.",
 			intro: "Ce portfolio ne propose ni compte, ni formulaire de contact, ni outil de mesure d’audience, ni traceur publicitaire.",
 			themeTitle: "Préférence de thème",
-			themeDescription: "Le choix Système, Clair ou Sombre enregistre uniquement cette préférence dans le stockage local de votre navigateur. Le site ne transmet pas cette préférence à Max Remy Dev.",
+			themeDescription: "Par défaut, le site suit le thème de votre système. Si vous choisissez un autre thème, votre navigateur enregistre cette préférence dans son stockage local. Sélectionner le thème actuel du système efface ce choix. Le site ne transmet pas cette préférence à Max Remy Dev.",
 			languageTitle: "Langue",
 			languageDescription:
 				"Le site lit la langue configurée dans votre navigateur afin de rediriger les navigateurs en français et en allemand vers leurs URL localisées. L’anglais et les langues non prises en charge restent sur la page d’accueil anglaise. Cette détection s’effectue localement, n’est pas enregistrée et n’est pas transmise à Max Remy Dev. Le choix manuel d’une langue utilise un lien vers l’URL correspondante et n’est pas enregistré non plus.",
@@ -93,47 +123,8 @@ export const frMessages = {
 			externalLinksDescription: "Max Remy Dev n’a aucun contrôle sur le contenu ni sur le traitement des données des sites tiers liés.",
 		},
 	},
-	proofWork: {
-		description: "De véritables sessions de développement où j’écris le code moi-même, condensées en timelapses ultra-rapides. J’y utilise peu, voire pas, d’IA, juste pour retrouver les sensations de la bonne époque :)\n\nDes versions plus lentes sont disponibles sur ma chaîne YouTube.",
-		summary: "De véritables sessions de développement en timelapse.",
-		postscript: "P.-S. : Hors vidéo, j’utilise bien les IA agentiques pour aller plus vite, mais jamais pour « vibe coder ». Je garde la main sur la réflexion, l’architecture, le code et les décisions techniques.",
-		tooltipLabel: "À propos de la démonstration de savoir-faire",
-		previousVideo: "Vidéo précédente",
-		nextVideo: "Vidéo suivante",
-		video: "Timelapse",
-		videoCounterTemplate: "Vidéo {current} sur {total}",
-	},
-	sideProjects: {
-		repositoryLabel: "Dépôt",
-		liveDemoLabel: "Démo en ligne",
-		createdLabel: "Créé le",
-		projects: {
-			"babyloopro/contactform.csharp": {
-				title: "ContactForm.csharp",
-				description:
-					"Une API backend .NET 8 pour les envois de formulaires de contact et la livraison d’e-mails.",
-			},
-			"babyloopro/open-autotools": {
-				title: "Open AutoTools",
-				description:
-					"Une boîte à outils Python en ligne de commande pour les tâches récurrentes du développeur.",
-			},
-			"maxremydev/dont-commit-just-save": {
-				title: "DONT COMMIT JUST SAVE",
-				description:
-					"Une extension VS Code qui bloque les push Git après un commit DONT COMMIT JUST SAVE.",
-			},
-			"babyloopro/showgooglereviews.jsx": {
-				title: "ShowGoogleReviews.jsx",
-				description:
-					"Un composant React pour afficher des avis Google dans des interfaces web.",
-			},
-		},
-	},
-	theme: {
-		legend: "Thème de couleur",
-		system: "Système",
-		light: "Clair",
-		dark: "Sombre",
+	notFound: {
+		title: "Page introuvable",
+		description: "La page demandée n’existe pas ou a été déplacée.",
 	},
 } satisfies Messages;

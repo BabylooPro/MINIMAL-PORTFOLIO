@@ -72,14 +72,14 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 											"max-sm:contents",
 										].join(" ")}
 									>
-										<a href={getLocalePath(currentLocale)} className="size-10 rounded-md max-sm:col-start-1 max-sm:row-span-2" data-header-morph="avatar">
+										<a href={getLocalePath(currentLocale)} className="size-10 max-sm:col-start-1 max-sm:row-span-2" data-header-morph="avatar">
 											<span className="sr-only">{portfolio.name}</span>
 
 											<img
 												src="/myface.jpg"
 												alt=""
 												aria-hidden="true"
-												className="size-full rounded-md object-cover"
+												className="size-full object-cover"
 											/>
 										</a>
 
@@ -135,12 +135,12 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									].join(" ")}
 									data-header-compact-identity
 								>
-									<div className="size-10 rounded-md sm:col-start-1 sm:row-span-2">
+									<div className="size-10 sm:col-start-1 sm:row-span-2">
 										<img
 											src="/myface.jpg"
 											alt=""
 											aria-hidden="true"
-											className="size-full rounded-md object-cover"
+											className="size-full object-cover"
 										/>
 									</div>
 

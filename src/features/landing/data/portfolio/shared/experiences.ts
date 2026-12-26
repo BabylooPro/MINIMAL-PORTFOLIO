@@ -11,6 +11,13 @@ type LocalizedExperience = Pick<Experience, "role" | "employmentType" | "locatio
 
 const sharedExperiences = [
 	{
+		id: "mihos-lead-engineer",
+		company: "MIHOS",
+		startDate: "2026-09",
+		endDate: null,
+		datePrecision: "month",
+	},
+	{
 		id: "muum-software-engineer",
 		company: "MUUM",
 		startDate: "2025-05",

@@ -187,7 +187,7 @@ export function validatePerformanceBudget(measurement, budget = performanceBudge
 				section: page.group === "primary" ? "HTML" : "Secondary HTML",
 				label: page.route,
 				current: page.gzipBytes,
-				maximum: budget.html.maximumGzipBytesPerPage,
+				maximum: budget.html.maximumGzipBytesByPath?.[page.relativePath] ?? budget.html.maximumGzipBytesPerPage,
 			}),
 		);
 	}

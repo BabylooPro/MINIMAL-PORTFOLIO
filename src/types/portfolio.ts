@@ -17,19 +17,22 @@ export type Experience = {
 
 export type DatePrecision = "month" | "year";
 
+export type Skill = {
+	id: string;
+	label: string;
+	icon: string | undefined;
+};
+
 export type SkillGroup = {
 	id: string;
 	label: string;
-	skills: readonly string[];
+	skills: readonly Skill[];
 };
 
 export type Language = {
 	label: string;
-	capabilities: {
-		listening?: string;
-		speaking?: string;
-		writing?: string;
-	};
+	level: string;
+	capabilities: readonly Skill[];
 };
 
 export type Portfolio = {
@@ -38,9 +41,8 @@ export type Portfolio = {
 	role: string;
 	location: string;
 	summary: string;
-	availability?: string;
 	links: readonly ExternalLink[];
-	experiences: readonly Experience[];
 	skillGroups: readonly SkillGroup[];
 	languages: readonly Language[];
+	experiences: readonly Experience[];
 };

@@ -50,7 +50,7 @@ export const localeConfigs = {
 	},
 } satisfies Record<Locale, LocaleConfig>;
 
-export function isLocale(value: string): value is Locale {
+function isLocale(value: string): value is Locale {
 	return locales.includes(value as Locale);
 }
 

@@ -11,7 +11,30 @@ import type { GeneratedSideProject } from "@/src/types/side-projects";
 
 type SideProjectsSectionProps = { locale: Locale; content: Messages["sideProjects"]; title: Messages["sections"]["sideProjects"] };
 
-const generatedProjects: readonly GeneratedSideProject[] = sideProjects;
+const generatedProjects: readonly GeneratedSideProject[] = sideProjects.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+const technologies: Record<string, string[]> = {
+	"maxremydev/dont-commit-just-save": ["VS Code", "Git"],
+	"babyloopro/open-autotools": ["CLI"],
+	"babyloopro/contactform.csharp": [".NET 8", "AWS Lambda"],
+	"babyloopro/showgooglereviews.jsx": ["React", "Google Maps API"],
+};
+
+const languageIcons: Record<string, string> = {
+	TypeScript: "typescript",
+	Python: "python",
+	"C#": "csharp",
+	JavaScript: "javascript",
+};
+
+function homepageLabel(url: string): string {
+	const { hostname } = new URL(url);
+	if (hostname === "marketplace.visualstudio.com") return "VS Marketplace";
+	if (hostname === "pypi.org") return "PyPI";
+	return hostname;
+}
+
+const linkClass = "inline-flex pointer-coarse:min-h-11 hover:underline focus-visible:underline";
 
 export function SideProjectsSection({ content, locale, title }: Readonly<SideProjectsSectionProps>) {
 	if (generatedProjects.length === 0) return null;
@@ -20,61 +43,57 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 		<Section labelledBy="side-projects-title">
 			<SectionHeading id="side-projects-title">{title}</SectionHeading>
 
-			<ul className="mt-4 grid grid-cols-1 gap-x-3 sm:grid-cols-2">
-				{generatedProjects.map((project) => {
+			<ul className="grid gap-x-6 sm:grid-cols-2">
+				{generatedProjects.map((project, index) => {
 					const localizedProject = content.projects[project.slug];
+					const name = localizedProject?.title ?? project.name;
 					const description = localizedProject?.description ?? project.githubDescription;
-					const hasTechnologies = project.primaryLanguage !== null || project.topics.length > 0;
-					const createdAt = formatSideProjectDate(locale, project.createdAt);
+					const language = project.primaryLanguage;
+					const icon = language && languageIcons[language];
+					const topics = technologies[project.slug] ?? project.topics;
 
 					return (
-						<li key={project.slug} className="row-span-5 grid grid-rows-subgrid">
-							<article className="row-span-5 grid grid-rows-subgrid">
-								<h3 className="pt-2 font-semibold text-(--foreground-color)">
-									{localizedProject?.title ?? project.name}
-								</h3>
+						<li key={project.slug} className="sm:flex sm:flex-col">
+							{index > 0 ? (
+								<span aria-hidden="true" className={`block border-t border-(--border-color) opacity-20 ${index === 1 ? "sm:hidden" : ""}`} />
+							) : null}
+							<article className="relative my-2.5 flex-1 sm:flex sm:flex-col">
+								{index % 2 === 1 ? (
+									<span aria-hidden="true" className="absolute top-0 bottom-0 -start-3 hidden w-px bg-(--border-color) opacity-20 sm:block" />
+								) : null}
+								<div className="flex flex-wrap items-center justify-between gap-x-3">
+									<h3 className="font-semibold text-(--foreground-color) max-sm:text-[15px]">{name}</h3>
+									<time dateTime={project.createdAt} className="text-xs text-(--muted-color)">
+										{formatSideProjectDate(locale, project.createdAt)}
+									</time>
+								</div>
 
-								{description ? (
-									<p className="mt-1 leading-6">{description}</p>
-								) : (
-									<div aria-hidden="true" />
-								)}
-
-								{hasTechnologies ? (
-									<p className="mt-2 text-sm text-(--muted-color)">
-										{project.primaryLanguage ? (
-											<span className="font-medium text-(--text-color)">
-												{project.primaryLanguage}
-											</span>
-										) : null}
-
-										{project.primaryLanguage && project.topics.length > 0 ? (<>
-											<span className="sr-only">, </span>
-											<span aria-hidden="true"> • </span>
-										</>) : null}
-
-										{project.topics.join(" • ")}
-									</p>
-								) : (
-									<div aria-hidden="true" />
-								)}
+								<p className="mt-1 flex-1 text-balance leading-6">{description}</p>
 
 								<p className="mt-2 text-sm text-(--muted-color)">
-									{content.createdLabel} {createdAt}
+									{language ? (
+										<span className="inline-flex items-center gap-1 align-top font-medium text-(--body-color)">
+											{icon ? (
+												<svg aria-hidden="true" width="13" height="13" fill="currentColor">
+													<use href={`/skill-logos.svg#${icon}`} />
+												</svg>
+											) : null}
+											{language}{topics.length > 0 ? "," : ""}
+										</span>
+									) : null}
+
+									{language && topics.length > 0 ? " " : null}{topics.join(", ")}
 								</p>
 
-								<p className="mt-3 pb-5 text-sm font-medium text-(--foreground-color)">
-									<ExternalLink className="hover:underline focus-visible:underline" href={project.repositoryUrl}>
-										{content.repositoryLabel}
+								<p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm leading-6 font-medium text-(--foreground-color)">
+									<ExternalLink className={linkClass} href={project.repositoryUrl}>
+										GitHub<span className="sr-only"> - {name}</span>
 									</ExternalLink>
 
 									{project.homepageUrl ? (<>
-										<span aria-hidden="true" className="text-(--muted-color)">
-											{" • "}
-										</span>
-
-										<ExternalLink className="hover:underline focus-visible:underline" href={project.homepageUrl}>
-											{content.liveDemoLabel}
+										<span aria-hidden="true" className="h-4 w-px bg-(--border-color)" />
+										<ExternalLink className={linkClass} href={project.homepageUrl}>
+											{homepageLabel(project.homepageUrl)}<span className="sr-only"> - {name}</span>
 										</ExternalLink>
 									</>) : null}
 								</p>

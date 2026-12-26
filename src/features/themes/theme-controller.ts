@@ -1,48 +1,46 @@
-export type ThemePreference = "light" | "dark" | "system";
-
 export function initializeThemeController(): void {
 	const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 	const themeColor = document.querySelector<HTMLMetaElement>("meta[data-theme-color]");
+	const controls = document.querySelectorAll<HTMLButtonElement>("button[data-theme-preference]");
 	const root = document.documentElement;
 
-	let currentPreference = (root.dataset.themePreference ?? "system") as ThemePreference;
+	function systemPreference() {
+		return systemTheme.matches ? "dark" : "light";
+	}
 
-	function applyPreference(preference: ThemePreference): void {
-		if (preference === "system") {
-			delete root.dataset.theme;
-		} else {
-			root.dataset.theme = preference;
-		}
+	function syncTheme(): void {
+		const theme = root.dataset.theme ?? systemPreference();
+		themeColor?.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
 
-		root.dataset.themePreference = preference;
-
-		themeColor?.setAttribute("content", preference === "dark" || (preference === "system" && systemTheme.matches) ? "#000000" : "#ffffff");
-
-		for (const control of document.querySelectorAll<HTMLButtonElement>("button[data-theme-preference]")) {
-			control.setAttribute("aria-pressed", String(control.dataset.themePreference === preference));
+		for (const control of controls) {
+			control.setAttribute("aria-pressed", String(control.dataset.themePreference === theme));
 		}
 	}
 
-	document.addEventListener("click", (event) => {
-		if (!(event.target instanceof Element)) return;
+	for (const control of controls) {
+		control.addEventListener("click", () => {
+			const theme = control.dataset.themePreference;
+			if (theme !== "light" && theme !== "dark") return;
 
-		const control = event.target.closest<HTMLButtonElement>("button[data-theme-preference]");
-		if (!control) return;
+			const automatic = theme === systemPreference();
+			if (automatic) delete root.dataset.theme;
+			else root.dataset.theme = theme;
+			root.dataset.themePreference = automatic ? "system" : theme;
 
-		currentPreference = control.dataset.themePreference as ThemePreference;
+			try {
+				if (automatic) localStorage.removeItem("theme-preference");
+				else localStorage.setItem("theme-preference", theme);
+			} catch {
+				// SESSION ONLY
+			}
 
-		try {
-			localStorage.setItem("theme-preference", currentPreference);
-		} catch {
-			// SESSION ONLY
-		}
-
-		applyPreference(currentPreference);
-	});
+			syncTheme();
+		});
+	}
 
 	systemTheme.addEventListener("change", () => {
-		if (currentPreference === "system") applyPreference(currentPreference);
+		if (!root.dataset.theme) syncTheme();
 	});
 
-	applyPreference(currentPreference);
+	syncTheme();
 }

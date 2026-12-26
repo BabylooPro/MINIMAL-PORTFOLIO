@@ -66,7 +66,7 @@ function LegalInformationItem({ href, label, value }: Readonly<{ href?: string; 
 
 			<dd>
 				{href ? (
-					<ExternalLink className="underline underline-offset-2" href={href}>{value}</ExternalLink>
+					<ExternalLink className="inline-flex underline underline-offset-2" href={href}>{value}</ExternalLink>
 				) : (
 					value
 				)}

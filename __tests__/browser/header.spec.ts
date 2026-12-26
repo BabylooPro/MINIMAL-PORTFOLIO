@@ -66,7 +66,59 @@ test("morphs the desktop identity in step with the scroll position", async ({ pa
 	await expect.poll(nameScale).toBe(1);
 });
 
+test("keeps language and theme options aligned when the selection changes", async ({ page }) => {
+	await page.goto("/en/");
+
+	const options = page.locator("header a[hreflang], footer button[data-theme-preference]");
+	const positions = () => options.evaluateAll((elements) => elements.map((element) => {
+		const { x, width } = element.getBoundingClientRect();
+		return [x, width];
+	}));
+	const initial = await positions();
+
+	for (const theme of ["light", "dark", "light"]) {
+		await page.locator(`button[data-theme-preference="${theme}"]`).click();
+		expect(await positions()).toEqual(initial);
+	}
+
+	for (const locale of ["fr", "de", "en"]) {
+		await page.locator(`a[hreflang="${locale}"]`).click();
+		await expect(page.locator("html")).toHaveAttribute("lang", locale);
+		expect(await positions()).toEqual(initial);
+	}
+});
+
+test("selects the system theme on load and follows changes until a manual override", async ({ page }) => {
+	await page.emulateMedia({ colorScheme: "dark" });
+	await page.goto("/en/");
+
+	const buttons = page.locator("footer button[data-theme-preference]");
+	const selected = page.locator("footer").getByRole("button", { pressed: true });
+	const themeColor = page.locator("meta[data-theme-color]");
+	await expect(buttons).toHaveCount(2);
+	await expect(selected).toHaveAccessibleName("Dark");
+	await expect(themeColor).toHaveAttribute("content", "#000000");
+
+	await page.emulateMedia({ colorScheme: "light" });
+	await expect(selected).toHaveAccessibleName("Light");
+	await expect(themeColor).toHaveAttribute("content", "#ffffff");
+
+	await page.getByRole("button", { name: "Dark" }).click();
+	await page.reload();
+	await expect(selected).toHaveAccessibleName("Dark");
+	await page.emulateMedia({ colorScheme: "dark" });
+	await page.emulateMedia({ colorScheme: "light" });
+	await expect(selected).toHaveAccessibleName("Dark");
+
+	await page.getByRole("button", { name: "Light" }).click();
+	await expect(selected).toHaveAccessibleName("Light");
+	expect(await page.evaluate(() => localStorage.getItem("theme-preference"))).toBeNull();
+	await page.emulateMedia({ colorScheme: "dark" });
+	await expect(selected).toHaveAccessibleName("Dark");
+});
+
 test("persists the theme and applies desktop and mobile header states", async ({ page }) => {
+	await page.emulateMedia({ colorScheme: "light" });
 	await page.goto("/en/");
 
 	await page.getByRole("button", { name: "Dark" }).click();
