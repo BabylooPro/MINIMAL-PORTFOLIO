@@ -40,11 +40,14 @@
 }
 
 .reel [data-proof-work-preview="previous"], .reel [data-proof-work-preview="next"] {
+	border-color: transparent;
 	transform: translateX(var(--offset)) scale(var(--scale));
 	filter: grayscale(1) brightness(.8);
 }
 
 .reel > button {
+	position: relative;
+	overflow: clip;
 	display: flex;
 	align-items: center;
 	width: min(var(--side), (100% - var(--size)) / 2);
@@ -55,8 +58,26 @@
 	cursor: pointer;
 }
 
+/* Scaling the preview can erase its one-pixel border at fractional browser zoom. */
+.reel > button::before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: var(--side);
+	border: 1px solid color-mix(in srgb, var(--border-color) 55%, var(--background-color));
+}
+
 .reel > button:last-child {
 	justify-self: end;
+	justify-content: flex-end;
+}
+
+.reel > button:last-child::before {
+	right: 0;
+	left: auto;
+}
+
+.reel > button:last-child svg {
 	transform: rotate(180deg);
 }
 
