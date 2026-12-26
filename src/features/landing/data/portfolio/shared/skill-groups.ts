@@ -34,8 +34,12 @@ const sharedSkillGroups = [
 		],
 	},
 	{
-		id: "devops-cloud",
-		skills: [["Git", "git"], ["Docker", "docker"], ["Kubernetes", "kubernetes"], ["GitHub Actions", "github"], ["AWS", "aws"], ["GCP", "google"], ["Azure", "azure"]],
+		id: "devops",
+		skills: [["Git", "git"], ["Docker", "docker"], ["Kubernetes", "kubernetes"], ["GitHub Actions", "github"], ["CI/CD"]],
+	},
+	{
+		id: "cloud-network",
+		skills: [["AWS", "aws"], ["GCP", "google"], ["Azure", "azure"], ["FTP", "ftp"], ["SSH", "ssh"]],
 	},
 	{
 		id: "game-development",
@@ -47,11 +51,11 @@ const sharedSkillGroups = [
 	},
 	{
 		id: "system-administration",
-		skills: [["Windows Server", "windows"], ["Linux Server", "linux"], ["FTP", "ftp"], ["SSH", "ssh"], ["VPS", "vps"], ["Dedicated Servers", "server"]],
+		skills: [["Windows Server", "windows"], ["Linux Server", "linux"], ["VPS", "vps"], ["Dedicated Servers", "server"]],
 	},
 	{
 		id: "practices",
-		skills: [["REST APIs"], ["MVC"], ["MVVM"], ["CI/CD"], ["TDD"], ["BDD"], ["Agile/Scrum"], ["HERMES"]],
+		skills: [["REST APIs"], ["MVC"], ["MVVM"], ["TDD"], ["BDD"], ["Agile/Scrum"], ["HERMES"]],
 	},
 ] as const satisfies readonly { id: string; skills: readonly Technology[] }[];
 
@@ -59,13 +63,25 @@ type SharedGroup = (typeof sharedSkillGroups)[number];
 type SharedSkill = SharedGroup["skills"][number];
 
 export type LocalizedSkillGroupLabels = Record<SharedGroup["id"], string> & {
+	hermes: string;
 	terms?: Partial<Record<SharedSkill[0], string>>;
 };
 
 export function createSkillGroups(labels: LocalizedSkillGroupLabels): SkillGroup[] {
+	const searchOnly = new Map([
+		[".NET MAUI", ".NET Multi-platform App UI"],
+		["SQF Syntax", "Status Quo Function"],
+		["HERMES", labels.hermes],
+	]);
+
 	return sharedSkillGroups.map(({ id, skills }) => ({
 		id,
 		label: labels[id],
-		skills: skills.map(([name, icon]: SharedSkill) => ({ id: name, label: labels.terms?.[name] ?? name, icon })),
+		skills: skills.map(([name, icon]: SharedSkill) => ({
+			id: name,
+			label: labels.terms?.[name] ?? name,
+			icon,
+			searchDefinition: searchOnly.get(name),
+		})),
 	}));
 }

@@ -21,6 +21,7 @@ export type Skill = {
 	id: string;
 	label: string;
 	icon: string | undefined;
+	searchDefinition?: string | undefined;
 };
 
 export type SkillGroup = {

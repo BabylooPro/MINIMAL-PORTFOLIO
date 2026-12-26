@@ -14,29 +14,27 @@ export function initializeSkillExpansions(): void {
 		timer = undefined;
 	}
 
-	// Keep long rows visible even with wider system fonts.
-	function fit(list: HTMLElement): void {
-		const ratio = list.clientWidth / list.scrollWidth;
-		list.style.scale = ratio < 1 ? `${ratio} 1` : "";
-	}
-
 	function swap(term: HTMLElement, animate: boolean): void {
 		const list = term.closest("ul");
 		const current = term.firstElementChild;
 		if (!list || !current) return;
 		const width = term.offsetWidth;
+		const lineHeight = term.offsetHeight;
 
 		// Chrome can skip a hidden match preceding the current result in the same term.
 		current.setAttribute("hidden", "until-found");
 		term.lastElementChild?.removeAttribute("hidden");
 		term.append(current);
 
-		const scale = list.style.scale || "1";
-		fit(list);
-		if (animate && !reducedMotion.matches) {
+		// Restoring the short label lets CSS place the definition beside the heading.
+		if (!current.id && (!term.matches("abbr") || list.offsetHeight > lineHeight)) {
+			current.removeAttribute("hidden");
+			return;
+		}
+		const nextWidth = term.offsetWidth;
+		if (animate && !reducedMotion.matches && width !== nextWidth) {
 			const timing = { duration: 150, easing: "ease-out" };
-			list.animate({ scale: [scale, list.style.scale || "1"] }, timing);
-			animation = term.animate({ width: [`${width}px`, `${term.offsetWidth}px`] }, timing);
+			animation = term.animate({ width: [`${width}px`, `${nextWidth}px`] }, timing);
 		}
 	}
 
@@ -84,16 +82,14 @@ export function initializeSkillExpansions(): void {
 	});
 	skills.addEventListener("focusout", (event) => { if (active === event.target) show() });
 	skills.addEventListener("beforematch", (event) => {
-		const term = termAt(event);
-		if (!term) return;
-		const definition = (event.target as HTMLElement).id === term.getAttribute("aria-describedby");
-		show(definition ? term : undefined);
+		const match = event.target as HTMLElement;
+		if (match.parentElement) show(match.id ? match.parentElement : undefined);
+		if (desktop.matches) skills.scrollIntoView({ behavior: "instant" });
 	});
 
 	addEventListener("pointerdown", cancel);
 	addEventListener("scroll", cancel);
 	desktop.addEventListener("change", syncKeyboardAccess);
 	syncKeyboardAccess();
-	new ResizeObserver(() => skills.querySelectorAll("ul").forEach(fit)).observe(skills);
 	addEventListener("keydown", (event) => { if (event.key === "Escape") show() });
 }

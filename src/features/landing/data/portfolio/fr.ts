@@ -22,17 +22,19 @@ export const portfolioFr = {
 
 function skillGroupLabels() {
 	return {
-		"programming-languages": "Langages de programmation",
+		"programming-languages": "Langages",
 		backend: "Backend",
 		frontend: "Frontend",
-		"mobile-desktop": "Mobile et desktop",
-		databases: "Bases de données et BaaS",
+		"mobile-desktop": "Applications",
+		databases: "Données & BaaS",
 		"ai-integration": "Intégration IA",
-		"devops-cloud": "DevOps et cloud",
-		"game-development": "Développement de jeux et 3D",
+		devops: "DevOps",
+		"cloud-network": "Cloud et réseau",
+		"game-development": "Jeux et 3D",
 		platform: "Plateformes",
-		practices: "Pratiques d'ingénierie",
-		"system-administration": "Administration système",
+		"system-administration": "Serveurs",
+		practices: "Pratiques",
+		hermes: "Méthode de gestion de projet",
 		terms: {
 			"LLM APIs": "API de LLM",
 			"Conversational AI": "IA conversationnelle",

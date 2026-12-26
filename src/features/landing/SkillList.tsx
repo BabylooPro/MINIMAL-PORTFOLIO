@@ -39,8 +39,10 @@ type SkillListProps = {
 export function SkillList({ items, className, expandAcronyms }: Readonly<SkillListProps>) {
 	return (
 		<ul className={className ? `text-balance ${className}` : "text-balance"}>
-			{items.map(({ id, label, icon }, index) => {
-				const definition = expandAcronyms && expansions.get(label);
+			{items.map(({ id, label, icon, searchDefinition }, index) => {
+				const definition = expandAcronyms && (searchDefinition ?? expansions.get(label));
+				const Term = searchDefinition ? "span" : "abbr";
+				const definitionId = id.replaceAll(" ", "-");
 				const comma = index < items.length - 1 ? "," : "";
 				return (
 					<Fragment key={id}>
@@ -53,10 +55,10 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 							) : null}
 							{definition ? (
 								<span>
-									<abbr className="inline-block overflow-hidden align-top" aria-describedby={id}>
+									<Term className="skill-term inline-block overflow-hidden align-top" aria-describedby={definitionId}>
 										<span>{label}</span>
-										<span id={id} lang="en" data-until-found="" ref={hideDefinition}>{definition}</span>
-									</abbr>{comma}
+										<span id={definitionId} lang={id === "HERMES" ? undefined : "en"} data-until-found="" ref={hideDefinition}>{definition}</span>
+									</Term>{comma}
 								</span>
 							) : label + comma}
 						</li>

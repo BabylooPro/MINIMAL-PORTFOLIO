@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
 const acronyms = [
-	"SQL", "HTML", "CSS", "MCP", "STT", "TTS", "AWS", "GCP", "FTP", "SSH", "VPS", "MVC", "MVVM", "CI/CD", "TDD", "BDD",
+	"SQL", "HTML", "CSS", "MCP", "STT", "TTS", "CI/CD", "AWS", "GCP", "FTP", "SSH", "VPS", "MVC", "MVVM", "TDD", "BDD",
 ];
 
 async function pauseClock(page: Page): Promise<void> {
@@ -12,15 +12,20 @@ async function pauseClock(page: Page): Promise<void> {
 
 test("limits inline expansion to complete standalone skill labels in the initial HTML", async ({ browser }) => {
 	const page = await browser.newPage({ javaScriptEnabled: false });
-	for (const locale of ["en", "fr", "de"]) {
+	for (const locale of ["en", "fr", "de"] as const) {
 		await page.goto(`/${locale}/`);
 		const skills = page.locator("#skills-title + dl");
+		await expect(skills.locator("dt")).toHaveCount(12);
+		await expect(skills.locator("li")).toHaveCount(60);
 		await expect(skills.locator('details, [role="tooltip"], [title]')).toHaveCount(0);
 		await expect(skills.locator("abbr > span:first-child")).toHaveText(acronyms);
 		await expect(skills.locator("abbr[tabindex]")).toHaveCount(0);
 		await expect(skills.locator('abbr > span[lang="en"][hidden="until-found"]')).toHaveCount(acronyms.length);
 		await expect(skills.locator("#MCP")).toHaveText("Model Context Protocol");
-		await expect(skills.locator("li").filter({ hasText: "SQF" }).locator("abbr")).toHaveCount(0);
+		await expect(skills.locator("span.skill-term > [hidden='until-found']")).toHaveText([
+			".NET Multi-platform App UI", "Status Quo Function",
+			{ fr: "Méthode de gestion de projet", en: "Project management method", de: "Projektmanagementmethode" }[locale],
+		]);
 	}
 	await page.close();
 });
@@ -34,16 +39,18 @@ test("keeps skill definitions hidden until hover in development", async ({ page 
 		const skills = page.locator("#skills-title + dl");
 		await expect(skills.locator('abbr > span[hidden="until-found"]')).toHaveCount(acronyms.length);
 		await expect(skills.locator("abbr")).toHaveText(acronyms, { useInnerText: true });
-		// System fonts can trigger horizontal scaling, which scrollWidth does not reflect.
+		await expect(skills.locator("ul").first()).toHaveCSS("letter-spacing", "normal");
 		await expect.poll(() => skills.locator("li").evaluateAll((items) => items.filter((item) => {
 			const column = item.closest("dd")?.getBoundingClientRect();
 			const { left, right } = item.getBoundingClientRect();
-			return !column || left < column.left - 1 || right > column.right + 1;
+			return !column || left < column.left - 1 || right > column.right + 1 ||
+				getComputedStyle(item).fontSize !== "16px" || !(item instanceof HTMLElement) || Math.abs(item.offsetWidth - (right - left)) > 1;
 		}).map((item) => item.textContent))).toEqual([]);
 		const term = skills.locator('abbr[aria-describedby="MCP"]');
 		await revealBelowStickyHeader(term);
 		await term.hover();
-		await expect(term).toHaveText("Model Context Protocol", { useInnerText: true });
+		await expect(term.locator("#MCP")).toBeVisible();
+		await expect(term.getByText("MCP", { exact: true })).toBeVisible();
 		await page.mouse.move(0, 0);
 		await expect(term).toHaveText("MCP", { useInnerText: true });
 	} finally {
@@ -51,12 +58,13 @@ test("keeps skill definitions hidden until hover in development", async ({ page 
 	}
 });
 
-test("reveals a native text match inline below the sticky header", async ({ page }) => {
+test("reveals a native text match beside the section title below the sticky header", async ({ page }) => {
 	await page.setViewportSize({ width: 1024, height: 540 });
 	await page.goto("/en/#:~:text=Model%20Context%20Protocol");
 	const match = page.locator("#MCP");
 	await expect(match).not.toHaveAttribute("hidden");
-	await expect(match.locator("..")).toHaveText("Model Context Protocol", { useInnerText: true });
+	await expect(match).toHaveText("Model Context Protocol");
+	await expect(match.locator("..")).toHaveCSS("text-decoration-line", "underline");
 	await expect.poll(() => match.evaluate((el) => {
 		const header = document.querySelector("[data-page-header-shell]");
 		return el.getBoundingClientRect().top >= (header?.getBoundingClientRect().bottom ?? 0);
@@ -66,10 +74,10 @@ test("reveals a native text match inline below the sticky header", async ({ page
 test("keeps both forms searchable without scrolling back to a previous match", async ({ page }) => {
 	await page.goto("/en/");
 	await pauseClock(page);
-	const term = page.locator('abbr[aria-describedby="MCP"]');
+	const term = page.locator('abbr[aria-describedby="SSH"]');
 	const hidden = term.locator('[hidden="until-found"]');
 
-	for (const text of ["Model Context Protocol", "MCP", "Model Context Protocol"]) {
+	for (const text of ["Secure Shell", "SSH", "Secure Shell"]) {
 		await expect(hidden).toHaveText(text);
 		await hidden.dispatchEvent("beforematch");
 		await expect(term).toHaveText(text, { useInnerText: true });
@@ -80,6 +88,25 @@ test("keeps both forms searchable without scrolling back to a previous match", a
 	await nextMatch.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
 	await page.clock.runFor(500);
 	await expect(nextMatch).toBeInViewport();
+});
+
+test("reveals search-only definitions on native matches without enabling hover or tab stops", async ({ page }) => {
+	await page.goto("/fr/");
+	const terms = page.locator("span.skill-term");
+	await expect(terms).toHaveText([".NET MAUI", "SQF Syntax", "HERMES"], { useInnerText: true });
+	await pauseClock(page);
+	for (const term of await terms.all()) {
+		await expect(term).toHaveJSProperty("tabIndex", -1);
+		const definition = term.locator("[id]");
+		await term.hover();
+		await page.clock.runFor(400);
+		await expect(definition).toHaveAttribute("hidden", "until-found");
+		await definition.dispatchEvent("beforematch");
+		await expect(definition).toBeVisible();
+		await expect(term).toHaveCSS("text-decoration-line", "underline");
+		await page.keyboard.press("Escape");
+		await expect(definition).toHaveAttribute("hidden", "until-found");
+	}
 });
 
 test("expands after 350 ms of hover and keeps the row in place", async ({ page }) => {
@@ -93,7 +120,12 @@ test("expands after 350 ms of hover and keeps the row in place", async ({ page }
 	await page.clock.runFor(349);
 	expect(await term.innerText()).toBe("CI/CD");
 	await page.clock.runFor(1);
-	expect(await term.innerText()).toBe("Continuous Integration / Continuous Delivery");
+	const definition = term.locator("[lang]");
+	await expect(definition).toHaveText("Continuous Integration / Continuous Delivery");
+	await expect(term.getByText("CI/CD", { exact: true })).toBeVisible();
+	await expect(term).toHaveCSS("text-decoration-line", "underline");
+	const heading = await page.locator("#skills-title").boundingBox();
+	expect((await definition.boundingBox())?.y).toBe(heading?.y);
 	await page.clock.resume();
 	await expect.poll(() => grid.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
 	await expect(grid).toHaveJSProperty("offsetHeight", before?.height);
@@ -118,13 +150,13 @@ test("allows a moving mouse to hover a skill on a touch-capable desktop", async 
 		await page.mouse.move(x + (i % 2), y);
 		await page.clock.runFor(90);
 	}
-	expect(await term.innerText()).toBe("Model Context Protocol");
+	await expect(term.locator("#MCP")).toBeVisible();
 	await page.clock.resume();
 	await page.mouse.move(0, 0);
 	await expect(term).toHaveText("MCP", { useInnerText: true });
 	await expect.poll(() => term.evaluate((el) => el.getAnimations().length)).toBe(0);
 	await page.mouse.move(x, y);
-	await expect(term).toHaveText("Model Context Protocol", { useInnerText: true });
+	await expect(term.locator("#MCP")).toBeVisible();
 	await page.close();
 });
 
@@ -151,13 +183,13 @@ test("does not expand while scrolling, selecting or holding the mouse button", a
 	expect(await page.evaluate(() => getSelection()?.toString())).toBe("MCP");
 });
 
-test("supports keyboard navigation with one inline expansion and reduced motion", async ({ page }) => {
+test("supports keyboard navigation with one definition and reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/de/");
 	const term = page.locator('abbr[aria-describedby="MCP"]');
 	await expect(term).toHaveJSProperty("tabIndex", 0);
 	await term.focus();
-	await expect(term).toHaveText("Model Context Protocol", { useInnerText: true });
+	await expect(term.locator("#MCP")).toBeVisible();
 	expect(await term.evaluate((el) => el.getAnimations().length)).toBe(0);
 	await page.keyboard.press("Tab");
 	const expanded = page.locator("abbr span[lang]:not([hidden])");
