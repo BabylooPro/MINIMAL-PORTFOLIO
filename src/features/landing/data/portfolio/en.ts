@@ -4,73 +4,6 @@ import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/feature
 
 import type { Portfolio } from "@/src/types/portfolio";
 
-const experienceContent = {
-	"mihos-lead-engineer": {
-		role: "Lead Engineer",
-		employmentType: "Freelance",
-		location: "Remote, On-site",
-		description: "Built an AI sales coaching platform that transcribes in-person meetings and turns customer objections into role-play exercises.",
-	},
-	"muum-software-engineer": {
-		role: "Software Engineer",
-		employmentType: "Freelance",
-		location: "Remote, On-site",
-		description: "Built a Swift/SwiftUI breathwork app for iOS and watchOS, integrating Apple Watch, Garmin, HealthKit, and real-time HR/HRV biofeedback.",
-	},
-	"confidential-client-software-engineer": {
-		company: "Confidential Client",
-		role: "Software Engineer",
-		employmentType: "Freelance",
-		location: "Fully remote",
-		description: "Designed and built a distributed cryptocurrency arbitrage platform using C#, ASP.NET Core, MAUI, Docker, Grafana, and Prometheus.",
-	},
-	"new-tells-studio-frontend-developer": {
-		role: "Frontend Developer",
-		employmentType: "Freelance",
-		location: "Fully remote",
-		description: "Built a responsive Next.js portfolio from Figma, with Rive animations for a motion design company.",
-	},
-	"max-remy-dev-founder": {
-		role: "Founder",
-		location: "Switzerland - Fully remote",
-		description: "Operate an individual company offering freelance services in IT.",
-	},
-	"various-clients-freelance-developer": {
-		company: "Direct Clients and Agency Assignments",
-		role: "Independent Developer, Umbrella Company",
-		location: "Switzerland - Remote, On-site",
-		description: "Delivered backend, automation, web, mobile, and game jobs for local clients and assignments passed on by an agency.",
-	},
-	"self-taught-junior-developer": {
-		company: "Personal Projects",
-		role: "Junior Developer",
-		location: "Switzerland",
-		description: "Self-taught start in computing: modding existing games and building games, learning how PCs and software work, writing software and contributing to projects.",
-	},
-	"self-taught-computing-beginnings": {
-		company: "Personal Learning",
-		role: "Computing Beginnings",
-		location: "Switzerland",
-		description: "Discovered computing from the age of 8: exploring Windows, hardware, software, and games, with first hands-on technical tinkering before learning to code.",
-	},
-} satisfies LocalizedExperienceContent;
-
-const skillGroupLabels = {
-	"programming-languages": "Programming Languages",
-	backend: "Backend",
-	frontend: "Frontend",
-	databases: "Databases",
-	"devops-cloud": "DevOps & Cloud",
-	practices: "Practices",
-	platform: "Platforms",
-} satisfies LocalizedSkillGroupLabels;
-
-const languageCapabilities = {
-	listening: "Listening",
-	speaking: "Speaking",
-	writing: "Writing",
-};
-
 export const portfolioEn = {
 	...sharedPortfolioDetails,
 	role: "Software Engineer | FullStack Developer | Mountain Athlete",
@@ -80,19 +13,92 @@ export const portfolioEn = {
 		{
 			label: "French",
 			level: "Native (C2)",
-			capabilities: languageCapabilities,
+			capabilities: languageCapabilities(),
 		},
 		{
 			label: "English",
 			level: "Intermediate (B1+)",
-			capabilities: languageCapabilities,
+			capabilities: languageCapabilities(),
 		},
 		{
 			label: "German",
 			level: "Beginner (A1)",
-			capabilities: { listening: languageCapabilities.listening },
+			capabilities: { listening: languageCapabilities().listening },
 		},
 	],
-	experiences: createLocalizedExperiences(experienceContent),
-	skillGroups: createSkillGroups(skillGroupLabels),
+	experiences: createLocalizedExperiences(experienceContent()),
+	skillGroups: createSkillGroups(skillGroupLabels()),
 } satisfies Portfolio;
+
+function skillGroupLabels() {
+	return {
+		"programming-languages": "Programming Languages",
+		backend: "Backend",
+		frontend: "Frontend",
+		databases: "Databases",
+		"devops-cloud": "DevOps & Cloud",
+		practices: "Practices",
+		platform: "Platforms",
+	} satisfies LocalizedSkillGroupLabels;
+}
+
+function languageCapabilities() {
+	return {
+		listening: "Listening",
+		speaking: "Speaking",
+		writing: "Writing",
+	};
+}
+
+function experienceContent() {
+	return {
+		"mihos-lead-engineer": {
+			role: "Lead Engineer",
+			employmentType: "Freelance",
+			location: "Remote, On-site",
+			description: "Built an AI sales coaching platform that transcribes in-person meetings and turns customer objections into role-play exercises.",
+		},
+		"muum-software-engineer": {
+			role: "Software Engineer",
+			employmentType: "Freelance",
+			location: "Remote, On-site",
+			description: "Built a Swift/SwiftUI breathwork app for iOS and watchOS, integrating Apple Watch, Garmin, HealthKit, and real-time HR/HRV biofeedback.",
+		},
+		"confidential-client-software-engineer": {
+			company: "Confidential Client",
+			role: "Software Engineer",
+			employmentType: "Freelance",
+			location: "Fully remote",
+			description: "Designed and built a distributed cryptocurrency arbitrage platform using C#, ASP.NET Core, MAUI, Docker, Grafana, and Prometheus.",
+		},
+		"new-tells-studio-frontend-developer": {
+			role: "Frontend Developer",
+			employmentType: "Freelance",
+			location: "Fully remote",
+			description: "Built a responsive Next.js portfolio from Figma, with Rive animations for a motion design company.",
+		},
+		"max-remy-dev-founder": {
+			role: "Founder",
+			location: "Switzerland - Fully remote",
+			description: "Operate an individual company offering freelance services in IT.",
+		},
+		"various-clients-freelance-developer": {
+			company: "Direct Clients and Agency Assignments",
+			role: "Independent Developer, Umbrella Company",
+			location: "Switzerland - Remote, On-site",
+			description: "Delivered backend, automation, web, mobile, and game jobs for local clients and assignments passed on by an agency.",
+		},
+		"self-taught-junior-developer": {
+			company: "Personal Projects",
+			role: "Junior Developer",
+			location: "Switzerland",
+			description: "Self-taught start in computing: modding existing games and building games, learning how PCs and software work, writing software and contributing to projects.",
+		},
+		"self-taught-computing-beginnings": {
+			company: "Personal Learning",
+			role: "Computing Beginnings",
+			location: "Switzerland",
+			description: "Discovered computing from the age of 8: exploring Windows, hardware, software, and games, with first hands-on technical tinkering before learning to code.",
+		},
+	} satisfies LocalizedExperienceContent;
+}

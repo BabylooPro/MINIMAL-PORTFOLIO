@@ -4,73 +4,6 @@ import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/feature
 
 import type { Portfolio } from "@/src/types/portfolio";
 
-const experienceContent = {
-	"mihos-lead-engineer": {
-		role: "Lead Engineer",
-		employmentType: "Freelance",
-		location: "À distance, sur site",
-		description: "Développement d'une plateforme de coaching commercial par IA qui transcrit les entretiens de vente et transforme les objections des clients en jeux de rôle.",
-	},
-	"muum-software-engineer": {
-		role: "Ingénieur logiciel",
-		employmentType: "Freelance",
-		location: "À distance, sur site",
-		description: "Développement d’une application de respiration en Swift/SwiftUI pour iOS et watchOS, intégrant Apple Watch, Garmin, HealthKit et le biofeedback HR/HRV en temps réel.",
-	},
-	"confidential-client-software-engineer": {
-		company: "Client confidentiel",
-		role: "Ingénieur logiciel",
-		employmentType: "Freelance",
-		location: "Télétravail intégral",
-		description: "Conception et développement d’une plateforme distribuée d’arbitrage de cryptomonnaies avec C#, ASP.NET Core, MAUI, Docker, Grafana et Prometheus.",
-	},
-	"new-tells-studio-frontend-developer": {
-		role: "Développeur frontend",
-		employmentType: "Freelance",
-		location: "Télétravail intégral",
-		description: "Création d’un portfolio Next.js responsive à partir de Figma, avec des animations Rive, pour une entreprise de motion design.",
-	},
-	"max-remy-dev-founder": {
-		role: "Fondateur",
-		location: "Suisse - Télétravail intégral",
-		description: "Gestion d’une entreprise individuelle proposant des services freelance en informatique.",
-	},
-	"various-clients-freelance-developer": {
-		company: "Clients directs et missions d’agence",
-		role: "Développeur indépendant, portage salarial",
-		location: "Suisse - À distance, sur site",
-		description: "Prestations backend, automatisation, web, mobiles et jeux, pour des clients locaux et des missions confiées par une agence.",
-	},
-	"self-taught-junior-developer": {
-		company: "Projets personnels",
-		role: "Développeur junior",
-		location: "Suisse",
-		description: "Apprentissage autodidacte de l’informatique : modding de jeux existants et création de jeux, compréhension du fonctionnement des PC et des logiciels, développement de logiciels et contributions à des projets.",
-	},
-	"self-taught-computing-beginnings": {
-		company: "Apprentissage personnel",
-		role: "Débuts en informatique",
-		location: "Suisse",
-		description: "Découverte de l’informatique dès l’âge de 8 ans : exploration de Windows, du matériel, des logiciels et des jeux, premières manipulations techniques avant d’apprendre à coder.",
-	},
-} satisfies LocalizedExperienceContent;
-
-const skillGroupLabels = {
-	"programming-languages": "Langages de Programmation",
-	backend: "Backend",
-	frontend: "Frontend",
-	databases: "Bases de Données",
-	"devops-cloud": "DevOps et cloud",
-	practices: "Pratiques",
-	platform: "Plateformes",
-} satisfies LocalizedSkillGroupLabels;
-
-const languageCapabilities = {
-	listening: "Écouter",
-	speaking: "Parler",
-	writing: "Écrire",
-};
-
 export const portfolioFr = {
 	...sharedPortfolioDetails,
 	role: "Ingénieur logiciel | Développeur FullStack | Athlète de montagne",
@@ -80,19 +13,92 @@ export const portfolioFr = {
 		{
 			label: "Français",
 			level: "Maternelle (C2)",
-			capabilities: languageCapabilities,
+			capabilities: languageCapabilities(),
 		},
 		{
 			label: "Anglais",
 			level: "Intermédiaire (B1+)",
-			capabilities: languageCapabilities,
+			capabilities: languageCapabilities(),
 		},
 		{
 			label: "Allemand",
 			level: "Débutant (A1)",
-			capabilities: { listening: languageCapabilities.listening },
+			capabilities: { listening: languageCapabilities().listening },
 		},
 	],
-	experiences: createLocalizedExperiences(experienceContent),
-	skillGroups: createSkillGroups(skillGroupLabels),
+	experiences: createLocalizedExperiences(experienceContent()),
+	skillGroups: createSkillGroups(skillGroupLabels()),
 } satisfies Portfolio;
+
+function skillGroupLabels() {
+	return {
+		"programming-languages": "Langages de Programmation",
+		backend: "Backend",
+		frontend: "Frontend",
+		databases: "Bases de Données",
+		"devops-cloud": "DevOps et cloud",
+		practices: "Pratiques",
+		platform: "Plateformes",
+	} satisfies LocalizedSkillGroupLabels;
+}
+
+function languageCapabilities() {
+	return {
+		listening: "Écouter",
+		speaking: "Parler",
+		writing: "Écrire",
+	};
+}
+
+function experienceContent() {
+	return {
+		"mihos-lead-engineer": {
+			role: "Lead Engineer",
+			employmentType: "Freelance",
+			location: "À distance, sur site",
+			description: "Développement d'une plateforme de coaching commercial par IA qui transcrit les entretiens de vente et transforme les objections des clients en jeux de rôle.",
+		},
+		"muum-software-engineer": {
+			role: "Ingénieur logiciel",
+			employmentType: "Freelance",
+			location: "À distance, sur site",
+			description: "Développement d’une application de respiration en Swift/SwiftUI pour iOS et watchOS, intégrant Apple Watch, Garmin, HealthKit et le biofeedback HR/HRV en temps réel.",
+		},
+		"confidential-client-software-engineer": {
+			company: "Client confidentiel",
+			role: "Ingénieur logiciel",
+			employmentType: "Freelance",
+			location: "Télétravail intégral",
+			description: "Conception et développement d’une plateforme distribuée d’arbitrage de cryptomonnaies avec C#, ASP.NET Core, MAUI, Docker, Grafana et Prometheus.",
+		},
+		"new-tells-studio-frontend-developer": {
+			role: "Développeur frontend",
+			employmentType: "Freelance",
+			location: "Télétravail intégral",
+			description: "Création d’un portfolio Next.js responsive à partir de Figma, avec des animations Rive, pour une entreprise de motion design.",
+		},
+		"max-remy-dev-founder": {
+			role: "Fondateur",
+			location: "Suisse - Télétravail intégral",
+			description: "Gestion d’une entreprise individuelle proposant des services freelance en informatique.",
+		},
+		"various-clients-freelance-developer": {
+			company: "Clients directs et missions d’agence",
+			role: "Développeur indépendant, portage salarial",
+			location: "Suisse - À distance, sur site",
+			description: "Prestations backend, automatisation, web, mobiles et jeux, pour des clients locaux et des missions confiées par une agence.",
+		},
+		"self-taught-junior-developer": {
+			company: "Projets personnels",
+			role: "Développeur junior",
+			location: "Suisse",
+			description: "Apprentissage autodidacte de l’informatique : modding de jeux existants et création de jeux, compréhension du fonctionnement des PC et des logiciels, développement de logiciels et contributions à des projets.",
+		},
+		"self-taught-computing-beginnings": {
+			company: "Apprentissage personnel",
+			role: "Débuts en informatique",
+			location: "Suisse",
+			description: "Découverte de l’informatique dès l’âge de 8 ans : exploration de Windows, du matériel, des logiciels et des jeux, premières manipulations techniques avant d’apprendre à coder.",
+		},
+	} satisfies LocalizedExperienceContent;
+}
