@@ -25,7 +25,6 @@
 
 .reel > img, [data-proof-work-active-card]::after {
 	border: 1px solid var(--border-color);
-	border-radius: 4px;
 }
 
 .reel > img {
@@ -72,7 +71,6 @@
 	position: relative;
 	z-index: 10;
 	overflow: hidden;
-	border-radius: 4px;
 }
 
 [data-proof-work-active-card]::after {
@@ -132,10 +130,6 @@
 	background: #0009;
 	cursor: pointer;
 	pointer-events: auto;
-}
-
-[data-proof-work-transition-loader] span, .reel [data-proof-work-active-card] > button {
-	border-radius: 50%;
 }
 
 .reel :focus-visible {
