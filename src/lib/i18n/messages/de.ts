@@ -35,29 +35,22 @@ export const deMessages = {
 		videoCounterTemplate: "Video {current} von {total}",
 	},
 	sideProjects: {
-		createdLabel: "Erstellt",
-		repositoryLabel: "Repository",
-		liveDemoLabel: "Live-Demo",
 		projects: {
 			"babyloopro/contactform.csharp": {
 				title: "ContactForm.csharp",
-				description:
-					"Eine .NET-8-Backend-API für Kontaktformular-Anfragen und die Zustellung von E-Mails.",
+				description: "Leitet Nachrichten aus einem Kontaktformular per E-Mail weiter.",
 			},
 			"babyloopro/open-autotools": {
 				title: "Open AutoTools",
-				description:
-					"Ein Python-Kommandozeilenwerkzeug für wiederkehrende alltägliche Entwicklungsaufgaben.",
+				description: "Automatisiert Routineaufgaben über die Kommandozeile.",
 			},
 			"maxremydev/dont-commit-just-save": {
 				title: "DONT COMMIT JUST SAVE",
-				description:
-					"Eine VS-Code-Erweiterung, die Git-Pushes nach einem DONT-COMMIT-JUST-SAVE-Commit blockiert.",
+				description: "Blockiert Git-Pushes, wenn ein Commit als unfertig markiert ist.",
 			},
 			"babyloopro/showgooglereviews.jsx": {
 				title: "ShowGoogleReviews.jsx",
-				description:
-					"Eine React-Komponente zum Anzeigen von Google-Bewertungen in Weboberflächen.",
+				description: "Zeigt Google-Rezensionen mit React auf einer Website an.",
 			},
 		},
 	},

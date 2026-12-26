@@ -35,28 +35,22 @@ export const enMessages = {
 		videoCounterTemplate: "Video {current} of {total}",
 	},
 	sideProjects: {
-		createdLabel: "Created",
-		repositoryLabel: "Repository",
-		liveDemoLabel: "Live demo",
 		projects: {
 			"babyloopro/contactform.csharp": {
 				title: "ContactForm.csharp",
-				description:
-					"A .NET 8 backend API for secure contact-form submissions and email delivery.",
+				description: "Receives contact form submissions and delivers them by email.",
 			},
 			"babyloopro/open-autotools": {
 				title: "Open AutoTools",
-				description:
-					"A Python command-line toolkit for recurring everyday developer tasks.",
+				description: "Automates everyday developer tasks from the command line.",
 			},
 			"maxremydev/dont-commit-just-save": {
 				title: "DONT COMMIT JUST SAVE",
-				description:
-					"A VS Code extension that blocks Git pushes after a DONT COMMIT JUST SAVE commit message.",
+				description: "Blocks Git pushes for commits you mark as unfinished.",
 			},
 			"babyloopro/showgooglereviews.jsx": {
 				title: "ShowGoogleReviews.jsx",
-				description: "A React component for displaying Google reviews in web interfaces.",
+				description: "Displays Google reviews on a website using a React component.",
 			},
 		},
 	},

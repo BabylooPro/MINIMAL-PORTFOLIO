@@ -28,7 +28,7 @@ export function formatPortfolioDate(locale: Locale, value: string, precision: Da
 }
 
 export function formatSideProjectDate(locale: Locale, value: string): string {
-	return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value));
+	return formatPortfolioDate(locale, new Date(value).toISOString().slice(0, 7), "month");
 }
 
 export function isValidPortfolioDate(value: string, precision: DatePrecision): boolean {

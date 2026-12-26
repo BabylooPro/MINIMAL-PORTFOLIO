@@ -33,9 +33,6 @@ export type Messages = {
 		videoCounterTemplate: string;
 	};
 	sideProjects: {
-		createdLabel: string;
-		repositoryLabel: string;
-		liveDemoLabel: string;
 		projects: {
 			[repositorySlug: string]: {
 				title: string;
