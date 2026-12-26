@@ -24,7 +24,7 @@ const skillLogos: Record<string, string> = {
 	SwiftUI: "swift",
 	Flutter: "flutter",
 	MySQL: "mysql",
-	NoSQL: "database",
+	MongoDB: "mongodb",
 	SQLite: "sqlite",
 	PostgreSQL: "postgresql",
 	Docker: "docker",
