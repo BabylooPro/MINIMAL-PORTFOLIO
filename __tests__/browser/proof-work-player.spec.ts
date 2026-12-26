@@ -236,16 +236,18 @@ test("preserves the Proof Work audio preference across manual clip changes", asy
 	const player = page.locator("video[data-proof-work-player]");
 	await expect(player).toHaveJSProperty("paused", false);
 	await expect(player).toHaveJSProperty("muted", true);
-	await player.evaluate((video: HTMLVideoElement) => {
+	const volume = await player.evaluate((video: HTMLVideoElement) => {
 		video.muted = false;
 		video.volume = 0.4;
+		return video.volume;
 	});
+	expect(volume).toBeCloseTo(0.4, 7);
 
 	await page.locator('[data-proof-work-direction="next"]').click();
 	await expect(player).toHaveAttribute("aria-label", "Timelapse 2");
 	await expect(player).toHaveJSProperty("paused", false);
 	await expect(player).toHaveJSProperty("muted", false);
-	await expect(player).toHaveJSProperty("volume", 0.4);
+	await expect(player).toHaveJSProperty("volume", volume);
 
 	await player.evaluate((video: HTMLVideoElement) => { video.muted = true });
 	await page.locator('[data-proof-work-direction="previous"]').click();

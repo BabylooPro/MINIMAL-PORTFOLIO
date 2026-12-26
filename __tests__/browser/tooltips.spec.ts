@@ -1,16 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
+const acronyms = [
+	"SQL", "HTML", "CSS", "MCP", "STT", "TTS", "AWS", "GCP", "FTP", "SSH", "VPS", "MVC", "MVVM", "CI/CD", "TDD", "BDD",
+];
+
 test("limits inline expansion to complete standalone skill labels in the initial HTML", async ({ browser }) => {
 	const page = await browser.newPage({ javaScriptEnabled: false });
 	for (const locale of ["en", "fr", "de"]) {
 		await page.goto(`/${locale}/`);
 		const skills = page.locator("#skills-title + dl");
 		await expect(skills.locator('details, [role="tooltip"], [title]')).toHaveCount(0);
-		await expect(skills.locator("abbr > span:first-child")).toHaveText([
-			"SQL", "HTML", "CSS", "MCP", "STT", "TTS", "AWS", "GCP", "FTP", "SSH", "VPS", "MVC", "MVVM", "CI/CD", "TDD", "BDD",
-		]);
-		await expect(skills.locator('abbr > span[lang="en"][hidden="until-found"]')).toHaveCount(16);
+		await expect(skills.locator("abbr > span:first-child")).toHaveText(acronyms);
+		await expect(skills.locator('abbr > span[lang="en"][hidden="until-found"]')).toHaveCount(acronyms.length);
 		await expect(skills.locator("#MCP")).toHaveText("Model Context Protocol");
 		await expect(skills.locator("li").filter({ hasText: "SQF" }).locator("abbr")).toHaveCount(0);
 	}
@@ -24,10 +26,15 @@ test("keeps skill definitions hidden until hover in development", async ({ page 
 		await server.listen();
 		await page.goto(`${server.resolvedUrls?.local[0]}en/`);
 		const skills = page.locator("#skills-title + dl");
-		await expect(skills.locator('abbr > span[hidden="until-found"]')).toHaveCount(16);
+		await expect(skills.locator('abbr > span[hidden="until-found"]')).toHaveCount(acronyms.length);
+		await expect(skills.locator("abbr")).toHaveText(acronyms, { useInnerText: true });
+		// System fonts can trigger horizontal scaling, which scrollWidth does not reflect.
+		await expect.poll(() => skills.locator("li").evaluateAll((items) => items.filter((item) => {
+			const column = item.closest("dd")?.getBoundingClientRect();
+			const { left, right } = item.getBoundingClientRect();
+			return !column || left < column.left - 1 || right > column.right + 1;
+		}).map((item) => item.textContent))).toEqual([]);
 		const term = skills.locator('abbr[aria-describedby="MCP"]');
-		await expect(term).toHaveText("MCP", { useInnerText: true });
-		expect(await skills.locator("ul").evaluateAll((lists) => lists.every((list) => list.scrollWidth <= list.clientWidth + 1))).toBe(true);
 		await revealBelowStickyHeader(term);
 		await term.hover();
 		await expect(term).toHaveText("Model Context Protocol", { useInnerText: true });
