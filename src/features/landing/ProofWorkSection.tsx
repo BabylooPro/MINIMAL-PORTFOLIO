@@ -89,7 +89,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 				</Popover>
 			</div>
 
-			<p className="mt-2 text-sm leading-5">{content.summary}</p>
+			<p className="mt-2">{content.summary}</p>
 
 			<div className="reel mt-3">
 				<VideoPreviewButton direction="previous" label={content.previousVideo} />

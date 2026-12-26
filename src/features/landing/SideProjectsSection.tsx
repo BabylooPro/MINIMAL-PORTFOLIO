@@ -61,9 +61,9 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 								{index % 2 === 1 ? (
 									<span aria-hidden="true" className="absolute top-0 bottom-0 -start-3 hidden w-px bg-(--border-color) opacity-20 sm:block" />
 								) : null}
-								<div className="flex flex-wrap items-center justify-between gap-x-3">
-									<h3 className="font-semibold text-(--foreground-color) max-sm:text-[15px]">{name}</h3>
-									<time dateTime={project.createdAt} className="text-xs text-(--muted-color)">
+								<div className="flex flex-wrap items-baseline justify-between gap-x-3">
+									<h3 className="font-semibold text-(--foreground-color)">{name}</h3>
+									<time dateTime={project.createdAt} className="text-sm text-(--muted-color) tabular-nums">
 										{formatSideProjectDate(locale, project.createdAt)}
 									</time>
 								</div>
@@ -85,7 +85,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 									{language && topics.length > 0 ? " " : null}{topics.join(", ")}
 								</p>
 
-								<p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm leading-6 font-medium text-(--foreground-color)">
+								<p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm font-medium text-(--foreground-color)">
 									<ExternalLink className={linkClass} href={project.repositoryUrl}>
 										GitHub<span className="sr-only"> - {name}</span>
 									</ExternalLink>

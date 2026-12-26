@@ -23,7 +23,7 @@ export function LanguageSwitcher({ currentLocale, label, page }: Readonly<Langua
 	});
 
 	return (
-		<nav aria-label={label} className="no-print shrink-0">
+		<nav aria-label={label} className="no-print shrink-0 max-sm:absolute max-sm:top-0 max-sm:right-0">
 			<ChoiceSwitcher action="link" choices={choices} />
 		</nav>
 	);

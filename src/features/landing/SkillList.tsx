@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import type { Skill } from "@/src/types/portfolio";
 
-export const skillGridClass = "mt-2 grid gap-1.5 max-[23rem]:text-sm/6 sm:text-[min(1.9vw,0.8125rem)]/6 sm:tracking-tight";
+export const skillGridClass = "mt-2 grid gap-1.5 sm:tracking-tight";
 
 const wideLogos = new Set(["dotnet", "tailwindcss", "docker", "aws", "android"]);
 

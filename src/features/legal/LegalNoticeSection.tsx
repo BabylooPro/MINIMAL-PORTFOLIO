@@ -60,7 +60,7 @@ export function LegalNoticeSection({ content, email }: Readonly<LegalNoticeSecti
 function LegalInformationItem({ href, label, value }: Readonly<{ href?: string; label: string; value: string }>) {
 	return (
 		<div>
-			<dt className="font-medium text-(--foreground-color)">
+			<dt className="font-semibold text-(--foreground-color)">
 				{label}
 			</dt>
 

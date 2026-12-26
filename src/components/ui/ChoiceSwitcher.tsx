@@ -31,7 +31,7 @@ type ChoiceSwitcherProps = LinkChoiceSwitcherProps | ButtonChoiceSwitcherProps;
 
 function ChoiceList<T extends Choice>({ choices, renderChoice }: Readonly<{ choices: readonly T[]; renderChoice: (choice: T) => ReactNode }>) {
 	return (
-		<ul className="flex items-center text-xs">
+		<ul className="flex items-center text-sm">
 			{choices.map((choice, index) => (
 				<li className="flex items-center" key={choice.id}>
 					{renderChoice(choice)}
@@ -74,7 +74,7 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 					aria-label={label}
 					aria-pressed={isSelected}
 					className={[
-						"appearance-none cursor-pointer relative px-1 py-0.5 sm:w-14 after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
+						"appearance-none cursor-pointer relative px-1 py-0.5 sm:w-16 after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
 						"aria-pressed:bg-(--foreground-color) aria-pressed:font-medium aria-pressed:text-(--background-color) aria-[pressed=false]:hover:bg-(--inactive-hover-color)",
 						"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:-outline-offset-2",
 					].join(" ")}

@@ -48,7 +48,7 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 					</header>
 
 					{context ? <p className={secondary}>{context.join(", ")}</p> : null}
-					<p className="text-[0.9375rem]/[1.45] text-pretty">{description}</p>
+					<p className="text-pretty">{description}</p>
 					{technologies ? (
 						<p className={`${secondary} text-balance`}>
 							{technologies.map((name) => name.replaceAll(" ", "\u00a0")).join(", ")}

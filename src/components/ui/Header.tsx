@@ -34,7 +34,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 			<header className="pointer-events-auto relative z-40 bg-(--background-color) pt-[env(safe-area-inset-top)]" data-page-top data-page-header-shell tabIndex={-1}>
 				<Container>
 					<div data-page-header>
-						<div className="flex items-start justify-between gap-4">
+						<div className="relative flex items-start justify-between gap-4">
 							<div className="min-w-0 flex-1" data-header-identity-transition>
 								<div data-header-identity>
 									<IdentityHeading className="flex items-center gap-3 text-3xl font-semibold tracking-tight text-(--foreground-color) max-sm:contents">
@@ -49,12 +49,12 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 											/>
 										</a>
 
-										<span className="max-sm:self-start max-sm:text-xl max-sm:leading-none" data-header-morph="name">
+										<span className="max-sm:place-self-start max-sm:text-xl max-sm:leading-6" data-header-morph="name">
 											{portfolio.name}
 										</span>
 									</IdentityHeading>
 
-									<p className="self-end text-xs leading-[1.2] sm:hidden" data-mobile-role-rotator>
+									<p className="self-end text-balance text-sm font-medium sm:hidden" data-mobile-role-rotator>
 										<span className="sr-only">
 											{portfolio.role}
 										</span>
@@ -102,7 +102,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 
 						<div className="relative">
 							<div className="overflow-hidden sm:flex sm:flex-col sm:justify-end" data-header-scroll-hidden>
-								<div className="max-sm:pt-4 sm:flex-none" data-header-scroll-content>
+								<div className="max-sm:pt-4 max-sm:text-sm sm:flex-none" data-header-scroll-content>
 									<p>{portfolio.location}</p>
 
 									{portfolio.links.length > 0 ? (

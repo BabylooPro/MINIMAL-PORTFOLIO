@@ -40,14 +40,14 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 						<Tooltip
 							id="footer-version"
 							trigger={<>© {year} {company}</>}
-							triggerClassName="text-xs sm:transition-[font-size] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:text-sm"
+							triggerClassName="sm:transition-[font-size] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:text-base"
 							triggerLabel={footer.version}
 						>
 							<p>v{version} ({build})</p>
 						</Tooltip>
 
 						<nav aria-label={footer.navigationLabel}>
-							<ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+							<ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
 								{legalLinks.map(({ label, page }) => (
 									<li key={page}>
 										<a
