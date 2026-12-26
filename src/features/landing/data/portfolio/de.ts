@@ -34,10 +34,10 @@ function skillGroupLabels() {
 	return {
 		"programming-languages": "Programmiersprachen",
 		backend: "Backend",
-		frontend: "Frontend",
+		frontend: "Frontend & Mobile",
 		databases: "Datenbanken",
 		"devops-cloud": "DevOps & Cloud",
-		practices: "Praktiken",
+		practices: "Engineering-Praktiken",
 		platform: "Plattformen",
 	} satisfies LocalizedSkillGroupLabels;
 }
