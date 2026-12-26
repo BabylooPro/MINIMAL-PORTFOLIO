@@ -27,7 +27,7 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 		<Section labelledBy="languages-title">
 			<SectionHeading id="languages-title">{title}</SectionHeading>
 
-			<ul className="mt-2 grid gap-4 sm:grid-cols-[max-content_1fr] sm:gap-y-1">
+			<ul className="mt-2 grid gap-x-4 gap-y-1.5 sm:grid-cols-[max-content_1fr]">
 				{languages.map((language) => (
 					<li className="sm:col-span-full sm:grid sm:grid-cols-subgrid sm:items-center" key={language.label}>
 						<p>
@@ -40,7 +40,7 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 								if (!capability) return null;
 
 								return (
-									<li className="flex items-center gap-1 py-0.5 max-[23rem]:flex-col sm:gap-1.5" key={id}>
+									<li className="flex items-center gap-1 max-[23rem]:flex-col sm:gap-1.5" key={id}>
 										<Icon />
 										{capability}
 									</li>

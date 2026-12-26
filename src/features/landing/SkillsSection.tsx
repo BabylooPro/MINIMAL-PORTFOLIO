@@ -13,17 +13,17 @@ export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProp
 		<Section labelledBy="skills-title">
 			<SectionHeading id="skills-title">{title}</SectionHeading>
 
-			<ul className="mt-2 space-y-0.5">
-				{skillGroups.map((skillGroup) => (
-					<li key={skillGroup.id} className="leading-5">
-						<h3 className="inline font-semibold text-(--foreground-color)">
-							{skillGroup.label}:{" "}
-						</h3>
-
-						<span>{skillGroup.skills.join(", ")}</span>
-					</li>
+			<dl className="mt-2 grid gap-x-3.5 gap-y-1.5 sm:grid-cols-[max-content_1fr]">
+				{skillGroups.map(({ id, label, skills }) => (
+					<div key={id} className="sm:col-span-full sm:grid sm:grid-cols-subgrid">
+						<dt className="font-semibold text-(--foreground-color)">{label}</dt>
+						<dd className="mt-0.75 flex gap-2.5 text-pretty sm:mt-0 sm:gap-3.5">
+							<span aria-hidden="true" className="my-0.75 w-px shrink-0 bg-(--border-color)" />
+							{skills.map((skill) => skill.replaceAll(" ", "\u00a0")).join(", ")}
+						</dd>
+					</div>
 				))}
-			</ul>
+			</dl>
 		</Section>
 	);
 }
