@@ -13,7 +13,8 @@ export const frMessages = {
 		languageSwitcher: "Langue",
 		downloadCv: "Télécharger le CV",
 		close: "Fermer",
-		present: "Aujourd’hui",
+		since: "Depuis",
+		selfTaught: "Débuts en autodidacte",
 		backToPortfolio: "Retour au portfolio",
 	},
 	sections: {

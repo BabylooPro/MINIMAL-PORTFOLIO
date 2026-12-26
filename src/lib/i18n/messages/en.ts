@@ -13,7 +13,8 @@ export const enMessages = {
 		languageSwitcher: "Language",
 		downloadCv: "Download CV",
 		close: "Close",
-		present: "Present",
+		since: "Since",
+		selfTaught: "Self-Taught Beginnings",
 		backToPortfolio: "Back to portfolio",
 	},
 	sections: {

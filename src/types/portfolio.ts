@@ -5,10 +5,10 @@ export type ExternalLink = {
 
 export type Experience = {
 	id: string;
-	company: string;
-	role: string;
-	employmentType?: string;
-	location?: string;
+	title: string;
+	role?: string;
+	context?: readonly string[];
+	technologies?: readonly string[];
 	startDate: string;
 	endDate: string | null;
 	datePrecision: DatePrecision;

@@ -55,7 +55,8 @@ function PortfolioPage({ locale, dictionary, showSideProjects }: Readonly<Portfo
 				<ExperienceSection
 					experiences={portfolio.experiences}
 					locale={locale}
-					presentLabel={messages.labels.present}
+					sinceLabel={messages.labels.since}
+					selfTaughtLabel={messages.labels.selfTaught}
 					title={messages.sections.experience}
 				/>
 			</main>

@@ -1,5 +1,4 @@
 import { Section, SectionHeading } from "@/src/components/ui/Section";
-import { firstPersonalExperienceId } from "@/src/features/landing/data/portfolio/shared/experiences";
 import type { Locale } from "@/src/lib/i18n/config";
 import { formatPortfolioDate } from "@/src/lib/i18n/format";
 import type { Experience } from "@/src/types/portfolio";
@@ -7,72 +6,77 @@ import type { Experience } from "@/src/types/portfolio";
 type ExperienceSectionProps = {
 	locale: Locale;
 	title: string;
-	presentLabel: string;
+	sinceLabel: string;
+	selfTaughtLabel: string;
 	experiences: readonly Experience[];
 };
 
-function formatWorkContext(experience: Experience) {
-	return [experience.employmentType, experience.location].filter(Boolean).join(" - ");
-}
+const divider = "flex-1 border-t border-dashed border-(--border-color)";
+const secondary = "text-sm text-(--muted-color)";
 
-export function ExperienceSection({ experiences, locale, presentLabel, title }: Readonly<ExperienceSectionProps>) {
+export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtLabel, title }: Readonly<ExperienceSectionProps>) {
 	if (experiences.length === 0) return null;
+
+	function renderExperience({ id, title, role, startDate, endDate, datePrecision, context, technologies, description }: Experience) {
+		const Heading = role ? "h3" : "h4";
+
+		return (
+			<li key={id}>
+				<article className="grid gap-0.5">
+					<header className="flex-wrap items-baseline justify-between gap-x-3 sm:flex">
+						<Heading className="flex flex-wrap gap-x-4 overflow-hidden">
+							<strong className="font-semibold text-(--foreground-color)">{title}</strong>
+							{role ? (
+								<span className="relative">
+									<span aria-hidden="true" className="absolute -left-2 inset-y-1 w-px bg-(--border-color)" />
+									{" "}{role}
+								</span>
+							) : null}
+						</Heading>
+
+						<p className={`${secondary} tabular-nums`}>
+							{endDate ? (
+								<>
+									<time dateTime={startDate}>{formatPortfolioDate(locale, startDate, datePrecision)}</time>
+									{" \u2013 "}
+									<time dateTime={endDate}>{formatPortfolioDate(locale, endDate, datePrecision)}</time>
+								</>
+							) : (
+								<time dateTime={startDate}>{sinceLabel} {formatPortfolioDate(locale, startDate, datePrecision, "long")}</time>
+							)}
+						</p>
+					</header>
+
+					{context ? <p className={secondary}>{context.join(", ")}</p> : null}
+					<p className="text-[0.9375rem]/[1.45] text-pretty">{description}</p>
+					{technologies ? (
+						<p className={`${secondary} text-balance`}>
+							{technologies.map((name) => name.replaceAll(" ", "\u00a0")).join(", ")}
+						</p>
+					) : null}
+				</article>
+			</li>
+		);
+	}
+
+	const professional = experiences.filter(({ role }) => role);
+	const personal = experiences.filter(({ role }) => !role);
 
 	return (
 		<Section labelledBy="experience-title">
 			<SectionHeading id="experience-title">{title}</SectionHeading>
 
-			<ol className="mt-4 space-y-6">
-				{experiences.map((experience) => {
-					const workContext = formatWorkContext(experience);
-					const startDate = formatPortfolioDate(locale, experience.startDate, experience.datePrecision);
-					const endDate = experience.endDate ? formatPortfolioDate(locale, experience.endDate, experience.datePrecision) : presentLabel;
-
-					return (
-						<li key={experience.id} className={experience.id === firstPersonalExperienceId ? "border-t border-dashed border-(--border-color) pt-6" : undefined}>
-							<article>
-								<header className="grid gap-x-6 gap-y-1 pt-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-									<div>
-										<h3 className="font-semibold text-(--foreground-color)">
-											{experience.role}
-										</h3>
-
-										<p className="italic">
-											{experience.company}
-										</p>
-									</div>
-
-									<div className="sm:text-right">
-										<p className="font-semibold text-(--foreground-color)">
-											<time dateTime={experience.startDate}>
-												{startDate}
-											</time>
-
-											<span aria-hidden="true">
-												-
-											</span>
-
-											{experience.endDate ? (
-												<time dateTime={experience.endDate}>{endDate}</time>
-											) : (
-												<span>{presentLabel}</span>
-											)}
-										</p>
-
-										{workContext ? (
-											<p className="italic">{workContext}</p>
-										) : null}
-									</div>
-								</header>
-
-								<p className="mt-1 leading-6">
-									{experience.description}
-								</p>
-							</article>
-						</li>
-					);
-				})}
-			</ol>
+			<ol className="mt-4 grid gap-6">{professional.map(renderExperience)}</ol>
+			{personal.length > 0 ? (
+				<>
+					<h3 className={`mt-6 flex items-center gap-3 ${secondary}`}>
+						<span className={divider} />
+						{selfTaughtLabel}
+						<span className={divider} />
+					</h3>
+					<ol className="mt-4 grid gap-4">{personal.map(renderExperience)}</ol>
+				</>
+			) : null}
 		</Section>
 	);
 }

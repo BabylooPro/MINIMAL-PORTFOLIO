@@ -11,7 +11,8 @@ export type Messages = {
 		languageSwitcher: string;
 		downloadCv: string;
 		close: string;
-		present: string;
+		since: string;
+		selfTaught: string;
 		backToPortfolio: string;
 	};
 	sections: {

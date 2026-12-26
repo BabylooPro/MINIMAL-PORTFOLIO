@@ -46,53 +46,45 @@ function skillGroupLabels() {
 
 function experienceContent() {
 	return {
+		work: {
+			freelance: "Freiberuflich",
+			switzerland: "Schweiz",
+			hybrid: "Remote und vor Ort",
+			remote: "Vollständig remote",
+		},
 		"mihos-lead-engineer": {
-			role: "Lead Engineer",
-			employmentType: "Freiberuflich",
-			location: "Remote, vor Ort",
-			description: "Entwicklung einer KI-Plattform für Vertriebscoaching, die Verkaufsgespräche vor Ort transkribiert und aus Kundeneinwänden Rollenspiele erstellt.",
+			role: "Technischer Leiter",
+			description: "Entwicklung einer KI-gestützten Plattform für Vertriebscoaching, die persönliche Kundengespräche transkribiert und Kundeneinwände in Rollenspiele umwandelt.",
 		},
 		"muum-software-engineer": {
-			role: "Softwareentwickler",
-			employmentType: "Freiberuflich",
-			location: "Remote, vor Ort",
-			description: "Entwicklung einer Atemtrainings-App in Swift/SwiftUI für iOS und watchOS mit Apple Watch, Garmin, HealthKit sowie HR/HRV-Biofeedback in Echtzeit.",
+			role: "Software Engineer",
+			description: "Entwicklung einer Atemtrainings-App für iOS und watchOS mit Echtzeitüberwachung der Herzfrequenz (HR) und der Herzfrequenzvariabilität (HRV).",
 		},
 		"confidential-client-software-engineer": {
-			company: "Vertraulicher Kunde",
-			role: "Softwareentwickler",
-			employmentType: "Freiberuflich",
-			location: "Vollständig remote",
-			description: "Konzeption und Entwicklung einer verteilten Plattform für Kryptowährungsarbitrage mit C#, ASP.NET Core, MAUI, Docker, Grafana und Prometheus.",
+			title: "Vertraulicher Kunde",
+			role: "Software Engineer",
+			description: "Konzeption und Entwicklung einer verteilten Plattform für Kryptowährungsarbitrage.",
 		},
 		"new-tells-studio-frontend-developer": {
 			role: "Frontend-Entwickler",
-			employmentType: "Freiberuflich",
-			location: "Vollständig remote",
-			description: "Entwicklung eines responsiven Next.js-Portfolios nach Figma mit Rive-Animationen für ein Motion-Design-Unternehmen.",
+			description: "Entwicklung eines responsiven Portfolios für ein Motion-Design-Studio mit Integration der Designvorlagen und Animationen.",
 		},
 		"max-remy-dev-founder": {
 			role: "Gründer",
-			location: "Schweiz - Vollständig remote",
-			description: "Führung eines Einzelunternehmens für freiberufliche IT-Dienstleistungen.",
+			description: "Gründung und Führung eines Einzelunternehmens für IT-Dienstleistungen und Softwareentwicklung.",
 		},
 		"various-clients-freelance-developer": {
-			company: "Direktkunden und Agenturmandate",
-			role: "Selbstständiger Entwickler, Payrolling",
-			location: "Schweiz - Remote, vor Ort",
-			description: "Aufträge in Backend, Automatisierung, Web, Mobile und Spieleentwicklung für lokale Kunden und über eine Agentur vermittelte Mandate.",
+			title: "Selbstständiger Entwickler",
+			role: "Personalverleih",
+			description: "Entwicklung von Backend-Diensten, Automatisierungstools, Websites, mobilen Apps und Spielen für lokale Kunden, direkt oder über eine Agentur.",
 		},
 		"self-taught-junior-developer": {
-			company: "Eigene Projekte",
-			role: "Junior-Entwickler",
-			location: "Schweiz",
-			description: "Autodidaktischer Einstieg in die Informatik: Modding bestehender Spiele und Entwicklung eigener Spiele, Verstehen von PCs und Software, Entwicklung von Software und Beiträge zu Projekten.",
+			title: "Modding und erste Projekte",
+			description: "Erlernen der Programmierung durch das Modding von Videospielen. Entwicklung eigener Spiele und Software sowie Mitarbeit an weiteren Projekten.",
 		},
 		"self-taught-computing-beginnings": {
-			company: "Eigenes Lernen",
-			role: "Erste Schritte in der Informatik",
-			location: "Schweiz",
-			description: "Einstieg in die Informatik ab dem Alter von 8 Jahren: Erkundung von Windows, Hardware, Software und Spielen sowie erste technische Experimente, noch vor dem Programmieren.",
+			title: "Erste Erfahrungen mit Informatik",
+			description: "Erste praktische Erfahrungen mit Windows, Spielen, Software und PC-Komponenten im Alter von acht Jahren.",
 		},
 	} satisfies LocalizedExperienceContent;
 }

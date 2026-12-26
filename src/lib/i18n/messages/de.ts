@@ -13,7 +13,8 @@ export const deMessages = {
 		languageSwitcher: "Sprache",
 		downloadCv: "Lebenslauf herunterladen",
 		close: "Schliessen",
-		present: "Heute",
+		since: "Seit",
+		selfTaught: "Erste Schritte als Autodidakt",
 		backToPortfolio: "Zurück zum Portfolio",
 	},
 	sections: {
@@ -22,7 +23,7 @@ export const deMessages = {
 		skills: "Kompetenzen",
 		languages: "Sprachen",
 		sideProjects: "Öffentliche Nebenprojekte",
-		experience: "Berufliche Erfahrung",
+		experience: "Berufserfahrung",
 	},
 	proofWork: {
 		tooltipLabel: "Über die Arbeitsproben",

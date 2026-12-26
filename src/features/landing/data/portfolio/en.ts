@@ -38,53 +38,45 @@ function skillGroupLabels() {
 
 function experienceContent() {
 	return {
+		work: {
+			freelance: "Freelance",
+			switzerland: "Switzerland",
+			hybrid: "Remote and on-site",
+			remote: "Fully remote",
+		},
 		"mihos-lead-engineer": {
 			role: "Lead Engineer",
-			employmentType: "Freelance",
-			location: "Remote, On-site",
-			description: "Built an AI sales coaching platform that transcribes in-person meetings and turns customer objections into role-play exercises.",
+			description: "Development of an AI-powered sales coaching platform that transcribes in-person meetings and turns customer objections into role-play exercises.",
 		},
 		"muum-software-engineer": {
 			role: "Software Engineer",
-			employmentType: "Freelance",
-			location: "Remote, On-site",
-			description: "Built a Swift/SwiftUI breathwork app for iOS and watchOS, integrating Apple Watch, Garmin, HealthKit, and real-time HR/HRV biofeedback.",
+			description: "Development of a breathwork app for iOS and watchOS with real-time heart rate (HR) and heart rate variability (HRV) monitoring.",
 		},
 		"confidential-client-software-engineer": {
-			company: "Confidential Client",
+			title: "Confidential Client",
 			role: "Software Engineer",
-			employmentType: "Freelance",
-			location: "Fully remote",
-			description: "Designed and built a distributed cryptocurrency arbitrage platform using C#, ASP.NET Core, MAUI, Docker, Grafana, and Prometheus.",
+			description: "Design and development of a distributed cryptocurrency arbitrage platform.",
 		},
 		"new-tells-studio-frontend-developer": {
 			role: "Frontend Developer",
-			employmentType: "Freelance",
-			location: "Fully remote",
-			description: "Built a responsive Next.js portfolio from Figma, with Rive animations for a motion design company.",
+			description: "Development of a responsive portfolio for a motion design studio, integrating its designs and animations.",
 		},
 		"max-remy-dev-founder": {
 			role: "Founder",
-			location: "Switzerland - Fully remote",
-			description: "Operate an individual company offering freelance services in IT.",
+			description: "Establishment and management of a sole proprietorship providing IT services and software development.",
 		},
 		"various-clients-freelance-developer": {
-			company: "Direct Clients and Agency Assignments",
-			role: "Independent Developer, Umbrella Company",
-			location: "Switzerland - Remote, On-site",
-			description: "Delivered backend, automation, web, mobile, and game jobs for local clients and assignments passed on by an agency.",
+			title: "Independent Developer",
+			role: "Umbrella Company",
+			description: "Development of backend services, automation tools, websites, mobile apps and games for local clients, directly or through an agency.",
 		},
 		"self-taught-junior-developer": {
-			company: "Personal Projects",
-			role: "Junior Developer",
-			location: "Switzerland",
-			description: "Self-taught start in computing: modding existing games and building games, learning how PCs and software work, writing software and contributing to projects.",
+			title: "Modding and First Projects",
+			description: "Learning to code through video game modding, followed by game and software development and contributions to other projects.",
 		},
 		"self-taught-computing-beginnings": {
-			company: "Personal Learning",
-			role: "Computing Beginnings",
-			location: "Switzerland",
-			description: "Discovered computing from the age of 8: exploring Windows, hardware, software, and games, with first hands-on technical tinkering before learning to code.",
+			title: "Discovering Computing",
+			description: "First hands-on experience with Windows, games, software and PC hardware at the age of eight.",
 		},
 	} satisfies LocalizedExperienceContent;
 }

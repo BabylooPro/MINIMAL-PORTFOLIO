@@ -45,53 +45,45 @@ function skillGroupLabels() {
 
 function experienceContent() {
 	return {
+		work: {
+			freelance: "Freelance",
+			switzerland: "Suisse",
+			hybrid: "Télétravail et présentiel",
+			remote: "Télétravail intégral",
+		},
 		"mihos-lead-engineer": {
-			role: "Lead Engineer",
-			employmentType: "Freelance",
-			location: "À distance, sur site",
-			description: "Développement d'une plateforme de coaching commercial par IA qui transcrit les entretiens de vente et transforme les objections des clients en jeux de rôle.",
+			role: "Responsable technique",
+			description: "Développement d\u2019une plateforme de coaching commercial qui utilise l\u2019IA pour transcrire les rendez-vous en présentiel et transformer les objections des clients en jeux de rôle.",
 		},
 		"muum-software-engineer": {
 			role: "Ingénieur logiciel",
-			employmentType: "Freelance",
-			location: "À distance, sur site",
-			description: "Développement d’une application de respiration en Swift/SwiftUI pour iOS et watchOS, intégrant Apple Watch, Garmin, HealthKit et le biofeedback HR/HRV en temps réel.",
+			description: "Développement d\u2019une application de respiration pour iOS et watchOS avec suivi en temps réel de la fréquence cardiaque (HR) et de sa variabilité (HRV).",
 		},
 		"confidential-client-software-engineer": {
-			company: "Client confidentiel",
+			title: "Client confidentiel",
 			role: "Ingénieur logiciel",
-			employmentType: "Freelance",
-			location: "Télétravail intégral",
-			description: "Conception et développement d’une plateforme distribuée d’arbitrage de cryptomonnaies avec C#, ASP.NET Core, MAUI, Docker, Grafana et Prometheus.",
+			description: "Conception et développement d\u2019une plateforme distribuée d\u2019arbitrage de cryptomonnaies.",
 		},
 		"new-tells-studio-frontend-developer": {
 			role: "Développeur frontend",
-			employmentType: "Freelance",
-			location: "Télétravail intégral",
-			description: "Création d’un portfolio Next.js responsive à partir de Figma, avec des animations Rive, pour une entreprise de motion design.",
+			description: "Intégration des maquettes et des animations du studio de motion design dans un portfolio responsive.",
 		},
 		"max-remy-dev-founder": {
 			role: "Fondateur",
-			location: "Suisse - Télétravail intégral",
-			description: "Gestion d’une entreprise individuelle proposant des services freelance en informatique.",
+			description: "Création et gestion d\u2019une entreprise individuelle de services informatiques et de développement logiciel.",
 		},
 		"various-clients-freelance-developer": {
-			company: "Clients directs et missions d’agence",
-			role: "Développeur indépendant, portage salarial",
-			location: "Suisse - À distance, sur site",
-			description: "Prestations backend, automatisation, web, mobiles et jeux, pour des clients locaux et des missions confiées par une agence.",
+			title: "Développeur indépendant",
+			role: "Portage salarial",
+			description: "Développement de services backend, d\u2019outils d\u2019automatisation, de sites web, d\u2019applications mobiles et de jeux pour des clients locaux, en direct ou via une agence.",
 		},
 		"self-taught-junior-developer": {
-			company: "Projets personnels",
-			role: "Développeur junior",
-			location: "Suisse",
-			description: "Apprentissage autodidacte de l’informatique : modding de jeux existants et création de jeux, compréhension du fonctionnement des PC et des logiciels, développement de logiciels et contributions à des projets.",
+			title: "Modding et premiers projets",
+			description: "Apprentissage de la programmation par le modding de jeux vidéo. Création de jeux et de logiciels, puis contribution à d\u2019autres projets.",
 		},
 		"self-taught-computing-beginnings": {
-			company: "Apprentissage personnel",
-			role: "Débuts en informatique",
-			location: "Suisse",
-			description: "Découverte de l’informatique dès l’âge de 8 ans : exploration de Windows, du matériel, des logiciels et des jeux, premières manipulations techniques avant d’apprendre à coder.",
+			title: "Découverte de l\u2019informatique",
+			description: "Premiers pas dès l\u2019âge de 8 ans avec Windows, les jeux, les logiciels et les composants d\u2019un PC.",
 		},
 	} satisfies LocalizedExperienceContent;
 }
