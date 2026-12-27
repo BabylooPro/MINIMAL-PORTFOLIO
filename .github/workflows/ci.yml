@@ -68,6 +68,7 @@ jobs:
               id: build
               run: |
                   pnpm refresh
+                  pnpm typecheck
                   pnpm build:client
                   pnpm build:server --sourcemap
                   NODE_V8_COVERAGE=.cache/prerender node --import monocart-coverage-reports/register \

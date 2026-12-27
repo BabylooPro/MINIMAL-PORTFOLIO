@@ -49,6 +49,7 @@ test.describe("localized portfolio without JavaScript", () => {
 			const projects = page.locator('section[aria-labelledby="side-projects-title"] article');
 			const timestamps = await projects.locator("time").evaluateAll((times) => times.map((time) => Date.parse(time.getAttribute("datetime") ?? "")));
 			expect(timestamps.length).toBeGreaterThan(1);
+			expect(timestamps.every(Number.isFinite)).toBe(true);
 			expect(timestamps).toEqual(timestamps.toSorted((a, b) => b - a));
 
 			const cli = projects.filter({ has: page.getByRole("heading", { name: "Open AutoTools" }) });
@@ -76,6 +77,29 @@ test.describe("localized portfolio without JavaScript", () => {
 			await expect(personal.locator("time")).toHaveText(["2014", "2017", "2010", "2014"]);
 		}
 	});
+});
+
+test("keeps a simplified mobile portfolio usable without carousel or back-to-top controls", async ({ page }) => {
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.addInitScript(() => {
+		document.addEventListener("readystatechange", () => {
+			for (const element of document.querySelectorAll("[data-mobile-role][hidden], .reel button, [data-back-to-top]")) element.remove();
+			document.querySelector("[data-proof-work-carousel]")?.removeAttribute("data-videos");
+			document.querySelector("[data-proof-work-player]")?.setAttribute("controls", "");
+		}, { once: true });
+	});
+	await page.goto("/en/");
+	await page.clock.fastForward(4_500);
+	await expect(page.locator("[data-mobile-role]")).toBeVisible();
+	await expect(page.locator("[data-mobile-role-rotator]")).not.toHaveAttribute("data-role-fading");
+	const video = page.locator("[data-proof-work-player]");
+	await video.scrollIntoViewIfNeeded();
+	await expect(video).toHaveJSProperty("controls", true);
+	await expect(video).toHaveJSProperty("paused", true);
+	await expect(page.locator("[data-page-header]")).toBeVisible();
+	expect((await page.consoleMessages()).filter((message) => message.type() === "error").map((message) => message.text())).toEqual([]);
 });
 
 test("keeps runtime resources on first-party origins", async ({ browser }) => {

@@ -159,6 +159,10 @@ test("allows a moving mouse to hover a skill on a touch-capable desktop", async 
 	await expect.poll(() => term.evaluate((el) => el.getAnimations().length)).toBe(0);
 	await page.mouse.move(x, y);
 	await expect(term.locator("#MCP")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await page.mouse.move(x, y);
+	await page.clock.fastForward(400);
+	await expect(term).toHaveText("MCP", { useInnerText: true });
 	await closePage(page);
 });
 
