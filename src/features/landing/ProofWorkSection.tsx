@@ -1,4 +1,3 @@
-import "./proof-work.css";
 import { InfoIcon } from "@/src/components/icons/InfoIcon";
 import { Popover } from "@/src/components/ui/Popover";
 import { Section, SectionHeading } from "@/src/components/ui/Section";
@@ -46,7 +45,17 @@ const videos = [
 	preview: string;
 }[];
 
-const cardClass = "relative aspect-square w-(--size) [--x:calc((100cqw-var(--side))*var(--slide)/2)]";
+const cardClass = "relative aspect-square w-(--size) [--slide:0] [--x:calc((100cqw-var(--side))*var(--slide)/2)]";
+const transformClass = "[transform:translateX(var(--x))_scale(calc(1-abs(var(--slide))*(1-var(--scale))))]";
+
+// Keep the one-pixel stroke outside the scaled image at fractional zoom levels.
+const previewBorderClass = [
+	"after:absolute after:inset-y-0 after:inset-x-[calc((var(--size)-100cqw)/2)] after:border-transparent",
+	"after:[--y:calc((var(--size)-var(--side))*abs(var(--slide))/2)] after:[--gap:calc((100cqw-var(--size))/2+var(--y))]",
+	"after:[border-width:round(var(--y),1px)_round(var(--gap)-var(--x),1px)_round(var(--y),1px)_round(var(--gap)+var(--x),1px)]",
+	"after:[box-shadow:inset_0_0_0_1px]",
+].join(" ");
+
 const overlayClass = "absolute inset-0 m-auto grid place-items-center text-white";
 
 function VideoPreview({ position, src }: Readonly<{ position: "previous" | "center" | "next" | ""; src?: string | undefined }>) {
@@ -54,12 +63,20 @@ function VideoPreview({ position, src }: Readonly<{ position: "previous" | "cent
 		<picture
 			className={[
 				cardClass,
+				previewBorderClass,
+				"has-[[data-proof-work-preview=previous]]:[--slide:-1] has-[[data-proof-work-preview=next]]:[--slide:1]",
+				"has-[[data-proof-work-preview=previous],[data-proof-work-preview=next]]:text-(--edge-color)",
+				"motion-safe:[transition:var(--motion)]",
 				"pointer-events-none text-(--border-color) has-[[data-proof-work-preview=center]]:z-1 has-[[data-proof-work-preview='']]:opacity-0",
 			].join(" ")}
 		>
 			<img
 				alt=""
-				className="size-full border border-transparent object-cover motion-safe:[transition:filter_.27s]"
+				className={[
+					transformClass,
+					"size-full border border-transparent object-cover motion-safe:[transition:filter_.27s]",
+					"data-[proof-work-preview=previous]:[filter:grayscale(1)_brightness(.8)] data-[proof-work-preview=next]:[filter:grayscale(1)_brightness(.8)]",
+				].join(" ")}
 				data-proof-work-preview={position}
 				loading="lazy"
 				src={src}
@@ -125,6 +142,9 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 				className={[
 					"reel @container mt-3 grid isolate place-items-center [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
 					"[--size:min(56vw,17rem,60svh)] [--scale:.75] sm:[--size:min(72vw,22rem,60svh)] sm:[--scale:.682]",
+					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s] [--edge-color:color-mix(in_srgb,var(--border-color)_55%,var(--background-color))]",
+					"hover:[&:has(>button:first-child:hover)_img[data-proof-work-preview=previous]]:[filter:grayscale(.75)_brightness(.94)]",
+					"hover:[&:has(>button:last-child:hover)_img[data-proof-work-preview=next]]:[filter:grayscale(.75)_brightness(.94)]",
 					"[--side:calc(var(--size)*var(--scale))] [&_:focus-visible]:[outline:2px_solid_white] [&_:focus-visible]:-outline-offset-3",
 				].join(" ")}
 			>
@@ -137,6 +157,10 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 				<div
 					className={[
 						cardClass,
+						transformClass,
+						"data-[proof-work-preview=previous]:[--slide:-1] data-[proof-work-preview=next]:[--slide:1]",
+						"data-proof-work-preview:text-(--edge-color) data-proof-work-preview:[filter:grayscale(1)_brightness(.8)]",
+						"motion-safe:data-proof-work-preview:[transition:var(--motion)]",
 						"z-10 overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:z-1 after:border after:border-(--border-color)",
 						"data-proof-work-preview:pointer-events-none data-proof-work-preview:opacity-0 data-proof-work-preview:[clip-path:inset(1px)]",
 						"data-proof-work-preview:after:content-none",

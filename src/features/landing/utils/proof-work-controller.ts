@@ -9,27 +9,30 @@ type VideoDefinition = {
 };
 
 export function initializeProofWorkController(): void {
-	const carousel = document.querySelector<HTMLElement>("[data-proof-work-carousel]");
+	const carousel = document.querySelector<HTMLElement>("[data-videos]");
 	if (!carousel) return;
 
-	const videos: VideoDefinition[] = JSON.parse(carousel.dataset.videos ?? "[]");
+	const videos: VideoDefinition[] = JSON.parse(carousel.dataset.videos as string);
 	const total = videos.length;
 	const reel = carousel.querySelector(".reel") as HTMLElement;
 	const player = reel.querySelector("video") as HTMLVideoElement;
 	const source = player.querySelector("source") as HTMLSourceElement;
 	const card = player.parentElement as HTMLElement;
-	const loader = card.querySelector("div") as HTMLElement;
+	const loader = player.nextElementSibling as HTMLElement;
 	const [previous, play, next] = reel.querySelectorAll("button");
 	if (!previous || !play || !next) return;
+
+	CSS.registerProperty?.({ name: "--slide", syntax: "<number>", inherits: true, initialValue: "0" });
+
 	const previews = reel.querySelectorAll("img");
-	const counter = carousel.querySelector("[data-proof-work-counter]") as HTMLElement;
+	const positions = Array.from(previews, (poster) => poster.dataset.proofWorkPreview);
+	const counter = reel.nextElementSibling?.firstElementChild as HTMLElement;
 	const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
 	let index = 0;
 	let first = 0;
 	let visible = false;
 	let pausedByController = true;
-	let moving = false;
 	let pending = 0;
 
 	function stop(): void {
@@ -42,15 +45,14 @@ export function initializeProofWorkController(): void {
 	}
 
 	const syncPlayback = (): void => {
-		const inView = visible && !document.hidden;
-		if (moving || (!inView && document.pictureInPictureElement !== player)) {
+		if (card.dataset.proofWorkPreview || ((!visible || document.hidden) && document.pictureInPictureElement !== player)) {
 			stop();
 			return;
 		}
 		if (!player.paused || !pausedByController) return;
 		pausedByController = false;
 		void player.play().catch((error: DOMException) => {
-			if (error.name !== "NotAllowedError" || moving) return;
+			if (error.name !== "NotAllowedError" || card.dataset.proofWorkPreview) return;
 			pausedByController = true;
 			reveal();
 			play.hidden = false;
@@ -61,7 +63,6 @@ export function initializeProofWorkController(): void {
 	};
 
 	function load(): void {
-		moving = false;
 		delete card.dataset.proofWorkPreview;
 		if (pending) {
 			switchVideo(0);
@@ -81,7 +82,7 @@ export function initializeProofWorkController(): void {
 
 	const switchVideo = (step: number): void => {
 		pending += step;
-		if (moving) return;
+		if (card.dataset.proofWorkPreview) return;
 		const direction = Math.sign(pending);
 		pending -= direction;
 		index = (index + direction + total) % total;
@@ -91,23 +92,23 @@ export function initializeProofWorkController(): void {
 
 		// Rotate the three visible posters and reuse the fourth for the incoming edge.
 		first = (first + direction + 4) % 4;
-		for (const [slot, position] of ["previous", "center", "next", ""].entries()) {
-			const poster = previews[(first + slot) % 4] as HTMLImageElement;
-			if (slot === direction + 1) poster.src = (videos[(index + direction + total) % total] as VideoDefinition).preview;
-			poster.dataset.proofWorkPreview = position;
-		}
+		previews.forEach((poster, slot) => {
+			const position = (slot - first + 4) % 4;
+			if (position === direction + 1) poster.src = (videos[(index + direction + total) % total] as VideoDefinition).preview;
+			poster.dataset.proofWorkPreview = positions[position];
+		});
 
 		if (motion.matches || !visible || document.fullscreenElement === player) {
 			load();
 		} else {
-			moving = true;
-			card.dataset.proofWorkPreview = direction > 0 ? "previous" : "next";
+			card.dataset.proofWorkPreview = positions[1 - direction];
 			setTimeout(load, 270);
 		}
 	};
 
 	const observer = new IntersectionObserver(([entry]) => {
-		visible = (entry?.intersectionRatio ?? 0) >= 0.25;
+		if (!entry) return;
+		visible = entry.intersectionRatio >= 0.25;
 		if (!visible && !motion.matches && (!player.paused || pausedByController)) player.controls = false;
 		syncPlayback();
 	}, { threshold: 0.25 });
