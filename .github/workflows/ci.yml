@@ -94,7 +94,7 @@ jobs:
         permissions:
             pull-requests: write
         steps:
-            - name: Update the verification comment
+            - name: Replace the verification comment
               continue-on-error: true
               env:
                   GH_TOKEN: ${{ github.token }}
@@ -109,13 +109,12 @@ jobs:
                   if [[ "$current_sha" != "$HEAD_SHA" ]]; then exit 0; fi
 
                   comments="$repo/issues/$PR_NUMBER/comments"
-                  id=$(gh api --paginate "$comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ci-verify -->"))) | .id')
+                  previous_ids=$(gh api --paginate "$comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ci-verify -->"))) | .id')
                   run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
                   body=$(printf '<!-- ci-verify -->\n## [CI / Verify](%s) - %s (`%s`)\n\n%s' \
                     "$run_url" "$RESULT" "${HEAD_SHA:0:7}" "${REPORT:-See the workflow logs for details.}")
 
-                  if [[ -n "$id" ]]; then
-                    gh api --silent --method PATCH "$repo/issues/comments/$id" -f body="$body"
-                  else
-                    gh api --silent --method POST "$comments" -f body="$body"
-                  fi
+                  gh api --silent --method POST "$comments" -f body="$body"
+                  for id in $previous_ids; do
+                    gh api --silent --method DELETE "$repo/issues/comments/$id"
+                  done
