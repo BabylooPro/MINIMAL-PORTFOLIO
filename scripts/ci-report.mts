@@ -14,7 +14,10 @@ export default async function* unitReporter(events: AsyncIterable<TestEvent>) {
 	const failures: string[] = [];
 	for await (const event of events) {
 		const { type, data } = event;
-		if (type === "test:coverage") await pipeline([event], new lcov(), createWriteStream(".cache/coverage/node.info"));
+		if (type === "test:coverage") {
+			const output = path.join(data.summary.workingDirectory, ".cache/coverage/node.info");
+			await pipeline([event], new lcov(), createWriteStream(output));
+		}
 		if (type === "test:fail" && !data.todo) failures.push(data.name);
 		if (type === "test:summary" && !data.file) yield JSON.stringify({ ...data.counts, failures });
 	}
@@ -70,7 +73,8 @@ function renderReport(directory: string, steps: Record<string, { outcome: string
 	const failures: string[] = [];
 
 	function readReport<T>(id: string): T | undefined {
-		if (!["success", "failure"].includes(steps[id]?.outcome)) return;
+		const outcome = steps[id]?.outcome;
+		if (outcome !== "success" && outcome !== "failure") return;
 		try {
 			return JSON.parse(readFileSync(path.join(directory, `${id}.json`), "utf8"));
 		} catch {

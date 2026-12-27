@@ -1,9 +1,35 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import test from "node:test";
+
+import unitReporter from "@/scripts/ci-report.mts";
+
+test("writes LCOV without mixing coverage into the unit test summary", async (t) => {
+	const directory = await mkdtemp(path.join(tmpdir(), "ci-coverage-"));
+	t.after(() => rm(directory, { recursive: true, force: true }));
+	await mkdir(path.join(directory, ".cache/coverage"), { recursive: true });
+	const file = {
+		path: path.join(directory, "sample.ts"),
+		functions: [], totalFunctionCount: 0, coveredFunctionCount: 0,
+		branches: [], totalBranchCount: 0, coveredBranchCount: 0,
+		lines: [{ line: 1, count: 1 }, { line: 2, count: 0 }], totalLineCount: 2, coveredLineCount: 1,
+	};
+	const events = Readable.from([
+		{ type: "test:fail", data: { name: "missing route" } },
+		{ type: "test:coverage", data: { summary: { workingDirectory: directory, files: [file] } } },
+		{ type: "test:summary", data: { counts: { failed: 1 } } },
+	]);
+	const output: unknown[] = [];
+	for await (const line of unitReporter(events)) output.push(JSON.parse(line));
+	assert.deepEqual(output, [{ failed: 1, failures: ["missing route"] }]);
+	const coverage = await readFile(path.join(directory, ".cache/coverage/node.info"), "utf8");
+	assert.ok(coverage.includes("SF:sample.ts"));
+	assert.ok(coverage.includes("DA:1,1\nDA:2,0"));
+});
 
 test("summarizes test failures and the largest page in the CI report", async (t) => {
 	const directory = await mkdtemp(path.join(tmpdir(), "ci-report-"));
