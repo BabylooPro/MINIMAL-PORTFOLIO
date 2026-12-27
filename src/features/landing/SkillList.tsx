@@ -11,7 +11,7 @@ const termClass = [
 	// BASE
 	"skill-term group/term inline-block overflow-hidden align-top",
 	// NATIVE FIND
-	"supports-[content-visibility:hidden]:[&>[hidden]]:block supports-[content-visibility:hidden]:[&>[hidden]]:[content-visibility:hidden]",
+	"supports-[content-visibility:hidden]:*:[[hidden]]:block supports-[content-visibility:hidden]:*:[[hidden]]:[content-visibility:hidden]",
 	// MOBILE EXPANSION
 	"max-sm:not-has-[[hidden]]:inline-flex max-sm:not-has-[[hidden]]:flex-col max-sm:not-has-[[hidden]]:align-bottom",
 	// DESKTOP LABEL

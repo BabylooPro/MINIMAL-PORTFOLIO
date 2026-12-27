@@ -52,7 +52,7 @@ const cardClass = [
 	"[--slide:0] [--x:calc((100cqw-var(--side))*var(--slide)/2)]",
 ].join(" ");
 
-const transformClass = "[transform:translateX(var(--x))_scale(calc(1-abs(var(--slide))*(1-var(--scale))))]";
+const transformClass = "transform-[translateX(var(--x))_scale(calc(1-abs(var(--slide))*(1-var(--scale))))]";
 
 const previewBorderClass = [
 	// BORDER POSITION
@@ -75,12 +75,12 @@ function VideoPreview({ position, src }: Readonly<{ position: "previous" | "cent
 				cardClass,
 				previewBorderClass,
 				// SIDE PREVIEWS
-				"has-[[data-proof-work-preview=previous]]:[--slide:-1] has-[[data-proof-work-preview=next]]:[--slide:1]",
+				"has-data-[proof-work-preview=previous]:[--slide:-1] has-data-[proof-work-preview=next]:[--slide:1]",
 				"has-[[data-proof-work-preview=previous],[data-proof-work-preview=next]]:text-(--edge-color)",
 				// TRANSITION
 				"motion-safe:[transition:var(--motion)]",
 				// POINTER EVENTS AND LAYERING
-				"pointer-events-none text-(--border-color) has-[[data-proof-work-preview=center]]:z-1 has-[[data-proof-work-preview='']]:opacity-0",
+				"pointer-events-none text-(--border-color) has-data-[proof-work-preview=center]:z-1 has-data-[proof-work-preview='']:opacity-0",
 			].join(" ")}
 		>
 			<img
@@ -93,7 +93,7 @@ function VideoPreview({ position, src }: Readonly<{ position: "previous" | "cent
 					// FILTER TRANSITION
 					"motion-safe:[transition:filter_.27s]",
 					// SIDE PREVIEW FILTER
-					"data-[proof-work-preview=previous]:[filter:grayscale(1)_brightness(.8)] data-[proof-work-preview=next]:[filter:grayscale(1)_brightness(.8)]",
+					"data-[proof-work-preview=previous]:filter-[grayscale(1)_brightness(.8)] data-[proof-work-preview=next]:filter-[grayscale(1)_brightness(.8)]",
 				].join(" ")}
 				data-proof-work-preview={position}
 				loading="lazy"
@@ -169,12 +169,12 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 					// SIDE PREVIEW BORDER
 					"[--edge-color:color-mix(in_srgb,var(--border-color)_55%,var(--background-color))]",
 					// SIDE PREVIEW HOVER
-					"hover:[&:has(>button:first-child:hover)_img[data-proof-work-preview=previous]]:[filter:grayscale(.75)_brightness(.94)]",
-					"hover:[&:has(>button:last-child:hover)_img[data-proof-work-preview=next]]:[filter:grayscale(.75)_brightness(.94)]",
+					"hover:[&:has(>button:first-child:hover)_img[data-proof-work-preview=previous]]:filter-[grayscale(.75)_brightness(.94)]",
+					"hover:[&:has(>button:last-child:hover)_img[data-proof-work-preview=next]]:filter-[grayscale(.75)_brightness(.94)]",
 					// SIDE PREVIEW SIZE
 					"[--side:calc(var(--size)*var(--scale))]",
 					// FOCUS
-					"[&_:focus-visible]:[outline:2px_solid_white] [&_:focus-visible]:-outline-offset-3",
+					"**:focus-visible:[outline:2px_solid_white] **:focus-visible:-outline-offset-3",
 				].join(" ")}
 			>
 				<VideoPreviewButton direction="previous" label={content.previousVideo} />
@@ -191,7 +191,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 						// SIDE PREVIEW POSITION
 						"data-[proof-work-preview=previous]:[--slide:-1] data-[proof-work-preview=next]:[--slide:1]",
 						// SIDE PREVIEW APPEARANCE
-						"data-proof-work-preview:text-(--edge-color) data-proof-work-preview:[filter:grayscale(1)_brightness(.8)]",
+						"data-proof-work-preview:text-(--edge-color) data-proof-work-preview:filter-[grayscale(1)_brightness(.8)]",
 						// TRANSITION
 						"motion-safe:data-proof-work-preview:[transition:var(--motion)]",
 						// PLAYER BORDER
@@ -208,7 +208,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 							// INLINE PLAYER
 							"size-full object-cover scheme-dark",
 							// FULLSCREEN PLAYER
-							"[&:is(:fullscreen,:-webkit-full-screen)]:object-contain",
+							"[:fullscreen,:-webkit-full-screen]:object-contain",
 							// LOADING STATE
 							"has-[+[data-proof-work-transition-loader]:not([hidden])]:opacity-0",
 						].join(" ")}

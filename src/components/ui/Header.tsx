@@ -120,7 +120,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 												// MOBILE NAME
 												"max-sm:place-self-start max-sm:text-xl max-sm:leading-6",
 												// DESKTOP POSITION AND SCALE
-												"sm:origin-left sm:[translate:0_calc(var(--header-morph)*-0.125rem)] sm:[scale:calc(1-var(--header-morph)/3)]",
+												"sm:origin-left sm:[translate:0_calc(var(--header-morph)*-0.125rem)] sm:scale-[calc(1-var(--header-morph)/3)]",
 											].join(" ")}
 											data-header-morph="name"
 										>
@@ -161,7 +161,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 											// DESKTOP ROLE
 											"mt-2 hidden font-medium text-(--foreground-color) sm:block sm:pb-1 sm:origin-[0_0.75rem]",
 											// COMPACT POSITION AND SCALE
-											"sm:[translate:calc(var(--header-morph)*3.25rem)_calc(var(--header-morph)*-1.1875rem)] sm:[scale:calc(1-var(--header-morph)/8)]",
+											"sm:[translate:calc(var(--header-morph)*3.25rem)_calc(var(--header-morph)*-1.1875rem)] sm:scale-[calc(1-var(--header-morph)/8)]",
 										].join(" ")}
 										data-header-morph="role"
 									>
@@ -211,7 +211,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 							<div
 								className={[
 									// COLLAPSIBLE CONTAINER
-									"overflow-hidden [contain:layout_paint] will-change-[height,opacity]",
+									"overflow-hidden contain-[layout_paint] will-change-[height,opacity]",
 									// DESKTOP LAYOUT
 									"sm:flex sm:flex-col sm:justify-end",
 									// DESKTOP COLLAPSED HEIGHT AND OPACITY

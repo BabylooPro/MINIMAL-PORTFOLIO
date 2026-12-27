@@ -76,7 +76,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 										aria-hidden="true"
 										className={[
 											// COLUMN DIVIDER POSITION
-											"absolute top-0 bottom-0 -start-3",
+											"absolute top-0 bottom-0 -inset-s-3",
 											// DESKTOP VISIBILITY AND COLOR
 											"hidden w-px bg-(--border-color) opacity-20 sm:block",
 										].join(" ")}
