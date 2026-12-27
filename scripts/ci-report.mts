@@ -34,22 +34,26 @@ function browserFailures(suites: JSONReportSuite[]): string[] {
 	]);
 }
 
+const escapedTableSeparator = String.raw`\|`;
+
 function inlineCode(text: string) {
-	return `\`${text.replaceAll(/[\r\n`]/g, " ").replaceAll("|", "\\|").slice(0, 240)}\``;
+	return `\`${text.replaceAll(/[\r\n`]/g, " ").replaceAll("|", escapedTableSeparator).slice(0, 240)}\``;
 }
 
 function budgetTable({ checks }: Budget) {
-	const metrics = [
+	const metrics = new Set([
 		"site-controller-gzip",
 		"root-executable-javascript-gzip",
 		"localized-executable-javascript-gzip",
 		"css-gzip",
 		"preview-total",
-	];
+	]);
+
 	const largestPage = checks.filter((check) => check.id.startsWith("html-")).sort((a, b) => b.current - a.current)[0];
 	const lines = ["| Metric | Measured | Limit | Remaining |", "| --- | ---: | ---: | ---: |"];
+
 	for (const check of checks) {
-		if (check !== largestPage && !metrics.includes(check.id)) continue;
+		if (check !== largestPage && !metrics.has(check.id)) continue;
 		const label = check === largestPage ? `Largest HTML gzip (${inlineCode(check.label)})` : check.label;
 		const { current, maximum } = check;
 		if (typeof current !== "number") continue;
@@ -91,6 +95,7 @@ function renderReport(directory: string, steps: Record<string, { outcome: string
 
 	if (unit) failures.push(...unit.failures);
 	if (browser) failures.push(...browserFailures(browser.suites));
+
 	let budgetResults: string | undefined;
 	if (budget) {
 		const { checks, failedChecks, integrityFailures } = budget;
@@ -108,6 +113,7 @@ function renderReport(directory: string, steps: Record<string, { outcome: string
 		for (const failure of failures.slice(0, 10)) lines.push(`- ${inlineCode(failure)}`);
 		if (failures.length > 10) lines.push(`- See the logs for ${failures.length - 10} more failures.`);
 	}
+
 	if (budget) lines.push("", ...budgetTable(budget));
 	return lines.join("\n");
 }
