@@ -1,6 +1,37 @@
 import { expect } from "@playwright/test";
 import { test } from "./coverage";
 
+test("returns focus to the header only for an unmodified back-to-top click", async ({ page }) => {
+	await page.goto("/en/");
+	const link = page.locator("[data-back-to-top]");
+	await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+	await expect(link).toBeVisible();
+	await link.click({ modifiers: ["Control"] });
+	await expect(link).toBeVisible();
+	expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+
+	await link.click();
+	await expect(page.locator("[data-page-top]")).toBeFocused();
+	await expect(link).toBeHidden();
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+	await expect(page).toHaveURL(/\/en\/$/);
+});
+
+test("restores the collapsed mobile header after printing", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/en/");
+	const details = page.locator("[data-header-scroll-hidden]");
+	await page.evaluate(() => scrollTo(0, 200));
+	await expect(details).toHaveAttribute("data-collapsed", "");
+
+	await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+	await expect(details).not.toHaveAttribute("data-collapsed");
+	await expect(details).toHaveJSProperty("inert", false);
+	await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+	await expect(details).toHaveAttribute("data-collapsed", "");
+	await expect(details).toHaveJSProperty("inert", true);
+});
+
 test("keeps the content anchored while the sticky header collapses and expands", async ({ page }) => {
 	const details = page.locator("[data-header-scroll-hidden][data-ready]");
 	const contentTop = () => page.locator("main").evaluate((main) => main.getBoundingClientRect().top + scrollY);
@@ -20,6 +51,30 @@ test("keeps the content anchored while the sticky header collapses and expands",
 		await expect(details).toHaveCSS("opacity", "1");
 		expect(await contentTop()).toBeCloseTo(initialTop);
 	}
+});
+
+test("cycles through mobile roles and cancels a pending fade when motion is reduced", async ({ page }) => {
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/en/");
+	const rotator = page.locator("[data-mobile-role-rotator]");
+	const current = rotator.locator("[data-mobile-role]:not([hidden])");
+	const [first, ...rest] = await rotator.locator("[data-mobile-role]").allTextContents();
+	if (!first || !rest.length) throw new Error("The mobile header must have multiple roles.");
+	await expect(current).toHaveText([first]);
+	for (const role of [...rest, first]) {
+		await page.clock.fastForward(4_500);
+		await expect(rotator).toHaveAttribute("data-role-fading", "");
+		await page.clock.fastForward(500);
+		await expect(current).toHaveText([role]);
+	}
+
+	await page.clock.fastForward(4_500);
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect(rotator).not.toHaveAttribute("data-role-fading");
+	await page.clock.fastForward(5_000);
+	await expect(current).toHaveText([first]);
 });
 
 test("keeps the mobile role stable when reduced motion is requested", async ({ page }) => {
@@ -137,6 +192,25 @@ test("selects the system theme on load and follows changes until a manual overri
 	expect(await page.evaluate(() => localStorage.getItem("theme-preference"))).toBeNull();
 	await page.emulateMedia({ colorScheme: "dark" });
 	await expect(selected).toHaveAccessibleName("Dark");
+});
+
+test("allows a session-only theme and a return to the system setting when storage is blocked", async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Storage blocked", "SecurityError") } });
+	});
+	await page.emulateMedia({ colorScheme: "light" });
+	await page.goto("/en/");
+	const root = page.locator("html");
+	const dark = page.getByRole("button", { name: "Dark" });
+	await dark.click();
+	await expect(root).toHaveAttribute("data-theme", "dark");
+	await expect(dark).toHaveAttribute("aria-pressed", "true");
+
+	await page.getByRole("button", { name: "Light" }).click();
+	await expect(root).not.toHaveAttribute("data-theme");
+	await expect(root).toHaveAttribute("data-theme-preference", "system");
+	await page.emulateMedia({ colorScheme: "dark" });
+	await expect(dark).toHaveAttribute("aria-pressed", "true");
 });
 
 test("persists the theme and applies desktop and mobile header states", async ({ page }) => {

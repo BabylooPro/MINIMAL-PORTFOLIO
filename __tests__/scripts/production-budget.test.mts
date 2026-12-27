@@ -225,6 +225,9 @@ test("reports every relaxed budget value and ignores tightened ones", () => {
 test("compares new page limits to the previous default", () => {
 	const baseline = { html: { maximumGzipBytesPerPage: 100 } };
 	const current = { html: { ...baseline.html, maximumGzipBytesByPath: { "fr/index.html": 120, "en/index.html": 95 } } };
+	assert.deepEqual(getBudgetIncreases(baseline, { html: { maximumGzipBytesPerPage: 110 } }), [
+		{ path: "html.maximumGzipBytesPerPage", baseline: 100, current: 110 },
+	]);
 	assert.deepEqual(getBudgetIncreases(baseline, current), [
 		{ path: "html.maximumGzipBytesByPath.fr/index.html", baseline: 100, current: 120 },
 	]);

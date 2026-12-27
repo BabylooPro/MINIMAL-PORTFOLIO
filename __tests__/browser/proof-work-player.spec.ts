@@ -68,6 +68,37 @@ test("recovers the Proof Work player after a rejected autoplay request", async (
 	await expect(play).toBeHidden();
 });
 
+test("swipes Proof Work clips without hijacking scrolling, zooming or seeking", async ({ browser }) => {
+	const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+	const page = await openPage(context);
+	await page.goto("/en/");
+	const player = page.locator("[data-proof-work-player]");
+	const counter = page.locator("[data-proof-work-counter]");
+	await player.scrollIntoViewIfNeeded();
+	await expect(player).toHaveJSProperty("controls", true);
+	const box = await player.boundingBox();
+	if (!box) throw new Error("The player must be visible.");
+	const center = { identifier: 1, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+	const controls = { ...center, clientY: box.y + box.height - 20 };
+
+	async function swipe(dx: number, dy: number, start = center, pinch = false) {
+		const end = { identifier: 1, clientX: start.clientX + dx, clientY: start.clientY + dy };
+		const touches = pinch ? [start, { ...start, identifier: 2, clientX: start.clientX + 40 }] : [start];
+		await player.dispatchEvent("touchstart", { touches });
+		await player.dispatchEvent("touchend", { changedTouches: [end] });
+	}
+
+	await swipe(-60, 70);
+	await swipe(-80, 0, center, true);
+	await swipe(-80, 0, controls);
+	await expect(counter).toHaveText("01/06");
+	await swipe(-80, 0);
+	await expect(counter).toHaveText("02/06");
+	await swipe(80, 0);
+	await expect(counter).toHaveText("01/06");
+	await closePage(page);
+});
+
 test("reveals Proof Work pause controls on tap while autoplaying on touch", async ({ browser }) => {
 	const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 	const page = await openPage(context);
