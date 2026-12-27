@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { closePage, openPage, test } from "./coverage";
 import { mediaOrigin, proofWorkPlayer, scrollProofWorkPlayerOutOfView } from "./helpers";
 
 test("updates the Proof Work carousel and exposes pause controls for reduced motion", async ({ page }) => {
@@ -64,7 +65,7 @@ test("recovers the Proof Work player after a rejected autoplay request", async (
 
 test("reveals Proof Work pause controls on tap while autoplaying on touch", async ({ browser }) => {
 	const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-	const page = await context.newPage();
+	const page = await openPage(context);
 
 	await page.goto("/en/");
 
@@ -86,12 +87,12 @@ test("reveals Proof Work pause controls on tap while autoplaying on touch", asyn
 	await player.tap();
 	await expect(player).toHaveJSProperty("controls", true);
 
-	await context.close();
+	await closePage(page);
 });
 
 test("hides Proof Work controls again once the visitor switches clips", async ({ browser }) => {
 	const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 1_024, height: 768 } });
-	const page = await context.newPage();
+	const page = await openPage(context);
 
 	await page.goto("/en/");
 
@@ -115,12 +116,12 @@ test("hides Proof Work controls again once the visitor switches clips", async ({
 	await player.tap();
 	await expect(player).toHaveJSProperty("controls", true);
 
-	await context.close();
+	await closePage(page);
 });
 
 test("hides Proof Work controls again once the clip scrolls out of view", async ({ browser }) => {
 	const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-	const page = await context.newPage();
+	const page = await openPage(context);
 
 	await page.goto("/en/");
 
@@ -156,12 +157,12 @@ test("hides Proof Work controls again once the clip scrolls out of view", async 
 	});
 	await expect(player).toHaveJSProperty("controls", true);
 
-	await context.close();
+	await closePage(page);
 });
 
 test("keeps a Proof Work clip paused when the visitor uses the native pause control", async ({ browser }) => {
 	const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
-	const page = await context.newPage();
+	const page = await openPage(context);
 
 	await page.goto("/en/");
 
@@ -184,7 +185,7 @@ test("keeps a Proof Work clip paused when the visitor uses the native pause cont
 	await page.clock.fastForward(900);
 	await expect.poll(isPaused).toBe(true);
 
-	await context.close();
+	await closePage(page);
 });
 
 test("keeps the Proof Work card within the header and footer band on a landscape phone", async ({ page }) => {

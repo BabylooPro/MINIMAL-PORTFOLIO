@@ -57,8 +57,11 @@ jobs:
               env:
                   PERFORMANCE_BUDGET_BASE_REF: ${{ github.event_name == 'push' && github.event.before || '' }}
               run: |
-                  pnpm test --test-reporter=spec --test-reporter-destination=stdout \
+                  mkdir -p .cache/coverage
+                  pnpm test --experimental-test-coverage --test-coverage-exclude='__tests__/**' \
+                    --test-reporter=spec --test-reporter-destination=stdout \
                     --test-reporter=./scripts/ci-report.mts --test-reporter-destination="$RUNNER_TEMP/unit.json"
+                  grep -q '^DA:[0-9]*,[1-9]' .cache/coverage/node.info
 
             - name: Build the static site
               id: build
@@ -67,14 +70,29 @@ jobs:
             - name: Run browser integration tests
               id: browser
               env:
+                  BROWSER_COVERAGE: "1"
                   PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
-              run: pnpm test:browser --reporter=dot,json
+              run: |
+                  pnpm build:client --sourcemap hidden --outDir .cache/client
+                  pnpm test:browser --reporter=dot,json
+                  node __tests__/browser/coverage.ts
+                  grep -q '^DA:[0-9]*,[1-9]' .cache/browser/lcov.info
+                  mv .cache/browser/lcov.info .cache/coverage/browser.info
 
             - name: Check the performance budget
               id: budget
               env:
                   PERFORMANCE_BUDGET_OUTPUT_FILE: ${{ runner.temp }}/budget.json
               run: pnpm check:production-budget
+
+            - name: Upload coverage reports
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: coverage
+                  path: .cache/coverage/*.info
+                  include-hidden-files: true
+                  if-no-files-found: error
+                  retention-days: 1
 
             - name: Summarize verification
               id: summary
@@ -85,6 +103,33 @@ jobs:
               run: |
                   node scripts/ci-report.mts > "$GITHUB_STEP_SUMMARY"
                   echo "report=$(jq -Rs . < "$GITHUB_STEP_SUMMARY")" >> "$GITHUB_OUTPUT"
+
+    sonar:
+        name: SonarQube Cloud
+        needs: verify
+        if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - name: Check out the commit
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Download coverage reports
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: coverage
+                  path: .cache/coverage
+
+            - name: Authenticate with SonarQube Cloud
+              uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+
+            - name: Analyze code and coverage
+              uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
 
     comment:
         name: Report verification

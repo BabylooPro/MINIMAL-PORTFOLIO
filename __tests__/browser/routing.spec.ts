@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { defaultLocale, getLegalPagePath, getLocalePath, localeConfigs, locales } from "@/src/lib/i18n/config";
 import { getDictionary } from "@/src/lib/i18n/dictionaries";
+import { closePage, openPage, test } from "./coverage";
 import { mediaOrigin, revealBelowStickyHeader } from "./helpers";
 
 const localizedNotFoundPages = locales.map((locale) => ({
@@ -14,20 +15,20 @@ test("keeps the default locale at the root and redirects every other supported b
 
 	for (const locale of locales) {
 		const context = await browser.newContext({ locale: localeConfigs[locale].intlLocale });
-		const page = await context.newPage();
+		const page = await openPage(context);
 
 		await page.goto(`${siteOrigin}/`);
 		await expect(page).toHaveURL(`${siteOrigin}${locale === defaultLocale ? "/" : getLocalePath(locale)}`);
-		await context.close();
+		await closePage(page);
 	}
 
 	const unsupportedContext = await browser.newContext({ locale: "it-CH" });
-	const unsupportedPage = await unsupportedContext.newPage();
+	const unsupportedPage = await openPage(unsupportedContext);
 
 	await unsupportedPage.goto(`${siteOrigin}/`);
 	await expect(unsupportedPage).toHaveURL(`${siteOrigin}/`);
 	await expect(unsupportedPage.locator("main")).toContainText(getDictionary(defaultLocale).messages.sections.profile);
-	await unsupportedContext.close();
+	await closePage(unsupportedPage);
 });
 
 test("keeps the back-to-top link usable without JavaScript", async ({ browser }) => {
@@ -41,7 +42,7 @@ test("keeps the back-to-top link usable without JavaScript", async ({ browser })
 
 test("keeps runtime resources on first-party origins", async ({ browser }) => {
 	const context = await browser.newContext({ locale: "en-CH" });
-	const page = await context.newPage();
+	const page = await openPage(context);
 	const siteOrigin = "http://127.0.0.1:4174";
 	const requestedUrls = new Set<string>();
 
@@ -88,7 +89,7 @@ test("keeps runtime resources on first-party origins", async ({ browser }) => {
 
 	expect([...requestedUrls].filter((url) => !url.startsWith("data:")).every((url) => [siteOrigin, mediaOrigin].includes(new URL(url).origin))).toBe(true);
 
-	await context.close();
+	await closePage(page);
 });
 
 test("renders the static not-found page", async ({ page }) => {

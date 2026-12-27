@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { createWriteStream, readFileSync } from "node:fs";
 import path from "node:path";
+import { pipeline } from "node:stream/promises";
 import type { EventData } from "node:test";
-import type { TestEvent } from "node:test/reporters";
+import { lcov, type TestEvent } from "node:test/reporters";
 
 import type { JSONReport, JSONReportSuite } from "@playwright/test/reporter";
 import type { validatePerformanceBudget } from "@/scripts/production-budget/validate.mts";
@@ -11,7 +12,9 @@ type UnitReport = EventData.TestSummary["counts"] & { failures: string[] };
 
 export default async function* unitReporter(events: AsyncIterable<TestEvent>) {
 	const failures: string[] = [];
-	for await (const { type, data } of events) {
+	for await (const event of events) {
+		const { type, data } = event;
+		if (type === "test:coverage") await pipeline([event], new lcov(), createWriteStream(".cache/coverage/node.info"));
 		if (type === "test:fail" && !data.todo) failures.push(data.name);
 		if (type === "test:summary" && !data.file) yield JSON.stringify({ ...data.counts, failures });
 	}

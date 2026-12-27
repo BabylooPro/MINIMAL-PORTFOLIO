@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { closePage, openPage, test } from "./coverage";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
 test("uses a single standard desktop trigger for language tooltips", async ({ page }) => {
@@ -37,7 +38,7 @@ test("opens language tooltips as toggletips on tablet touch input", async ({ bro
 		isMobile: true,
 		viewport: { width: 820, height: 1_180 },
 	});
-	const page = await context.newPage();
+	const page = await openPage(context);
 
 	await page.goto("/en/");
 	const trigger = page.locator('[data-tooltip-trigger][aria-controls="language-0-listening"]');
@@ -56,7 +57,7 @@ test("opens language tooltips as toggletips on tablet touch input", async ({ bro
 	await expect(trigger).toHaveAttribute("aria-expanded", "false");
 	await expect(tooltip).toHaveAttribute("aria-hidden", "true");
 
-	await context.close();
+	await closePage(page);
 });
 
 test("keeps language tooltips inside every touch viewport", async ({ browser }) => {
@@ -65,7 +66,7 @@ test("keeps language tooltips inside every touch viewport", async ({ browser }) 
 		{ locale: "fr", viewport: { width: 1_125, height: 844 } },
 	]) {
 		const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport });
-		const page = await context.newPage();
+		const page = await openPage(context);
 
 		await page.goto(`/${locale}/`);
 
@@ -90,7 +91,7 @@ test("keeps language tooltips inside every touch viewport", async ({ browser }) 
 		await page.keyboard.press("Escape");
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
-		await context.close();
+		await closePage(page);
 	}
 });
 
@@ -115,7 +116,7 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 		};
 	});
 
-	const page = await context.newPage();
+	const page = await openPage(context);
 	await page.goto("/en/");
 
 
@@ -150,5 +151,5 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 	await tooltipTrigger.hover();
 	await expect(tooltipPanel).toHaveAttribute("data-open", "true");
 
-	await context.close();
+	await closePage(page);
 });
