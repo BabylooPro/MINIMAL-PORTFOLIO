@@ -139,10 +139,14 @@ test.describe("reading highlights", () => {
 		const { x, y } = await center(jobs.first());
 		await page.mouse.move(x + 45, y);
 		await expect(jobs.first()).toHaveCSS("background-color", lightSurface);
+		await pauseClock(page);
+		const initialScroll = await page.evaluate(() => scrollY);
 		await page.mouse.wheel(0, 80);
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(initialScroll);
 		await expect(page.locator(active)).toHaveCount(0);
-		await page.waitForTimeout(250);
+		await page.clock.runFor(250);
 		await expect(page.locator(active)).toHaveCount(0);
+		await page.clock.resume();
 		await page.mouse.move(x + 46, y - 10);
 		await expect(page.locator(active)).toHaveCount(1);
 		await page.keyboard.press("PageDown");

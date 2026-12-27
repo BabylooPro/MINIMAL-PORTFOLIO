@@ -7,6 +7,11 @@ function onDesktop(action: () => void): () => void {
 	return () => { if (isDesktopGesture()) action() };
 }
 
+function schedule(cancel: () => void, action: () => void, delay: number): number {
+	cancel();
+	return setTimeout(action, delay);
+}
+
 export function bindOverlays(
 	name: "tooltip" | "popover",
 	setup: (root: HTMLElement, trigger: HTMLButtonElement, panel: HTMLElement, cancel: () => void) => {
@@ -25,15 +30,11 @@ export function bindOverlays(
 		const actions = setup(root, trigger, panel, cancel);
 		if (!actions) continue;
 
-		function schedule(action: () => void, delay: number): void {
-			cancel();
-			timer = setTimeout(action, delay);
-		}
-
 		const engaged = () => root.matches(":hover, :has(:focus-visible)");
-		const scheduleClose = onDesktop(() => schedule(() => { if (!engaged()) actions.close() }, hoverCloseDelay));
+		const closeIfIdle = () => { if (!engaged()) actions.close() };
+		const scheduleClose = onDesktop(() => { timer = schedule(cancel, closeIfIdle, hoverCloseDelay) });
 
-		trigger.onpointerenter = onDesktop(() => schedule(actions.open, hoverOpenDelay));
+		trigger.onpointerenter = onDesktop(() => { timer = schedule(cancel, actions.open, hoverOpenDelay) });
 		trigger.onfocus = onDesktop(actions.open);
 		panel.onpointerenter = onDesktop(cancel);
 		root.addEventListener("focusout", scheduleClose);

@@ -57,7 +57,7 @@ export function initializeReadingHighlight(): void {
 		}
 	});
 	addEventListener("pointerup", (event) => {
-		if (!touch || touch.pointerId !== event.pointerId) return;
+		if (touch?.pointerId !== event.pointerId) return;
 		if (moved(touch, event) || event.timeStamp - touchStart > 350) return clear();
 		touch = undefined;
 		activate();
