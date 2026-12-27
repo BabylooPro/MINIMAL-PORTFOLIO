@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { closePage, openPage, test } from "./coverage";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
 test("keeps the mobile Proof Work popover above the sticky header and restores focus", async ({ page }) => {
@@ -177,7 +178,7 @@ test("keeps the touch Proof Work popover inside the content column", async ({ br
 		isMobile: true,
 		viewport: { width: 1_024, height: 768 },
 	});
-	const page = await context.newPage();
+	const page = await openPage(context);
 
 	await page.goto("/en/");
 
@@ -206,5 +207,5 @@ test("keeps the touch Proof Work popover inside the content column", async ({ br
 	expect(bounds.left).toBeGreaterThanOrEqual(16);
 	expect(bounds.right).toBeLessThanOrEqual(bounds.viewportWidth - 16);
 
-	await context.close();
+	await closePage(page);
 });

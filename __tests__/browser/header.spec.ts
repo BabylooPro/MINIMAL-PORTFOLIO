@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./coverage";
 
 test("keeps the content anchored while the sticky header collapses and expands", async ({ page }) => {
 	const details = page.locator("[data-header-scroll-hidden][data-ready]");

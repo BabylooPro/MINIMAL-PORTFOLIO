@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { closePage, openPage, test } from "./coverage";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
 const acronyms = [
@@ -135,7 +136,8 @@ test("expands after 350 ms of hover and keeps the row in place", async ({ page }
 });
 
 test("allows a moving mouse to hover a skill on a touch-capable desktop", async ({ browser }) => {
-	const page = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 800 } });
+	const context = await browser.newContext({ hasTouch: true, viewport: { width: 1280, height: 800 } });
+	const page = await openPage(context);
 	await page.goto("/en/");
 	const term = page.locator('abbr[aria-describedby="MCP"]');
 	await revealBelowStickyHeader(term);
@@ -157,7 +159,7 @@ test("allows a moving mouse to hover a skill on a touch-capable desktop", async 
 	await expect.poll(() => term.evaluate((el) => el.getAnimations().length)).toBe(0);
 	await page.mouse.move(x, y);
 	await expect(term.locator("#MCP")).toBeVisible();
-	await page.close();
+	await closePage(page);
 });
 
 test("does not expand while scrolling, selecting or holding the mouse button", async ({ page }) => {
@@ -199,7 +201,8 @@ test("supports keyboard navigation with one definition and reduced motion", asyn
 });
 
 test("keeps skill labels static on touch screens", async ({ browser }) => {
-	const page = await browser.newPage({ hasTouch: true, viewport: { width: 320, height: 620 } });
+	const context = await browser.newContext({ hasTouch: true, viewport: { width: 320, height: 620 } });
+	const page = await openPage(context);
 	await page.goto("/fr/");
 	const term = page.locator('abbr[aria-describedby="MCP"]');
 	await revealBelowStickyHeader(term);
@@ -208,7 +211,7 @@ test("keeps skill labels static on touch screens", async ({ browser }) => {
 	await term.tap();
 	await page.clock.runFor(650);
 	await expect(term).toHaveText("MCP", { useInnerText: true });
-	await page.close();
+	await closePage(page);
 });
 
 test("shows localized language skills without tooltips", async ({ page }) => {
@@ -267,7 +270,7 @@ test("opens footer tooltips as toggletips on tablet touch input", async ({ brows
 		isMobile: true,
 		viewport: { width: 820, height: 1_180 },
 	});
-	const page = await context.newPage();
+	const page = await openPage(context);
 
 	await page.goto("/en/");
 	const trigger = page.locator('[data-tooltip-trigger][aria-controls="footer-version"]');
@@ -286,7 +289,7 @@ test("opens footer tooltips as toggletips on tablet touch input", async ({ brows
 	await expect(trigger).toHaveAttribute("aria-expanded", "false");
 	await expect(tooltip).toHaveAttribute("aria-hidden", "true");
 
-	await context.close();
+	await closePage(page);
 });
 
 test("keeps footer tooltips inside every touch viewport", async ({ browser }) => {
@@ -295,7 +298,7 @@ test("keeps footer tooltips inside every touch viewport", async ({ browser }) =>
 		{ locale: "fr", viewport: { width: 1_125, height: 844 } },
 	]) {
 		const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport });
-		const page = await context.newPage();
+		const page = await openPage(context);
 
 		await page.goto(`/${locale}/`);
 
@@ -320,7 +323,7 @@ test("keeps footer tooltips inside every touch viewport", async ({ browser }) =>
 		await page.keyboard.press("Escape");
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
-		await context.close();
+		await closePage(page);
 	}
 });
 
@@ -345,7 +348,7 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 		};
 	});
 
-	const page = await context.newPage();
+	const page = await openPage(context);
 	await page.goto("/en/");
 
 
@@ -380,5 +383,5 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 	await tooltipTrigger.hover();
 	await expect(tooltipPanel).toHaveAttribute("data-open", "true");
 
-	await context.close();
+	await closePage(page);
 });

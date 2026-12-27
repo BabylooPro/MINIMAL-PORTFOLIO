@@ -1,0 +1,136 @@
+name: SonarQube Cloud for external PRs
+
+on:
+    workflow_run:
+        workflows: [CI]
+        types: [completed]
+
+permissions: {}
+
+jobs:
+    resolve:
+        name: Prepare the verified pull request
+        if: >-
+            github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+            github.event.workflow_run.event == 'pull_request' &&
+            github.event.workflow_run.conclusion == 'success'
+        runs-on: ubuntu-latest
+        permissions:
+            actions: read
+            pull-requests: read
+        outputs:
+            number: ${{ steps.pr.outputs.number }}
+            snapshot: ${{ steps.snapshot.outputs.artifact-id }}
+        steps:
+            - name: Match the CI attempt to an open PR targeting main
+              id: pr
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RUN_ID: ${{ github.event.workflow_run.id }}
+                  ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+                  HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+                  HEAD_REPO_ID: ${{ github.event.workflow_run.head_repository.id }}
+                  HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+              run: |
+                  set -euo pipefail
+                  repo="repos/$GITHUB_REPOSITORY"
+                  jobs="$(gh api "$repo/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs")"
+                  if ! jq -e '.jobs | any(.name == "SonarQube Cloud" and .conclusion == "skipped")' <<< "$jobs"; then
+                    exit 0
+                  fi
+                  jq -e --arg sha "$HEAD_SHA" '.jobs | any(.name == "Verify" and .conclusion == "success" and .head_sha == $sha)' <<< "$jobs"
+
+                  # GitHub can omit workflow_run.pull_requests for forks. Never trust PR metadata from artifacts.
+                  [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_BRANCH" =~ ^[a-zA-Z0-9/_.@+-]+$ ]]
+                  number="$(gh api --method GET "$repo/pulls" -f state=open -f base=main -f head="$HEAD_OWNER:$HEAD_BRANCH" |
+                    jq -er --arg sha "$HEAD_SHA" --argjson id "$HEAD_REPO_ID" --arg ref "$HEAD_BRANCH" '
+                      map(select(.head.sha == $sha and .head.repo.id == $id and .head.ref == $ref)) |
+                      if length == 1 then .[0].number else empty end')"
+                  [[ "$number" =~ ^[0-9]+$ ]]
+                  echo "number=$number" >> "$GITHUB_OUTPUT"
+
+            # Export regular files only, without a working tree, Git filters or fork-controlled settings.
+            - name: Prepare a data-only snapshot without OIDC access
+              if: steps.pr.outputs.number != ''
+              env:
+                  PR_NUMBER: ${{ steps.pr.outputs.number }}
+                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+              run: |
+                  set -euo pipefail
+                  git init --bare objects.git
+                  git -C objects.git fetch --depth=1 --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/pull/$PR_NUMBER/head"
+                  [[ "$(git -C objects.git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
+                  git -C objects.git ls-tree -r "$HEAD_SHA" | awk '$1 !~ /^100(644|755)$/ { exit 1 }'
+                  echo '* -export-ignore -export-subst' > objects.git/info/attributes
+                  git -C objects.git archive "$HEAD_SHA" -- . ':!sonar-project.properties' ':!.gitignore' > source.tar
+
+            - name: Pass the verified snapshot to the scanner
+              id: snapshot
+              if: steps.pr.outputs.number != ''
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: source-${{ github.run_attempt }}
+                  path: source.tar
+                  if-no-files-found: error
+                  retention-days: 1
+
+    sonar:
+        name: Analyze external pull request
+        needs: resolve
+        if: needs.resolve.outputs.number != ''
+        runs-on: ubuntu-latest
+        permissions:
+            actions: read
+            id-token: write
+        steps:
+            - name: Download coverage from the verified run
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: coverage
+                  path: ${{ runner.temp }}/coverage
+                  run-id: ${{ github.event.workflow_run.id }}
+                  github-token: ${{ github.token }}
+
+            - name: Download the snapshot prepared by this workflow
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  artifact-ids: ${{ needs.resolve.outputs.snapshot }}
+                  merge-multiple: true
+                  path: ${{ runner.temp }}/snapshot
+
+            # Sonar needs full history to identify new lines. Never check out or execute the PR here.
+            - name: Attach Git history, trusted scanner settings and both LCOV reports
+              env:
+                  PR_NUMBER: ${{ needs.resolve.outputs.number }}
+                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+              run: |
+                  set -euo pipefail
+                  git init source
+                  git -C source remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+                  git -C source fetch --no-tags origin refs/heads/main:refs/remotes/origin/main "refs/pull/$PR_NUMBER/head:refs/remotes/origin/pr"
+                  [[ "$(git -C source rev-parse origin/pr)" == "$HEAD_SHA" ]]
+                  git -C source update-ref --no-deref HEAD "$HEAD_SHA"
+                  git -C source read-tree "$HEAD_SHA"
+                  git -C source show "$GITHUB_SHA:sonar-project.properties" > source/sonar-project.properties
+                  git -C source show "$GITHUB_SHA:.gitignore" > source/.gitignore
+                  tar --extract --file="$RUNNER_TEMP/snapshot/source.tar" --directory=source --keep-old-files --no-same-owner
+                  mkdir source/.cache source/.cache/coverage
+                  for report in "$RUNNER_TEMP"/coverage/{node,browser}.info; do
+                    [[ -f "$report" && ! -L "$report" ]]
+                    grep -q '^DA:[0-9]*,[1-9]' "$report"
+                    cp "$report" source/.cache/coverage/
+                  done
+
+            - name: Authenticate with SonarQube Cloud
+              uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+
+            - name: Analyze code and coverage
+              uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+              with:
+                  projectBaseDir: source
+                  args: >-
+                      -Dsonar.pullrequest.key=${{ needs.resolve.outputs.number }}
+                      -Dsonar.pullrequest.branch=${{ github.event.workflow_run.head_branch }}
+                      -Dsonar.pullrequest.base=main
+                      -Dsonar.scm.revision=${{ github.event.workflow_run.head_sha }}
