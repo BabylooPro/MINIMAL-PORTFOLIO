@@ -68,7 +68,7 @@ function budgetTable({ checks }: Budget) {
 	return lines;
 }
 
-function renderReport(directory: string, steps: Record<string, { outcome: string }>) {
+function renderReport(directory: string, steps: Record<string, { outcome: string; outputs?: Record<string, string> }>) {
 	const lines = ["| Check | Status | Results |", "| --- | --- | --- |"];
 	const failures: string[] = [];
 
@@ -96,6 +96,7 @@ function renderReport(directory: string, steps: Record<string, { outcome: string
 
 	row("types", "TypeScript");
 	row("biome", "Biome");
+	row("tailwind", "Tailwind CSS", steps.tailwind?.outputs?.summary);
 	row("unit", "Unit tests (Node.js)", unit && testCounts(unit.passed, unit.failed, unit.skipped, { cancelled: unit.cancelled, todo: unit.todo }));
 	row("build", "Static build");
 	row("browser", "Browser integration (Playwright)", stats && testCounts(stats.expected, stats.unexpected, stats.skipped, { flaky: stats.flaky }));

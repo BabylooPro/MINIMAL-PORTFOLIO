@@ -34,7 +34,10 @@ test("writes LCOV without mixing coverage into the unit test summary", async (t)
 test("summarizes test failures and the largest page in the CI report", async (t) => {
 	const directory = await mkdtemp(path.join(tmpdir(), "ci-report-"));
 	t.after(() => rm(directory, { recursive: true, force: true }));
-	const steps = { unit: { outcome: "success" }, browser: { outcome: "failure" }, budget: { outcome: "failure" } };
+	const steps = {
+		tailwind: { outcome: "success", outputs: { summary: "2 suggestions" } },
+		unit: { outcome: "success" }, browser: { outcome: "failure" }, budget: { outcome: "failure" },
+	};
 	const reports = {
 		unit: { passed: 2, failed: 0, skipped: 1, todo: 1, failures: [] },
 		browser: {
@@ -57,6 +60,7 @@ test("summarizes test failures and the largest page in the CI report", async (t)
 		env: { ...process.env, RUNNER_TEMP: directory, STEPS: JSON.stringify(steps) },
 	});
 
+	assert.ok(output.includes("| Tailwind CSS | success | 2 suggestions |"));
 	assert.ok(output.includes("2 passed, 0 failed, 1 skipped, 1 todo"));
 	assert.ok(output.includes("3 passed, 1 failed, 0 skipped, 1 flaky"));
 	assert.ok(output.includes(String.raw`[chromium] header \| mobile`));
