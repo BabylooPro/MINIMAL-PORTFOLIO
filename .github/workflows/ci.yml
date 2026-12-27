@@ -108,10 +108,7 @@ jobs:
     sonar:
         name: SonarQube Cloud
         needs: verify
-        if: >-
-            github.event_name == 'push' ||
-            (github.event.pull_request.head.repo.full_name == github.repository &&
-            github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]')
+        if: github.event_name == 'push'
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -138,10 +135,7 @@ jobs:
     comment:
         name: Report verification
         needs: verify
-        if: >-
-            !cancelled() && github.event_name == 'pull_request' &&
-            github.event.pull_request.head.repo.full_name == github.repository &&
-            github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]'
+        if: github.event_name == 'pull_request' && needs.verify.result == 'failure'
         runs-on: ubuntu-latest
         permissions:
             pull-requests: write
