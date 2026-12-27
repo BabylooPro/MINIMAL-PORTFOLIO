@@ -40,6 +40,7 @@ export type Portfolio = {
 	name: string;
 	company: string;
 	role: string;
+	roleAliases: string;
 	location: string;
 	summary: string;
 	links: readonly ExternalLink[];

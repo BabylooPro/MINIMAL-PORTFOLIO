@@ -29,7 +29,7 @@ export function LanguageSwitcher({ currentLocale, label, page }: Readonly<Langua
 				// BASE
 				"print:hidden shrink-0",
 				// MOBILE PLACEMENT
-				"max-sm:absolute max-sm:top-0 max-sm:right-0",
+				"text-(--body-color)",
 			].join(" ")}
 		>
 			<ChoiceSwitcher action="link" choices={choices} />

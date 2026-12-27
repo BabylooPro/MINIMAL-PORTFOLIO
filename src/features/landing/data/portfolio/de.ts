@@ -7,9 +7,10 @@ import type { Portfolio } from "@/src/types/portfolio";
 
 export const portfolioDe = {
 	...sharedPortfolioDetails,
-	role: "Softwareentwickler | FullStack-Entwickler | Bergsportler",
+	role: "FullStack-Softwareingenieur | Bergsportler",
+	roleAliases: "Softwareentwickler, FullStack-Entwickler",
 	location: "Moudon, Waadt, Schweiz",
-	summary: "Ein Schweizer Taschenmesser der IT mit +10 Jahren Erfahrung.\nFreelancer und Autodidakt, ganz ohne formalen Abschluss.",
+	summary: "Ein Schweizer Taschenmesser der IT mit über 10 Jahren Erfahrung.\nFreiberufler und Autodidakt, ohne formalen Abschluss.",
 	skillGroups: createSkillGroups(skillGroupLabels()),
 	languages: createLanguages({
 		french: { label: "Französisch", level: "Muttersprache" },

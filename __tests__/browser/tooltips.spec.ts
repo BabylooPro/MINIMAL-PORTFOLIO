@@ -356,7 +356,8 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 	await page.goto("/en/");
 
 
-	await page.locator("[data-header-scroll-hidden][data-ready]").waitFor();
+	await expect(page.locator("[data-header-space]")).toHaveAttribute("style", /height:/);
+	await expect(page.locator("[data-header-scroll-content]")).toBeVisible();
 
 	expect(await page.evaluate(() => matchMedia("(min-width: 40rem) and (hover: hover) and (pointer: fine)").matches)).toBe(true);
 

@@ -18,7 +18,7 @@ export const enMessages = {
 		backToPortfolio: "Back to portfolio",
 	},
 	sections: {
-		profile: "Profile",
+		profile: "Developer profile",
 		proofWork: "Proof of Work",
 		skills: "Skills",
 		languages: "Languages",

@@ -26,7 +26,7 @@ function PortfolioPage({ locale, dictionary, showSideProjects }: Readonly<Portfo
 					// PAGE SPACING
 					"mt-6 space-y-7 pb-44",
 					// DESKTOP SPACING
-					"sm:mt-0 sm:pb-44",
+					"sm:mt-5 sm:pb-44",
 				].join(" ")}
 			>
 				<ProfileSection

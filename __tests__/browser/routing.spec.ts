@@ -85,14 +85,14 @@ test("keeps a simplified mobile portfolio usable without carousel or back-to-top
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.addInitScript(() => {
 		document.addEventListener("readystatechange", () => {
-			for (const element of document.querySelectorAll("[data-mobile-role][hidden], .reel button, [data-back-to-top]")) element.remove();
+			for (const element of document.querySelectorAll("span[data-role][hidden], .reel button, [data-back-to-top]")) element.remove();
 			document.querySelector("[data-proof-work-carousel]")?.removeAttribute("data-videos");
 			document.querySelector("[data-proof-work-player]")?.setAttribute("controls", "");
 		}, { once: true });
 	});
 	await page.goto("/en/");
 	await page.clock.fastForward(4_500);
-	await expect(page.locator("[data-mobile-role]")).toBeVisible();
+	await expect(page.locator("span[data-role]")).toBeVisible();
 	await expect(page.locator("[data-mobile-role-rotator]")).not.toHaveAttribute("data-role-fading");
 	const video = page.locator("[data-proof-work-player]");
 	await video.scrollIntoViewIfNeeded();

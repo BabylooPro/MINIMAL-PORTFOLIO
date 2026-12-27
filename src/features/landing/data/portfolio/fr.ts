@@ -7,7 +7,8 @@ import type { Portfolio } from "@/src/types/portfolio";
 
 export const portfolioFr = {
 	...sharedPortfolioDetails,
-	role: "Ingénieur logiciel | Développeur FullStack | Athlète de montagne",
+	role: "Ingénieur Logiciel FullStack | Athlète de montagne",
+	roleAliases: "Développeur FullStack",
 	location: "Moudon, Vaud, Suisse",
 	summary: "Un couteau suisse de l’informatique, avec +10 ans d’expérience.\nFreelance et entièrement autodidacte, sans diplôme.",
 	skillGroups: createSkillGroups(skillGroupLabels()),

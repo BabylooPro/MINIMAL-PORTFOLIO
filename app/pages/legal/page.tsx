@@ -20,7 +20,7 @@ export function LegalPage({ dictionary, locale, page }: Readonly<LegalPageProps>
 					// PAGE SPACING
 					"mt-6 space-y-7 pb-44",
 					// DESKTOP SPACING
-					"sm:mt-0 sm:pb-44",
+					"sm:mt-5 sm:pb-44",
 				].join(" ")}
 			>
 				<article aria-labelledby="legal-page-title" className="space-y-7">

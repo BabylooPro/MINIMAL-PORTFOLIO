@@ -99,7 +99,7 @@
 
 /* Override Preflight's important hidden rule in the same layer for static motion alternatives. */
 @layer base {
-	.show-without-motion[hidden] {
-		@apply motion-reduce:inline!;
+	span[data-role][hidden] {
+		@apply sm:inline! sm:[content-visibility:visible]!;
 	}
 }

@@ -13,134 +13,158 @@ test("returns focus to the header only for an unmodified back-to-top click", asy
 	await link.click();
 	await expect(page.locator("[data-page-top]")).toBeFocused();
 	await expect(link).toBeHidden();
-	expect(await page.evaluate(() => scrollY)).toBe(0);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 	await expect(page).toHaveURL(/\/en\/$/);
 });
 
-test("restores the collapsed mobile header after printing", async ({ page }) => {
+test("restores the compact mobile header after printing", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/en/");
-	const details = page.locator("[data-header-scroll-hidden]");
-	await page.evaluate(() => scrollTo(0, 200));
-	await expect(details).toHaveAttribute("data-collapsed", "");
+	const details = page.locator("[data-header-scroll-content]");
+	await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+	await expect(details).toHaveCSS("height", "0px");
 
 	await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
-	await expect(details).not.toHaveAttribute("data-collapsed");
-	await expect(details).toHaveJSProperty("inert", false);
+	await expect(details.locator("[hidden]")).toHaveCount(0);
+	await expect(details).not.toHaveCSS("height", "0px");
 	await page.evaluate(() => dispatchEvent(new Event("afterprint")));
-	await expect(details).toHaveAttribute("data-collapsed", "");
-	await expect(details).toHaveJSProperty("inert", true);
+	await expect(details).toHaveCSS("height", "0px");
+	await expect(details.locator('[hidden="until-found"]')).toHaveCount(4);
 });
 
 test("keeps the content anchored while the sticky header collapses and expands", async ({ page }) => {
-	const details = page.locator("[data-header-scroll-hidden][data-ready]");
-	const contentTop = () => page.locator("main").evaluate((main) => main.getBoundingClientRect().top + scrollY);
-	const scrollToY = (top: number) => page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top);
-
 	for (const width of [320, 390, 1_280]) {
 		await page.setViewportSize({ width, height: 800 });
 		await page.goto("/fr/");
-		await expect(details).toBeVisible();
-		const initialTop = await contentTop();
-
-		await scrollToY(width < 640 ? 25 : 180);
-		await expect(details).toHaveCSS("height", "0px");
-		expect(await contentTop()).toBeCloseTo(initialTop);
-
-		await scrollToY(0);
-		await expect(details).toHaveCSS("opacity", "1");
-		expect(await contentTop()).toBeCloseTo(initialTop);
+		const samples = await page.evaluate(async () => {
+			const main = document.querySelector("main") as HTMLElement;
+			const header = document.querySelector("header") as HTMLElement;
+			const details = document.querySelector("[data-header-scroll-content]") as HTMLElement;
+			const distance = details.offsetHeight + (innerWidth < 640 ? 0 : 56);
+			const samples: { top: number; height: number; gap: number; details: number }[] = [];
+			for (const progress of [0, 0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25, 0]) {
+				scrollTo({ top: Math.round(progress * distance), behavior: "instant" });
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				const content = main.getBoundingClientRect().top;
+				const height = header.getBoundingClientRect().bottom;
+				samples.push({ top: content + scrollY, height, gap: content - height, details: details.offsetHeight });
+			}
+			return samples;
+		});
+		expect(new Set(samples.map(({ top }) => top)).size).toBe(1);
+		expect(samples.every(({ gap }) => gap >= 0)).toBe(true);
+		expect(samples.slice(0, 4)).toEqual(samples.slice(5).reverse());
+		expect(samples[4]?.details).toBe(0);
 	}
 });
 
-test("cycles through mobile roles and cancels a pending fade when motion is reduced", async ({ page }) => {
+test("cycles mobile roles without changing height and cancels a fade for reduced motion", async ({ page }) => {
 	await page.clock.install({ time: 0 });
 	await page.clock.pauseAt(1_000);
-	await page.setViewportSize({ width: 390, height: 844 });
+	await page.setViewportSize({ width: 320, height: 844 });
 	await page.goto("/en/");
 	const rotator = page.locator("[data-mobile-role-rotator]");
-	const current = rotator.locator("[data-mobile-role]:not([hidden])");
-	const [first, ...rest] = await rotator.locator("[data-mobile-role]").allTextContents();
-	if (!first || !rest.length) throw new Error("The mobile header must have multiple roles.");
-	await expect(current).toHaveText([first]);
-	for (const role of [...rest, first]) {
-		await page.clock.fastForward(4_500);
+	const current = rotator.locator("span[data-role]:not([hidden])");
+	const height = await rotator.evaluate((element) => element.getBoundingClientRect().height);
+	for (const [role, duration] of [["FullStack Software Engineer", 8_000], ["Mountain Athlete", 3_000]] as const) {
+		await expect(current).toHaveText(role);
+		expect(await rotator.evaluate((element) => element.getBoundingClientRect().height)).toBe(height);
+		await page.clock.fastForward(duration - 1);
+		await expect(rotator).not.toHaveAttribute("data-role-fading");
+		await page.clock.fastForward(1);
 		await expect(rotator).toHaveAttribute("data-role-fading", "");
-		await page.clock.fastForward(500);
-		await expect(current).toHaveText([role]);
+		await page.clock.fastForward(100);
 	}
 
-	await page.clock.fastForward(4_500);
+	await page.clock.fastForward(8_000);
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await expect(rotator).not.toHaveAttribute("data-role-fading");
-	await page.clock.fastForward(5_000);
-	await expect(current).toHaveText([first]);
+	await page.clock.fastForward(12_000);
+	await expect(current).toHaveText("FullStack Software Engineer");
 });
 
-test("keeps the mobile role stable when reduced motion is requested", async ({ page }) => {
+test("keeps the mobile profession static and the other role searchable with reduced motion", async ({ page }) => {
 	await page.clock.install();
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/en/");
-
-	const visibleRole = page.locator("[data-mobile-role]:not([hidden])");
-	const initialRole = await visibleRole.textContent();
-
-	if (!initialRole) throw new Error("The mobile role rotator needs a visible initial role.");
-
-	await page.clock.fastForward(5_100);
-	await expect(visibleRole).toHaveText(initialRole);
-
-	const allRoles = page.locator("[data-mobile-role]");
-	const roleCount = await allRoles.count();
-	expect(roleCount).toBeGreaterThan(1);
-
-	for (let index = 0; index < roleCount; index += 1) await expect(allRoles.nth(index)).toBeVisible();
+	await page.clock.fastForward(15_000);
+	await expect(page.locator("span[data-role]:not([hidden])")).toHaveText("FullStack Software Engineer");
+	await expect(page.locator('span[data-role][hidden="until-found"]')).toHaveText("Mountain Athlete");
 });
 
-test("morphs the desktop identity in step with the scroll position", async ({ page }) => {
+test("morphs a single desktop identity in step with the scroll position", async ({ page }) => {
 	await page.goto("/en/");
-	await page.locator("[data-header-scroll-hidden][data-ready]").waitFor();
-
-	const nameScale = () => page.locator("[data-header-morph='name']").evaluate((element) => Number(getComputedStyle(element).scale));
+	const name = page.locator("[data-header-morph='name']");
+	const avatar = page.locator("header img");
+	const role = page.locator("[data-header-morph='role']");
+	await expect(avatar).toHaveCount(1);
+	const nameScale = () => name.evaluate((element) => Number(getComputedStyle(element).scale));
 	const scrollToY = (top: number) => page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top);
-
-	await scrollToY(140);
+	await scrollToY(80);
 	await expect.poll(nameScale).toBeLessThan(1);
 	expect(await nameScale()).toBeGreaterThan(2 / 3);
-
 	await scrollToY(200);
 	await expect.poll(nameScale).toBeCloseTo(2 / 3);
-
-	const misalignment = await page.evaluate(() => {
-		function box(selector: string, isText: boolean) {
-			const element = document.querySelector(selector);
-			if (!element) throw new Error(`${selector} must be rendered.`);
-			if (!isText) return element.getBoundingClientRect();
-
-			const range = document.createRange();
-			range.selectNodeContents(element);
-			return range.getBoundingClientRect();
-		}
-
-		const pairs = [
-			["[data-header-morph='avatar']", "[data-header-compact-identity] > div", false],
-			["[data-header-morph='name']", "[data-header-compact-identity] p:first-of-type", true],
-			["[data-header-morph='role']", "[data-header-compact-identity] p:last-of-type", true],
-		] as const;
-
-		return pairs.flatMap(([expanded, compact, isText]) => {
-			const from = box(expanded, isText);
-			const to = box(compact, isText);
-
-			return [from.left - to.left, from.width - to.width, from.top + from.height / 2 - (to.top + to.height / 2)].map(Math.abs);
-		});
-	});
-
-	expect(Math.max(...misalignment)).toBeLessThan(1);
-
+	const photo = await avatar.boundingBox();
+	const title = await name.boundingBox();
+	const job = await role.boundingBox();
+	if (!photo || !title || !job) throw new Error("Missing compact identity");
+	expect(photo.width).toBe(40);
+	expect(photo.height).toBe(40);
+	expect(title.x).toBeGreaterThan(photo.x + photo.width);
+	expect(job.x).toBeCloseTo(title.x);
+	expect(job.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
 	await scrollToY(0);
 	await expect.poll(nameScale).toBe(1);
+});
+
+test("keeps each contact focused and on the same axis as its language", async ({ page }) => {
+	for (const width of [320, 390, 1_280]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/fr/");
+		const photo = await page.locator("header img").boundingBox();
+		const languages = page.locator("header a[hreflang]");
+		for (const [index, action] of ["cv", "email", "phone"].entries()) {
+			const link = page.locator(`[data-contact="${action}"]`);
+			const icon = page.locator(`#${action}`);
+			await link.focus();
+			await page.evaluate(() => scrollTo({ top: 250, behavior: "instant" }));
+			await expect(icon).toBeFocused();
+			expect(await icon.getAttribute("href")).toBe(await link.getAttribute("href"));
+			const language = await languages.nth(index).boundingBox();
+			const image = await icon.locator("svg").boundingBox();
+			if (!language || !image || !photo) throw new Error("Missing header control");
+			expect(language.x + language.width / 2).toBeCloseTo(image.x + image.width / 2);
+			expect(language.height).toBe(20);
+			expect(image.y).toBe(language.y + 24);
+			if (width < 640) expect(image.y + image.height).toBe(photo.y + 40);
+			await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+			await expect(link).toBeFocused();
+		}
+	}
+});
+
+test("keeps compact actions in tab order without moving the page", async ({ page, browserName }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/en/");
+	await page.evaluate(() => scrollTo(0, 650));
+	await expect(page.locator("#cv")).toBeVisible();
+	await page.locator("header a[hreflang=de]").focus();
+
+	for (const id of ["cv", "email", "phone"]) {
+		const icon = page.locator(`#${id}`);
+		if (browserName === "webkit") await icon.focus();
+		else await page.keyboard.press("Tab");
+		await expect(icon).toBeFocused();
+		expect(await page.evaluate(() => scrollY)).toBe(650);
+	}
+
+	const arrow = page.locator("footer [data-back-to-top]");
+	await arrow.focus();
+	await page.keyboard.press("Enter");
+	await expect(page.locator("[data-page-top]")).toBeFocused();
+	await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
 test("keeps language and theme options aligned when the selection changes", async ({ page }) => {
@@ -224,9 +248,10 @@ test("persists the theme and applies desktop and mobile header states", async ({
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
 	await page.evaluate(() => window.scrollTo(0, 200));
-	await expect(page.locator("[data-page-header]")).toHaveAttribute("data-fully-compact", "");
+	await expect(page.locator("[data-page-header]")).toHaveCSS("--scroll", "1");
+	await expect(page.locator("[data-header-scroll-content]")).toHaveCSS("height", "0px");
 
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.evaluate(() => window.scrollTo(0, 100));
-	await expect(page.locator("[data-header-scroll-hidden]")).toHaveAttribute("data-collapsed", "");
+	await page.evaluate(() => window.scrollTo(0, 200));
+	await expect(page.locator("[data-header-scroll-content]")).toHaveCSS("height", "0px");
 });

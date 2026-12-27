@@ -1,30 +1,35 @@
-export function initializeMobileRoleRotator(): void {
-	const enabled = matchMedia("(width < 40rem) and (prefers-reduced-motion: no-preference)");
+import { desktop } from "@/src/components/utils/behavior/header-scroll-state";
 
-	for (const element of document.querySelectorAll<HTMLElement>("[data-mobile-role-rotator]")) {
-		const roles = element.querySelectorAll<HTMLElement>("[data-mobile-role]");
-		if (roles.length < 2) continue;
+export function initializeMobileRoleRotator() {
+	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+	const [job, sport, aliases] = document.querySelectorAll<HTMLElement>("[data-role]");
+	if (!job || !sport || !aliases) return;
+	const element = job.parentElement as HTMLElement;
 
-		let index = 0;
-		let timer: number;
-		const synchronize = () => {
-			clearTimeout(timer);
-			delete element.dataset.roleFading;
-			if (!enabled.matches || document.hidden) return;
+	let timer: number;
+	const show = (current: HTMLElement) => {
+		clearTimeout(timer);
+		delete element.dataset.roleFading;
+		const other = current === job ? sport : job;
+		current.hidden = false;
+		other.hidden = !desktop.matches && "until-found";
+		if (desktop.matches || reduced.matches || document.hidden) return;
 
-			timer = setTimeout(() => {
-				element.dataset.roleFading = "";
-				timer = setTimeout(() => {
-					roles[index]?.setAttribute("hidden", "");
-					index = (index + 1) % roles.length;
-					roles[index]?.removeAttribute("hidden");
-					synchronize();
-				}, 500);
-			}, 4_500);
-		};
+		timer = setTimeout(() => {
+			element.dataset.roleFading = "";
+			timer = setTimeout(show, 100, other);
+		}, current === job ? 8_000 : 3_000);
+	};
+	const synchronize = () => {
+		show(job);
+		element.style.height = desktop.matches ? "" : `${job.offsetHeight}px`;
+	};
 
-		enabled.addEventListener("change", synchronize);
-		document.addEventListener("visibilitychange", synchronize);
-		synchronize();
-	}
+	element.addEventListener("beforematch", (event) => show(event.target as HTMLElement));
+	reduced.addEventListener("change", synchronize);
+	document.addEventListener("visibilitychange", synchronize);
+	addEventListener("pointerdown", () => {
+		aliases.hidden = "until-found";
+	});
+	return synchronize;
 }

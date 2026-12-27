@@ -7,9 +7,10 @@ import type { Portfolio } from "@/src/types/portfolio";
 
 export const portfolioEn = {
 	...sharedPortfolioDetails,
-	role: "Software Engineer | FullStack Developer | Mountain Athlete",
+	role: "FullStack Software Engineer | Mountain Athlete",
+	roleAliases: "FullStack Developer",
 	location: "Moudon, Vaud, Switzerland",
-	summary: "A Swiss Army Knife in tech with +10 years of experience.\nFreelance and entirely self-taught, with no formal degree.",
+	summary: "A Swiss Army knife in tech with 10+ years of experience.\nFreelance and entirely self-taught, with no formal degree.",
 	skillGroups: createSkillGroups(skillGroupLabels()),
 	languages: createLanguages({
 		french: { label: "French", level: "Native" },

@@ -18,7 +18,7 @@ export const frMessages = {
 		backToPortfolio: "Retour au portfolio",
 	},
 	sections: {
-		profile: "Profil",
+		profile: "Profil de développeur",
 		proofWork: "Démonstration de savoir-faire",
 		skills: "Compétences",
 		languages: "Langues",

@@ -229,7 +229,8 @@ test("keeps the Proof Work card within the header and footer band on a landscape
 	await page.goto("/en/");
 
 	await page.evaluate(() => scrollTo(0, 2_000));
-	await expect(page.locator("[data-page-header]")).toHaveAttribute("data-fully-compact", "");
+	await expect(page.locator("[data-page-header]")).toHaveCSS("--scroll", "1");
+	await expect(page.locator("[data-header-scroll-content]")).toHaveCSS("height", "0px");
 
 	const { card, band } = await page.evaluate(() => {
 		const header = document.querySelector("[data-page-header-shell]")?.getBoundingClientRect();

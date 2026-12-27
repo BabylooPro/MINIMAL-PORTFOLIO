@@ -54,9 +54,9 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 					{...linkProps} aria-current={isSelected ? "page" : undefined}
 					className={[
 						// BASE
-						"relative w-6 py-0.5 text-center",
+						"relative w-6 text-center",
 						// TOUCH TARGET
-						"after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
+						"after:absolute after:-inset-x-1 after:-top-2 after:-bottom-0.5",
 						// SELECTION AND HOVER
 						isSelected
 							? "bg-(--foreground-color) font-medium text-(--background-color)! no-underline"
