@@ -1,8 +1,13 @@
+@property --slide {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+
 .reel {
 	--size: min(56vw, 17rem, 60svh);
 	--scale: .75;
 	--side: calc(var(--size) * var(--scale));
-	--offset: calc((100cqw - var(--side)) / 2);
 	container-type: inline-size;
 	display: grid;
 	place-items: center;
@@ -21,60 +26,65 @@
 	grid-area: 1 / 1;
 	width: var(--size);
 	aspect-ratio: 1;
+	--x: calc((100cqw - var(--side)) * var(--slide) / 2);
 }
 
-.reel > img, [data-proof-work-active-card]::after {
-	border: 1px solid var(--border-color);
+.reel picture {
+	color: var(--border-color);
 }
 
-.reel > img {
-	object-fit: cover;
+.reel img {
+	border: 1px solid transparent;
 }
 
-.reel [data-proof-work-preview="center"] {
+.reel picture:has([data-proof-work-preview="center"]) {
 	z-index: 1;
 }
 
-.reel [data-proof-work-preview="previous"] {
-	--offset: calc((var(--side) - 100cqw) / 2);
+.reel picture:has([data-proof-work-preview=""]) {
+	opacity: 0;
+}
+
+/* Use one progress value for the poster and its unscaled one-pixel stroke. */
+.reel picture::after {
+	--y: calc((var(--size) - var(--side)) * abs(var(--slide)) / 2);
+	--gap: calc((100cqw - var(--size)) / 2 + var(--y));
+	content: "";
+	position: absolute;
+	inset: 0 calc((var(--size) - 100cqw) / 2);
+	border: solid transparent;
+	border-width: round(var(--y), 1px) round(var(--gap) - var(--x), 1px) round(var(--y), 1px) round(var(--gap) + var(--x), 1px);
+	box-shadow: inset 0 0 0 1px;
+}
+
+.reel picture:has([data-proof-work-preview="previous"], [data-proof-work-preview="next"]), [data-proof-work-active-card][data-proof-work-preview] {
+	--slide: 1;
+	color: color-mix(in srgb, var(--border-color) 55%, var(--background-color));
+}
+
+.reel picture:has([data-proof-work-preview="previous"]), [data-proof-work-active-card][data-proof-work-preview="previous"] {
+	--slide: -1;
+}
+
+.reel img, [data-proof-work-active-card] {
+	transform: translateX(var(--x)) scale(calc(1 - abs(var(--slide)) * (1 - var(--scale))));
 }
 
 .reel [data-proof-work-preview="previous"], .reel [data-proof-work-preview="next"] {
-	border-color: transparent;
-	transform: translateX(var(--offset)) scale(var(--scale));
 	filter: grayscale(1) brightness(.8);
 }
 
 .reel > button {
-	position: relative;
-	overflow: clip;
-	display: flex;
-	align-items: center;
 	width: min(var(--side), (100% - var(--size)) / 2);
 	height: var(--side);
 	justify-self: start;
 	z-index: 11;
 	padding: 4px;
-	cursor: pointer;
-}
-
-/* Scaling the preview can erase its one-pixel border at fractional browser zoom. */
-.reel > button::before {
-	content: "";
-	position: absolute;
-	inset: 0 auto 0 0;
-	width: var(--side);
-	border: 1px solid color-mix(in srgb, var(--border-color) 55%, var(--background-color));
 }
 
 .reel > button:last-child {
 	justify-self: end;
 	justify-content: flex-end;
-}
-
-.reel > button:last-child::before {
-	right: 0;
-	left: auto;
 }
 
 .reel > button:last-child svg {
@@ -89,12 +99,11 @@
 }
 
 [data-proof-work-active-card] {
-	position: relative;
 	z-index: 10;
-	overflow: hidden;
 }
 
-[data-proof-work-active-card]::after {
+[data-proof-work-active-card]:not([data-proof-work-preview])::after {
+	border: 1px solid var(--border-color);
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -102,7 +111,8 @@
 	pointer-events: none;
 }
 
-.reel [data-proof-work-preview=""], [data-proof-work-active-card][data-proof-work-preview] {
+[data-proof-work-active-card][data-proof-work-preview] {
+	clip-path: inset(1px);
 	opacity: 0;
 	pointer-events: none;
 }
@@ -116,15 +126,13 @@
 		}
 	}
 
-	.reel [data-proof-work-preview] {
-		transition: transform .27s cubic-bezier(.22,.74,.25,1), filter .27s, opacity .16s;
+	.reel picture, [data-proof-work-active-card][data-proof-work-preview] {
+		transition: --slide .27s cubic-bezier(.22,.74,.25,1), color .27s, filter .27s, opacity .16s;
 	}
-}
 
-.reel video {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
+	.reel img {
+		transition: filter .27s;
+	}
 }
 
 .reel video:is(:fullscreen, :-webkit-full-screen) {

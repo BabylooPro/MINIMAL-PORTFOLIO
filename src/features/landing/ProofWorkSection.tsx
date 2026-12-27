@@ -46,9 +46,17 @@ const videos = [
 	preview: string;
 }[];
 
+function VideoPreview({ position, src }: Readonly<{ position: "previous" | "center" | "next" | ""; src?: string | undefined }>) {
+	return (
+		<picture className="pointer-events-none relative">
+			<img alt="" className="size-full object-cover" data-proof-work-preview={position} loading="lazy" src={src} />
+		</picture>
+	);
+}
+
 function VideoPreviewButton({ direction, label }: Readonly<{ direction: "previous" | "next"; label: string }>) {
 	return (
-		<button aria-label={label} data-proof-work-direction={direction} type="button">
+		<button aria-label={label} className="flex cursor-pointer items-center" data-proof-work-direction={direction} type="button">
 			<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" width="28">
 				<path d="M16 4 8 12l8 8" stroke="black" strokeOpacity="0.7" strokeWidth="4" />
 				<path d="M16 4 8 12l8 8" stroke="white" strokeWidth="2.25" />
@@ -93,15 +101,15 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 
 			<div className="reel mt-3">
 				<VideoPreviewButton direction="previous" label={content.previousVideo} />
-				<img alt="" data-proof-work-preview="previous" loading="lazy" src={videos.at(-1)?.preview} />
-				<img alt="" data-proof-work-preview="center" loading="lazy" src={activeVideo.preview} />
-				<img alt="" data-proof-work-preview="next" loading="lazy" src={videos[1].preview} />
-				<img alt="" data-proof-work-preview="" loading="lazy" />
+				<VideoPreview position="previous" src={videos.at(-1)?.preview} />
+				<VideoPreview position="center" src={activeVideo.preview} />
+				<VideoPreview position="next" src={videos[1].preview} />
+				<VideoPreview position="" />
 
-				<div data-proof-work-active-card>
+				<div className="relative overflow-hidden" data-proof-work-active-card>
 					<video
 						aria-label={activeVideo.label}
-						className="scheme-dark"
+						className="size-full object-cover scheme-dark"
 						data-proof-work-player
 						muted
 						playsInline
