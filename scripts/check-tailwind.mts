@@ -9,9 +9,8 @@ const css = await readFile(path.join(base, "global.css"), "utf8");
 const options = {
 	base,
 	async loadStylesheet(id: string, directory: string) {
-		const file = id.startsWith(".")
-			? path.resolve(directory, id)
-			: fileURLToPath(import.meta.resolve(id === "tailwindcss" ? "tailwindcss/index.css" : id));
+		const specifier = id === "tailwindcss" ? "tailwindcss/index.css" : id;
+		const file = id.startsWith(".") ? path.resolve(directory, id) : fileURLToPath(import.meta.resolve(specifier));
 		return { path: file, base: path.dirname(file), content: await readFile(file, "utf8") };
 	},
 };
