@@ -4,7 +4,11 @@ import { pathToFileURL } from "node:url";
 import { type BrowserContext, test as base, type Page } from "@playwright/test";
 import { CoverageReport } from "monocart-coverage-reports";
 
-const report = new CoverageReport({ outputDir: ".cache/browser", reports: ["lcovonly"] });
+const report = new CoverageReport({
+	outputDir: ".cache/browser",
+	reports: ["lcovonly"],
+	entryFilter: (entry) => entry.url.endsWith("/dist/server/entry.js") || entry.url.includes("/.cache/client/assets/"),
+});
 
 function collectCoverage(page: Page) {
 	return process.env.BROWSER_COVERAGE === "1" && page.context().browser()?.browserType().name() === "chromium";
@@ -27,7 +31,8 @@ async function saveCoverage(page: Page) {
 }
 
 export const test = base.extend({
-	page: async ({ page }, use) => {
+	page: async ({ page, javaScriptEnabled }, use) => {
+		if (javaScriptEnabled === false) return use(page);
 		await use(await startCoverage(page));
 		await saveCoverage(page);
 	},
@@ -42,4 +47,7 @@ export async function closePage(page: Page) {
 	await page.context().close();
 }
 
-if (import.meta.main) await report.generate();
+if (import.meta.main) {
+	await report.addFromDir(".cache/prerender");
+	await report.generate();
+}

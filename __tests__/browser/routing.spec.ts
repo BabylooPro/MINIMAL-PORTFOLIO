@@ -31,13 +31,51 @@ test("keeps the default locale at the root and redirects every other supported b
 	await closePage(unsupportedPage);
 });
 
-test("keeps the back-to-top link usable without JavaScript", async ({ browser }) => {
-	const context = await browser.newContext({ javaScriptEnabled: false });
-	const page = await context.newPage();
+test.describe("localized portfolio without JavaScript", () => {
+	test.use({ javaScriptEnabled: false });
 
-	await page.goto("http://127.0.0.1:4174/en/");
-	await expect(page.locator("[data-back-to-top]")).toBeVisible();
-	await context.close();
+	test("keeps the back-to-top link usable", async ({ page }) => {
+		await page.goto("/en/");
+		await expect(page.locator("[data-back-to-top]")).toBeVisible();
+	});
+
+	test("lists side projects newest first with localized dates and accessible destinations", async ({ page }) => {
+		const dates = { en: "Feb 2024", fr: "Févr. 2024", de: "Feb. 2024" };
+		await page.goto("/");
+		await expect(page.locator("#side-projects-title")).toHaveCount(0);
+
+		for (const locale of locales) {
+			await page.goto(getLocalePath(locale));
+			const projects = page.locator('section[aria-labelledby="side-projects-title"] article');
+			const timestamps = await projects.locator("time").evaluateAll((times) => times.map((time) => Date.parse(time.getAttribute("datetime") ?? "")));
+			expect(timestamps.length).toBeGreaterThan(1);
+			expect(timestamps).toEqual(timestamps.toSorted((a, b) => b - a));
+
+			const cli = projects.filter({ has: page.getByRole("heading", { name: "Open AutoTools" }) });
+			await expect(cli.locator("time")).toHaveText(dates[locale]);
+			await expect(cli).toContainText("Python, CLI");
+			await expect(cli.getByRole("link", { name: "PyPI - Open AutoTools" })).toHaveAttribute("href", "https://pypi.org/project/Open-AutoTools/");
+			await expect(cli.getByRole("link", { name: "GitHub - Open AutoTools" })).toHaveAttribute("href", "https://github.com/BabylooPro/Open-AutoTools");
+			await expect(projects.getByRole("link", { name: /VS Marketplace/ })).toHaveAttribute("href", /^https:\/\/marketplace\.visualstudio\.com\//);
+		}
+	});
+
+	test("separates professional roles from self-taught projects and preserves date precision", async ({ page }) => {
+		for (const locale of locales) {
+			await page.goto(getLocalePath(locale));
+			const { messages, portfolio } = getDictionary(locale);
+			const history = page.getByRole("region", { name: messages.sections.experience });
+			const jobs = history.locator("ol").first();
+			const personal = history.locator("ol").last();
+			await expect(jobs.getByRole("heading", { level: 3 })).toHaveCount(portfolio.experiences.filter((item) => item.role).length);
+			const current = jobs.getByRole("article").filter({ hasText: "MIHOS" });
+			await expect(current.locator("time")).toHaveAttribute("datetime", "2026-09");
+			await expect(current.locator("time")).toContainText(messages.labels.since);
+			await expect(history.getByRole("heading", { name: messages.labels.selfTaught, level: 3 })).toBeVisible();
+			await expect(personal.getByRole("heading", { level: 4 })).toHaveText(portfolio.experiences.filter((item) => !item.role).map((item) => item.title));
+			await expect(personal.locator("time")).toHaveText(["2014", "2017", "2010", "2014"]);
+		}
+	});
 });
 
 test("keeps runtime resources on first-party origins", async ({ browser }) => {

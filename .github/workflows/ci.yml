@@ -66,7 +66,12 @@ jobs:
 
             - name: Build the static site
               id: build
-              run: pnpm build
+              run: |
+                  pnpm refresh
+                  pnpm build:client
+                  pnpm build:server --sourcemap
+                  NODE_V8_COVERAGE=.cache/prerender node --import monocart-coverage-reports/register \
+                    --import ./scripts/register-aliases.mts scripts/prerender.mts
 
             - name: Run browser integration tests
               id: browser
@@ -78,6 +83,8 @@ jobs:
                   pnpm test:browser --reporter=dot,json
                   node __tests__/browser/coverage.ts
                   grep -q '^DA:[0-9]*,[1-9]' .cache/browser/lcov.info
+                  grep -Fxq 'SF:app/server/entry.tsx' .cache/browser/lcov.info
+                  grep -Fxq 'SF:app/client/site-controller.ts' .cache/browser/lcov.info
                   mv .cache/browser/lcov.info .cache/coverage/browser.info
 
             - name: Check the performance budget
