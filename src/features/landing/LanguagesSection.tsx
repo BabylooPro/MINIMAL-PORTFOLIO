@@ -24,9 +24,9 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 				{languages.map((language) => (
 					<li className="readable -my-0.75 col-span-full grid grid-cols-subgrid py-0.75 sm:items-center" key={language.label}>
 						<span className="font-semibold text-(--foreground-color)">{language.label}</span>
-						<span aria-hidden="true">-</span>
+						<span aria-hidden="true" className="font-semibold">-</span>
 						<span>{language.level}</span>
-						<span aria-hidden="true" className="hidden h-4 w-px bg-(--border-color) sm:block" />
+						<span aria-hidden="true" className="hidden h-4 w-0.5 bg-(--border-color) sm:block" />
 						<SkillList
 							className={[
 								// MOBILE ROW

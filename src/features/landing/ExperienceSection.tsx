@@ -35,7 +35,7 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 							<strong className="font-semibold text-(--foreground-color)">{title}</strong>
 							{role ? (
 								<span className="relative">
-									<span aria-hidden="true" className="absolute -left-2 inset-y-1 w-px bg-(--border-color)" />
+									<span aria-hidden="true" className="absolute -left-2 inset-y-1 w-0.5 -translate-x-1/2 bg-(--border-color)" />
 									{" "}{role}
 								</span>
 							) : null}

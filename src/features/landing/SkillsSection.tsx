@@ -27,7 +27,7 @@ export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProp
 					<div key={id} className="readable -my-1 py-1 sm:col-span-full sm:grid sm:grid-cols-subgrid">
 						<dt className="font-semibold text-(--foreground-color)">{label}</dt>
 						<dd className="mt-1 flex min-w-0 gap-2 sm:mt-0">
-							<span aria-hidden="true" className="my-1 w-px shrink-0 bg-(--border-color)" />
+							<span aria-hidden="true" className="my-1 w-0.5 shrink-0 bg-(--border-color)" />
 							<SkillList items={skills} expandAcronyms className="min-w-0 flex-1" />
 						</dd>
 					</div>

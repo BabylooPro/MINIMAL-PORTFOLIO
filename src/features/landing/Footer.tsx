@@ -66,7 +66,14 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 						"sm:transition-[padding] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:py-6",
 					].join(" ")}
 				>
-					<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+					<div
+						className={[
+							// FOOTER ACTIONS
+							"flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1",
+							// CLIP LEADING DIVIDERS WHILE KEEPING FOCUS OUTLINES VISIBLE
+							"-mx-1.5 overflow-x-clip px-1.5",
+						].join(" ")}
+					>
 						<Tooltip
 							id="footer-version"
 							trigger={<>© {year} {company}</>}
@@ -82,9 +89,10 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 						</Tooltip>
 
 						<nav aria-label={footer.navigationLabel}>
-							<ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
+							<ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
 								{legalLinks.map(({ label, page }) => (
-									<li key={page}>
+									<li className="relative flex items-center" key={page}>
+										<span aria-hidden="true" className="absolute -left-2 h-3 w-0.5 -translate-x-1/2 bg-(--border-color)" />
 										<a
 											aria-current={currentPage === page ? "page" : undefined}
 											className={[

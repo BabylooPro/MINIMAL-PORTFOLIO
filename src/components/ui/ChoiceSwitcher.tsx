@@ -37,7 +37,7 @@ function ChoiceList<T extends Choice>({ choices, renderChoice }: Readonly<{ choi
 					{renderChoice(choice)}
 
 					{index < choices.length - 1 ? (
-						<span aria-hidden="true" className="mx-1 h-3 w-px bg-(--border-color)" />
+						<span aria-hidden="true" className="mx-1 h-3 w-0.5 bg-(--border-color)" />
 					) : null}
 				</li>
 			))}

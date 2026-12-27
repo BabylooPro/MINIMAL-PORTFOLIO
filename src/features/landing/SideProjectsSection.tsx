@@ -34,6 +34,8 @@ function homepageLabel(url: string): string {
 	return hostname;
 }
 
+const dividerClass = "bg-(--divider) opacity-30";
+
 const linkClass = [
 	// TOUCH TARGET
 	"inline-flex pointer-coarse:min-h-11",
@@ -62,7 +64,8 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 									aria-hidden="true"
 									className={[
 										// ROW DIVIDER
-										"block border-t border-(--border-color) opacity-20",
+										dividerClass,
+										"block h-0.5",
 										// DESKTOP VISIBILITY
 										index === 1 ? "sm:hidden" : "",
 									].join(" ")}
@@ -71,7 +74,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 							<article
 								className={[
 									// PROJECT LAYOUT
-									"readable my-0.5 flex-1 py-2 sm:flex sm:flex-col",
+									"readable my-0.75 flex-1 py-2 sm:flex sm:flex-col",
 									// SPLIT THE HIT AREA AT THE COLUMN DIVIDER
 									index % 2 === 1 ? "sm:before:-left-1" : "sm:before:-right-1",
 								].join(" ")}
@@ -81,9 +84,10 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 										aria-hidden="true"
 										className={[
 											// COLUMN DIVIDER POSITION
-											"absolute inset-y-2 -inset-s-5",
+											"pointer-events-none absolute inset-y-2 -left-1 -translate-x-1/2",
 											// DESKTOP VISIBILITY AND COLOR
-											"hidden w-px bg-(--divider) opacity-20 sm:block",
+											dividerClass,
+											"hidden w-0.5 sm:block",
 										].join(" ")}
 									/>
 								) : null}
@@ -124,7 +128,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 									</ExternalLink>
 
 									{project.homepageUrl ? (<>
-										<span aria-hidden="true" className="h-4 w-px bg-(--border-color)" />
+										<span aria-hidden="true" className="h-4 w-0.5 bg-(--border-color)" />
 										<ExternalLink className={linkClass} href={project.homepageUrl}>
 											{homepageLabel(project.homepageUrl)}<span className="sr-only"> - {name}</span>
 										</ExternalLink>
