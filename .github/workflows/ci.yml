@@ -17,6 +17,8 @@ jobs:
     verify:
         name: Verify
         runs-on: ubuntu-latest
+        outputs:
+            report: ${{ steps.summary.outputs.report }}
         defaults:
             run:
                 shell: bash
@@ -42,7 +44,78 @@ jobs:
             - name: Install browsers for production checks
               run: ./node_modules/.bin/playwright install --with-deps chromium webkit
 
-            - name: Validate the static build
-              run: pnpm verify:production
+            - name: Check types
+              id: types
+              run: pnpm typecheck
+
+            - name: Check formatting and lint
+              id: biome
+              run: pnpm check
+
+            - name: Run Node.js tests
+              id: unit
               env:
                   PERFORMANCE_BUDGET_BASE_REF: ${{ github.event_name == 'push' && github.event.before || '' }}
+              run: |
+                  pnpm test --test-reporter=spec --test-reporter-destination=stdout \
+                    --test-reporter=./scripts/ci-report.mts --test-reporter-destination="$RUNNER_TEMP/unit.json"
+
+            - name: Build the static site
+              id: build
+              run: pnpm build
+
+            - name: Run browser integration tests
+              id: browser
+              env:
+                  PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
+              run: pnpm test:browser --reporter=dot,json
+
+            - name: Check the performance budget
+              id: budget
+              env:
+                  PERFORMANCE_BUDGET_OUTPUT_FILE: ${{ runner.temp }}/budget.json
+              run: pnpm check:production-budget
+
+            - name: Summarize verification
+              id: summary
+              if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+              continue-on-error: true
+              env:
+                  STEPS: ${{ toJSON(steps) }}
+              run: |
+                  node scripts/ci-report.mts > "$GITHUB_STEP_SUMMARY"
+                  echo "report=$(jq -Rs . < "$GITHUB_STEP_SUMMARY")" >> "$GITHUB_OUTPUT"
+
+    comment:
+        name: Report verification
+        needs: verify
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        runs-on: ubuntu-latest
+        permissions:
+            pull-requests: write
+        steps:
+            - name: Update the verification comment
+              continue-on-error: true
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+                  RESULT: ${{ needs.verify.result }}
+                  REPORT: ${{ fromJSON(needs.verify.outputs.report || '""') }}
+              shell: bash
+              run: |
+                  repo="repos/$GITHUB_REPOSITORY"
+                  current_sha=$(gh api "$repo/pulls/$PR_NUMBER" --jq .head.sha)
+                  if [[ "$current_sha" != "$HEAD_SHA" ]]; then exit 0; fi
+
+                  comments="$repo/issues/$PR_NUMBER/comments"
+                  id=$(gh api --paginate "$comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ci-verify -->"))) | .id')
+                  run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+                  body=$(printf '<!-- ci-verify -->\n## [CI / Verify](%s) - %s (`%s`)\n\n%s' \
+                    "$run_url" "$RESULT" "${HEAD_SHA:0:7}" "${REPORT:-See the workflow logs for details.}")
+
+                  if [[ -n "$id" ]]; then
+                    gh api --silent --method PATCH "$repo/issues/comments/$id" -f body="$body"
+                  else
+                    gh api --silent --method POST "$comments" -f body="$body"
+                  fi
