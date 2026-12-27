@@ -29,6 +29,8 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 						<span aria-hidden="true" className="hidden h-4 w-0.5 bg-(--border-color) sm:block" />
 						<SkillList
 							className={[
+								// SPACING AFTER COMMAS
+								"[word-spacing:0.375rem] max-[23rem]:[word-spacing:0.1875rem]",
 								// MOBILE ROW
 								"mt-1 max-sm:col-span-full",
 								// DESKTOP ALIGNMENT
