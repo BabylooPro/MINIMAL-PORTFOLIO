@@ -57,7 +57,7 @@ export const deMessages = {
 		},
 	},
 	footer: {
-		backToTop: "Nach oben",
+		backToTop: "Zum Seitenanfang",
 		version: "Projektversion",
 		navigationLabel: "Footer-Navigation",
 		privacy: "Datenschutz",

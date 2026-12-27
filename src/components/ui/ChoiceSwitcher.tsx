@@ -81,7 +81,7 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 						// BASE
 						"appearance-none relative px-1 py-0.5 sm:w-16",
 						// TOUCH TARGET
-						"after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
+						"after:absolute after:-inset-x-1 after:-inset-y-2 sm:after:inset-x-0",
 						// PRESSED STATE
 						"aria-pressed:bg-(--foreground-color) aria-pressed:font-medium aria-pressed:text-(--background-color)",
 						// INACTIVE HOVER

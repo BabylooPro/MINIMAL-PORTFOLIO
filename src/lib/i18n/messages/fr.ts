@@ -57,7 +57,7 @@ export const frMessages = {
 		},
 	},
 	footer: {
-		backToTop: "Retour en haut",
+		backToTop: "Retour en haut de page",
 		version: "Version du projet",
 		navigationLabel: "Navigation du pied de page",
 		privacy: "Confidentialité",

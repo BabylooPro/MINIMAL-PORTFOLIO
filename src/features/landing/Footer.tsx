@@ -6,6 +6,8 @@ import { getLegalPagePath, type LegalPageId, type Locale, legalPageIds } from "@
 
 import type { Messages } from "@/src/lib/i18n/messages/types";
 
+const expansion = "sm:motion-safe:transition-[margin,padding,font-size] sm:ease-[ease]";
+
 type FooterProps = {
 	company: string;
 	currentLocale: Locale;
@@ -26,7 +28,10 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 		<footer
 			className={[
 				// POSITION
-				"group/footer fixed print:static inset-x-0 bottom-0 z-40",
+				"sticky bottom-0 z-40 print:static",
+				// Reserve the extra padding so expansion never changes the scroll limit.
+				"sm:mt-6 sm:in-data-end:mt-0",
+				expansion,
 				// BACKGROUND AND SAFE AREA
 				"bg-(--background-color) pb-[env(safe-area-inset-bottom)]",
 				// TYPOGRAPHY
@@ -34,42 +39,22 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 			].join(" ")}
 			data-page-footer
 		>
-			<a
-				aria-label={footer.backToTop}
-				className={[
-					// POSITION
-					"absolute bottom-full left-1/2 z-50 mb-2",
-					// BUTTON LAYOUT
-					"flex size-9 -translate-x-1/2 items-center justify-center",
-					// SURFACE
-					"border border-(--border-color) bg-(--background-color) text-(--foreground-color) shadow-sm",
-					// EFFECTS
-					"transition-[background-color,color,transform] hover:bg-(--foreground-color) hover:text-(--background-color)",
-					// FOCUS
-					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
-				].join(" ")}
-				href="#top"
-				data-back-to-top
-				title={footer.backToTop}
-			>
-				<ArrowUpIcon />
-			</a>
-
 			<Container>
 				<div
 					className={[
 						// GRID
-						"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2",
+						"grid grid-cols-[auto_1fr_auto] items-center max-[23rem]:grid-cols-[1fr_auto] max-[23rem]:grid-rows-[2.5rem_2.75rem]",
 						// BORDER AND SPACING
-						"border-t border-(--border-color) py-3 sm:py-3",
+						"border-t border-(--border-color) py-3 max-[23rem]:py-0",
 						// DESKTOP EXPANSION
-						"sm:transition-[padding] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:py-6",
+						"sm:grid-rows-[2.25rem] sm:py-1.5 sm:in-data-end:py-4.5",
+						expansion,
 					].join(" ")}
 				>
 					<div
 						className={[
 							// FOOTER ACTIONS
-							"flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1",
+							"flex flex-col items-start gap-x-4 gap-y-1 sm:flex-row sm:items-center max-[23rem]:contents",
 							// CLIP LEADING DIVIDERS WHILE KEEPING FOCUS OUTLINES VISIBLE
 							"-mx-1.5 overflow-x-clip px-1.5",
 						].join(" ")}
@@ -79,9 +64,10 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 							trigger={<>© {year} {company}</>}
 							triggerClassName={[
 								// TRANSITION
-								"sm:transition-[font-size] sm:duration-150 sm:ease-[ease]",
+								"hover:text-(--foreground-color)",
+								expansion,
 								// EXPANDED SIZE
-								"sm:group-data-expanded/footer:text-base",
+								"sm:in-data-end:text-base",
 							].join(" ")}
 							triggerLabel={footer.version}
 						>
@@ -91,7 +77,7 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 						<nav aria-label={footer.navigationLabel}>
 							<ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
 								{legalLinks.map(({ label, page }) => (
-									<li className="relative flex items-center" key={page}>
+									<li className="relative flex items-center max-sm:first:*:first:hidden" key={page}>
 										<span aria-hidden="true" className="absolute -left-2 h-3 w-0.5 -translate-x-1/2 bg-(--border-color)" />
 										<a
 											aria-current={currentPage === page ? "page" : undefined}
@@ -111,7 +97,31 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 						</nav>
 					</div>
 
-					<ThemeSwitcher theme={theme} />
+					<a
+						aria-label={footer.backToTop}
+						className={[
+							// POSITION
+							"justify-self-center",
+							// BUTTON LAYOUT
+							"flex size-11 items-center justify-center sm:size-9",
+							// SURFACE
+							"text-(--foreground-color)",
+							// EFFECTS
+							"hover:bg-(--foreground-color) hover:text-(--background-color)",
+							// FOCUS
+							"focus-visible:bg-(--foreground-color) focus-visible:text-(--background-color)",
+						].join(" ")}
+						href="#top"
+						id="back"
+						data-back-to-top
+						title={footer.backToTop}
+					>
+						<ArrowUpIcon />
+					</a>
+
+					<div className="col-start-3 row-start-1 max-[23rem]:col-start-2">
+						<ThemeSwitcher theme={theme} />
+					</div>
 				</div>
 			</Container>
 		</footer>

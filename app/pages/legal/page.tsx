@@ -18,9 +18,9 @@ export function LegalPage({ dictionary, locale, page }: Readonly<LegalPageProps>
 			<main
 				className={[
 					// PAGE SPACING
-					"mt-6 space-y-7 pb-44",
+					"mt-6 space-y-7 pb-10",
 					// DESKTOP SPACING
-					"sm:mt-5 sm:pb-44",
+					"sm:mt-5",
 				].join(" ")}
 			>
 				<article aria-labelledby="legal-page-title" className="space-y-7">

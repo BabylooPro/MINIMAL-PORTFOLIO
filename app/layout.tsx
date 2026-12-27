@@ -24,7 +24,7 @@ export default function RootLayout({ children, dictionary, locale, page, usePage
 		<div
 			className={[
 				// BASE
-				"overflow-x-clip [&_main>:not(:has(.readable))]:overflow-x-clip",
+				"grid min-h-dvh grid-rows-[auto_1fr_auto] overflow-x-clip [&_main>:not(:has(.readable))]:overflow-x-clip",
 				// POINTER AND SELECTION
 				"cursor-default [&_:is(a,button)]:cursor-pointer [&_button]:select-none",
 				// LINK TYPOGRAPHY
@@ -54,6 +54,7 @@ export default function RootLayout({ children, dictionary, locale, page, usePage
 				theme={messages.theme}
 				{...(page ? { currentPage: page } : {})}
 			/>
+			<div id="end" className="-mt-px h-px" />
 		</div>
 	);
 }

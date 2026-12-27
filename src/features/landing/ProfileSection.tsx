@@ -15,7 +15,7 @@ export function ProfileSection({ summary, title }: Readonly<ProfileSectionProps>
 	});
 
 	return (
-		<Section labelledBy="profile-title" title={title}>
+		<Section id="profile" labelledBy="profile-title" title={title}>
 			{paragraphs.map((paragraph) => (
 				<p key={paragraph.id} className="leading-6 first:mt-2">
 					{paragraph.content}

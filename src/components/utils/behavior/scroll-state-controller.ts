@@ -1,12 +1,12 @@
-import { clamp, desktop, isDocumentAtBottom } from "@/src/components/utils/behavior/header-scroll-state";
+import { clamp, desktop } from "@/src/components/utils/behavior/header-scroll-state";
 import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile-role-rotator";
 
 export function initializeScrollStateController(): void {
 	const pageTop = document.querySelector("header");
-	const footer = document.querySelector<HTMLElement>("[data-page-footer]");
-	const backToTop = document.querySelector<HTMLAnchorElement>("[data-back-to-top]");
+	const profile = document.querySelector<HTMLElement>("#profile");
+	const backToTop = document.querySelector<HTMLAnchorElement>("#back");
 	const details = document.querySelector<HTMLElement>("#contacts");
-	if (!pageTop || !footer || !backToTop || !details) return;
+	if (!pageTop || !backToTop || !details) return;
 
 	const synchronizeRole = initializeMobileRoleRotator();
 	const rows = Array.from(details.children) as HTMLElement[];
@@ -14,6 +14,7 @@ export function initializeScrollStateController(): void {
 	const offsets = [0];
 	let heights: number[] = [];
 	let distance: number;
+	let threshold: number;
 	let previous: number;
 
 	const render = (progress: number) => {
@@ -40,8 +41,7 @@ export function initializeScrollStateController(): void {
 	};
 
 	const update = () => {
-		footer.toggleAttribute("data-expanded", desktop.matches && isDocumentAtBottom());
-		backToTop.hidden = scrollY === 0;
+		backToTop.hidden = scrollY <= threshold;
 		const progress = clamp(scrollY / distance);
 		if (progress !== previous) render(progress);
 	};
@@ -52,9 +52,14 @@ export function initializeScrollStateController(): void {
 		heights = rows.map((row) => row.offsetHeight);
 		render(0);
 		distance = details.offsetHeight + (desktop.matches ? 56 : 0);
+		threshold = profile ? distance + (desktop.matches ? 20 : 24) + profile.offsetHeight : 0;
 		(pageTop.parentElement as HTMLElement).style.height = `${pageTop.offsetHeight}px`;
 		update();
 	};
+
+	new IntersectionObserver(([entry]) => {
+		document.documentElement.toggleAttribute("data-end", entry?.isIntersecting);
+	}).observe(document.querySelector("#end") as HTMLElement);
 
 	backToTop.onclick = (event) => {
 		if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

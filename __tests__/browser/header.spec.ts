@@ -167,6 +167,40 @@ test("keeps compact actions in tab order without moving the page", async ({ page
 	await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
+test("reserves the footer arrow slot and reveals it only past the profile", async ({ page }) => {
+	for (const width of [320, 390, 640, 768, 1_280]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/fr/");
+		const arrow = page.locator("footer [data-back-to-top]");
+		const positions = () => page.locator("footer, footer nav, footer fieldset").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+		const before = await positions();
+		await page.evaluate(() => scrollTo({ top: 80, behavior: "instant" }));
+		await expect(arrow).toBeHidden();
+		const height = await page.evaluate(() => document.body.scrollHeight);
+		await page.evaluate((bottom) => scrollTo({ top: bottom - innerHeight - 8, behavior: "instant" }), height);
+		await expect(arrow).toBeVisible();
+		await expect(arrow).toHaveAccessibleName("Retour en haut de page");
+		const size = width < 640 ? "44px" : "36px";
+		await expect(arrow).toHaveCSS("width", size);
+		await expect(arrow).toHaveCSS("height", size);
+		expect(await positions()).toEqual(before);
+		await page.evaluate((bottom) => scrollTo({ top: bottom, behavior: "instant" }), height);
+		if (width >= 640) {
+			await expect(page.locator("footer")).toHaveCSS("height", "73px");
+			await expect(page.locator("footer [data-tooltip-trigger]")).toHaveCSS("font-size", "16px");
+		} else {
+			expect(await positions()).toEqual(before);
+		}
+		expect(await page.evaluate(() => document.body.scrollHeight)).toBe(height);
+		const gap = await page.evaluate(() => (document.querySelector("footer") as HTMLElement).getBoundingClientRect().top
+			- (document.querySelector("main > :last-child") as HTMLElement).getBoundingClientRect().bottom);
+		expect(Math.abs(gap - 40)).toBeLessThan(1);
+		await arrow.click();
+		await expect(arrow).toBeHidden();
+		await expect.poll(positions).toEqual(before);
+	}
+});
+
 test("keeps language and theme options aligned when the selection changes", async ({ page }) => {
 	await page.goto("/en/");
 
