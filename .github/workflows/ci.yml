@@ -53,31 +53,27 @@ jobs:
               id: biome
               run: pnpm check
 
-            - name: Run Node.js tests
-              id: unit
-              env:
-                  PERFORMANCE_BUDGET_BASE_REF: ${{ github.event_name == 'push' && github.event.before || '' }}
-              run: |
-                  mkdir -p .cache/coverage
-                  pnpm test --experimental-test-coverage --test-coverage-exclude='__tests__/**' \
-                    --test-reporter=spec --test-reporter-destination=stdout \
-                    --test-reporter=./scripts/ci-report.mts --test-reporter-destination="$RUNNER_TEMP/unit.json"
-                  grep -q '^DA:[0-9]*,[1-9]' .cache/coverage/node.info
-
-            - name: Build the static site
+            - name: Build client and server bundles
               id: build
               run: |
                   pnpm refresh
                   pnpm typecheck
                   pnpm build:client
                   pnpm build:server --sourcemap
-                  NODE_V8_COVERAGE=.cache/prerender node --import monocart-coverage-reports/register \
-                    --import ./scripts/register-aliases.mts --test --experimental-test-coverage --test-coverage-exclude='__tests__/**' \
+
+            - name: Run Node.js tests and prerender the site
+              id: unit
+              env:
+                  PERFORMANCE_BUDGET_BASE_REF: ${{ github.event_name == 'push' && github.event.before || '' }}
+              run: |
+                  mkdir -p .cache/coverage
+                  NODE_V8_COVERAGE=.cache/prerender pnpm test --experimental-test-coverage --test-coverage-exclude='__tests__/**' \
                     --test-reporter=spec --test-reporter-destination=stdout \
-                    --test-reporter=lcov --test-reporter-destination=.cache/static.info __tests__/scripts/static-build.mts
-                  grep -Fxq 'SF:scripts/prerender.mts' .cache/static.info
-                  grep -Fxq 'SF:vite.config.ts' .cache/static.info
-                  cat .cache/static.info >> .cache/coverage/node.info
+                    --test-reporter=./scripts/ci-report.mts --test-reporter-destination="$RUNNER_TEMP/unit.json" \
+                    '__tests__/**/*.test.*' __tests__/scripts/static-build.mts
+                  grep -q '^DA:[0-9]*,[1-9]' .cache/coverage/node.info
+                  grep -Fxq 'SF:scripts/prerender.mts' .cache/coverage/node.info
+                  grep -Fxq 'SF:vite.config.ts' .cache/coverage/node.info
 
             - name: Run browser integration tests
               id: browser

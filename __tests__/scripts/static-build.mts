@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import "monocart-coverage-reports/register";
 import { build } from "vite";
 
 import { rootUrl } from "@/config/site.mts";
@@ -10,6 +11,7 @@ import { getSiteControllerScript, validatePageHtml } from "@/scripts/prerender/p
 import { getLanguageSwitcherLinks } from "@/scripts/prerender/seo.mts";
 import { localeConfigs } from "@/src/lib/i18n/config.ts";
 import { mediaOrigin } from "@/src/lib/media-origin.ts";
+import config from "../../vite.config.ts";
 
 const { renderPage } = await import(new URL("../../dist/server/entry.js", import.meta.url).href);
 const utilities: [string, string][] = JSON.parse(await readFile("dist/.vite/utilities.json", "utf8"));
@@ -17,19 +19,20 @@ await import("@/scripts/prerender.mts");
 const homepage = await readFile("dist/index.html", "utf8");
 
 test("maps browser coverage to the same controller and compact CSS classes as production", async () => {
-	await build({ configLoader: "native", build: { sourcemap: "hidden", outDir: ".cache/client" } });
+	await build({ ...config, configFile: false, build: { ...config.build, sourcemap: "hidden", outDir: ".cache/client" } });
 	const { src } = getSiteControllerScript(homepage);
 	const covered = await readFile(`.cache/client${src}`);
 	assert.deepEqual(covered, await readFile(`dist${src}`));
 	const cssPath = getAttribute(getLinkElements(homepage, "stylesheet")[0], "href");
 	const css = await readFile(`dist${cssPath}`, "utf8");
+	const selectors = new Set(css.match(/\.[\w-]+/g));
 	const classes = new Set([...homepage.matchAll(/ class="([^"]+)"/g)].flatMap(([, value = ""]) => value.split(" ")));
 	const aliases = utilities.map(([, short]) => short);
 	assert.equal(new Set(aliases).size, utilities.length);
 	assert.ok(aliases.some((short) => classes.has(short)));
 	for (const [original, short] of utilities) {
 		assert.ok(!classes.has(original), original);
-		if (classes.has(short)) assert.ok(css.includes(`.${short}`), short);
+		if (classes.has(short)) assert.ok(selectors.has(`.${short}`), short);
 	}
 });
 
@@ -65,9 +68,15 @@ test("rejects broken metadata, scripts and navigation on a localized page", asyn
 	const cases: [string, string, RegExp][] = [
 		["default-src 'self'", "default-src *", /invalid Content Security Policy/],
 		["<main", "<section", /main element/],
+		["<main", '<main style="color:red"', /inline styles/],
+		["</head>", '<link rel="modulepreload" href="/dev.js"></head>', /module preload/],
 		["</head>", "<script>unexpected()</script></head>", /unexpected executable script/],
 		["data-theme-bootstrap", 'data-theme-bootstrap src="/theme.js"', /inline theme bootstrap/],
+		['lang="fr"', 'lang="en"', /document language/],
+		['rel="canonical"', 'rel="alternate"', /canonical URL/],
 		['name="description"', 'name="summary"', /description metadata/],
+		['name="theme-color"', 'name="invalid"', /theme-color meta tag/],
+		['hreflang="x-default"', 'hreflang="en"', /missing hreflang/],
 		['type="application/ld+json">', 'type="application/ld+json">!', /invalid JSON-LD/],
 		['"ProfilePage"', '"WebPage"', /incomplete profile JSON-LD/],
 		['href="/de/"', 'href="/missing/"', /language selector/],
@@ -80,9 +89,15 @@ test("rejects broken metadata, scripts and navigation on a localized page", asyn
 test("checks deployment headers, asset caching, ranged video and localized 404 pages offline", async (t) => {
 	const site = "https://portfolio.example";
 	t.mock.property(process, "argv", [...process.argv.slice(0, 2), site]);
-	const headers = new Headers();
-	for (const [, name, value] of (await readFile("dist/_headers", "utf8")).matchAll(/^ {2}([\w-]+): (.+)$/gm)) {
-		if (name && value && !headers.has(name)) headers.set(name, value);
+	const rules = (await readFile("dist/_headers", "utf8")).split(/\r?\n\r?\n/);
+	function headersFor(pattern: string) {
+		const rule = rules.find((block) => block.split(/\r?\n/)[0] === pattern);
+		assert.ok(rule, pattern);
+		const headers = new Headers();
+		for (const [, name, value] of rule.matchAll(/^ {2}([\w-]+): (.+)$/gm)) {
+			if (name && value) headers.set(name, value);
+		}
+		return headers;
 	}
 	const checked = new Set<string>();
 	t.mock.method(globalThis, "fetch", async (url: URL, init: RequestInit) => {
@@ -93,8 +108,8 @@ test("checks deployment headers, asset caching, ranged video and localized 404 p
 			return new Response(null, { status: 206, headers: { "content-range": "bytes 0-1/100" } });
 		}
 		assert.equal(url.origin, site);
-		if (url.pathname === "/") return new Response(homepage, { headers });
-		if (url.pathname.startsWith("/assets/")) return new Response(await readFile(`dist${url.pathname}`, "utf8"), { headers });
+		if (url.pathname === "/") return new Response(homepage, { headers: headersFor("/*") });
+		if (url.pathname.startsWith("/assets/")) return new Response(await readFile(`dist${url.pathname}`, "utf8"), { headers: headersFor("/assets/*") });
 		const path = url.pathname.replace(/missing-cloudflare-check$/, "404.html");
 		return new Response(await readFile(`dist${path}`, "utf8"), { status: 404 });
 	});

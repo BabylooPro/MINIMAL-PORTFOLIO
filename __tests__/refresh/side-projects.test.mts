@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-
+import { validateConfiguration, validateSnapshot } from "@/scripts/refresh/side-projects/validation.mts";
 import { createGeneratedSideProject, refreshSideProjects } from "@/scripts/refresh/side-projects.mts";
 
 const configuration = {
@@ -102,6 +102,47 @@ async function withFixture(options, callback) {
 function refresh(projectDirectory: string, fetchImpl, warnings: string[] = []) {
 	return refreshSideProjects({ projectDirectory, fetchImpl, logger: { ...console, warn: (message: string) => warnings.push(message) }, timeoutMs: 5 });
 }
+
+test("rejects empty, invalid and duplicate project selections before fetching", () => {
+	assert.throws(() => validateConfiguration(null), /invalid shape/);
+	assert.throws(() => validateConfiguration({ repositories: [] }), /select between/);
+	assert.throws(() => validateConfiguration({ repositories: [{ githubUser: "bad owner", name: "test" }] }), /index 0/);
+	assert.throws(() => validateConfiguration({ repositories: [
+		...configuration.repositories, { githubUser: "Example-User", name: "PROJECT-ONE" },
+	] }), /duplicate repository/);
+});
+
+test("rejects ambiguous snapshots and malformed repository metadata", () => {
+	const [first] = snapshot();
+	assert.throws(() => validateSnapshot([first, first]), /duplicate slugs/);
+	assert.throws(() => validateSnapshot([null]), /index 0/);
+	assert.throws(() => validateSnapshot([{ ...first, homepageUrl: "not a URL" }]), /index 0/);
+	const selection = configuration.repositories[0];
+	assert.throws(() => createGeneratedSideProject(repository("project-one", { created_at: "invalid" }), selection), /created_at/);
+	assert.throws(() => createGeneratedSideProject({ name: "project-one" }, selection), /incompatible repository/);
+});
+
+test("runs the refresh command offline without overwriting the checked-in projects", async (t) => {
+	const file = "src/features/landing/generated/side-projects.json";
+	const before = await readFile(file, "utf8");
+	t.mock.method(globalThis, "fetch", async () => response({}, 503));
+	t.mock.method(console, "warn", () => {});
+	const log = t.mock.method(console, "log", () => {});
+	await import("@/scripts/refresh.mts");
+	assert.ok(log.mock.calls.some(({ arguments: [message] }) => message.includes("Side Projects refreshed from snapshot")));
+	assert.equal(await readFile(file, "utf8"), before);
+});
+
+test("still refreshes projects when the optional ETag file is unreadable", async () => {
+	await withFixture({}, async (projectDirectory) => {
+		await mkdir(path.join(projectDirectory, ".cache", "github", "side-projects-example-user.etag"), { recursive: true });
+		const warnings: string[] = [];
+		const result = await refresh(projectDirectory, async () => response([repository("project-one"), repository("project-two")], 200, { etag: '"v1"' }), warnings);
+		assert.equal(result.source, "github");
+		assert.ok(warnings.some((message) => message.includes("Ignoring the optional")));
+		assert.ok(warnings.some((message) => message.includes("Unable to update")));
+	});
+});
 
 test("writes a valid response in the configuration order", async () => {
 	await withFixture({}, async (projectDirectory) => {
