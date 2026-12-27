@@ -2,7 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { locales } from "@/src/lib/i18n/config.ts";
 import { getDictionary } from "@/src/lib/i18n/dictionaries.ts";
-import { formatPortfolioDate } from "@/src/lib/i18n/format.ts";
+import { formatPortfolioDate, formatSideProjectDate, isValidPortfolioDate } from "@/src/lib/i18n/format.ts";
+
+test("rejects impossible months and dates with the wrong precision", () => {
+	for (const date of ["2026", "2026-00", "2026-13", "2026-1", "2026-01-01"]) assert.equal(isValidPortfolioDate(date, "month"), false);
+	assert.equal(isValidPortfolioDate("2026-01", "year"), false);
+	assert.equal(isValidPortfolioDate("2026-12", "month"), true);
+	assert.throws(() => formatPortfolioDate("en", "2026-13", "month"), /Invalid portfolio date/);
+});
+
+test("keeps project dates in UTC across a year boundary", () => {
+	const timestamp = "2025-12-31T23:30:00-02:00";
+	assert.equal(formatSideProjectDate("fr", timestamp), "Janv. 2026");
+	assert.equal(formatSideProjectDate("en", timestamp), "Jan 2026");
+	assert.equal(formatPortfolioDate("de", "2026-01", "month", "long"), "Januar 2026");
+});
 
 test("localizes skill labels without changing the technology IDs or their order", () => {
 	const labels = { en: "REST APIs", fr: "API REST", de: "REST-APIs" };

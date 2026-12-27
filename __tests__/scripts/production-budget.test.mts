@@ -9,7 +9,7 @@ import { performanceBudget } from "@/config/performance-budget.mts";
 import { getStaticOutputPath, staticRoutes } from "@/scripts/prerender/routes.mts";
 import { getBudgetIncreases, getCommittedBudgetIncreases, resolveBaselineRevisions } from "@/scripts/production-budget/baseline.mts";
 import { extractInlineScript, gzipBytes, measureProductionOutput } from "@/scripts/production-budget/measure.mts";
-import { renderMarkdownReport, writeMarkdownReport } from "@/scripts/production-budget/report.mts";
+import { renderMarkdownReport, renderTerminalReport, writeMarkdownReport } from "@/scripts/production-budget/report.mts";
 import { validatePerformanceBudget } from "@/scripts/production-budget/validate.mts";
 
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -142,6 +142,39 @@ test("fails a metric that exceeds its configured budget", async (t) => {
 
 	assert.equal(validation.passed, false);
 	assert.equal(validation.checks.find((check) => check.id === "css-gzip")?.status, "FAIL");
+	assert.match(renderTerminalReport(measurement, validation), /CSS gzip.*FAIL/);
+});
+
+test("reports missing and incomplete builds without mistaking absent assets for small files", async (t) => {
+	const { outputDirectory } = await createCompleteOutput(t);
+	const missing = await measureProductionOutput({ outputDirectory: path.join(outputDirectory, "absent") });
+	const report = renderTerminalReport(missing, validatePerformanceBudget(missing));
+	assert.match(report, /dist\/ does not exist/);
+	assert.match(report, /Site controller gzip.*Not available.*FAIL/);
+	assert.match(report, /Production budget failed/);
+
+	await rm(path.join(outputDirectory, "fr/index.html"));
+	await rm(path.join(outputDirectory, "sitemap.xml"));
+	await writeFixtureFile(outputDirectory, "extra.html", html());
+	await writeFixtureFile(outputDirectory, "server/entry.js", "export {}");
+	const incomplete = validatePerformanceBudget(await measureProductionOutput({ outputDirectory }));
+	assert.equal(incomplete.passed, false);
+	for (const file of ["fr/index.html", "sitemap.xml", "extra.html", "server/"]) {
+		assert.ok(incomplete.integrityFailures.some((reason) => reason.includes(file)), file);
+	}
+});
+
+test("distinguishes embedded resources and allowed media from external fonts and scripts", async (t) => {
+	const output = await createCompleteOutput(t, {
+		cssSource: `body { background: url(data:image/png;base64,AA==) } @font-face { src: url('https://fonts.example/font.woff2') }`,
+		controllerSource: 'fetch("https://example.test/api"); new Worker("//cdn.example/task.js");',
+	});
+	await writeFixtureFile(output.outputDirectory, "media.html", `<video poster="/cover.jpg"><source src="https://media.example/clip.mp4"></video>`);
+	const { resources } = await measureProductionOutput({ ...output, allowedRuntimeOrigins: ["https://media.example"] });
+	assert.deepEqual(resources.externalFonts.map(({ url }) => url), ["https://fonts.example/font.woff2"]);
+	assert.deepEqual(resources.thirdParty.map(({ url }) => url).sort(), ["//cdn.example/task.js", "https://fonts.example/font.woff2"]);
+	assert.equal(resources.references.find(({ kind }) => kind === "source")?.scope, "first-party");
+	assert.equal(resources.references.find(({ kind }) => kind === "video poster")?.scope, "relative");
 });
 
 test("rejects an unexpected JavaScript file and a React runtime", async (t) => {
