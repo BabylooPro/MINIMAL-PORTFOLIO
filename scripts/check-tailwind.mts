@@ -40,8 +40,9 @@ for (const file of scanner.files.sort()) {
 		const detail = `${name}:${line}:${column} ${message}`;
 		suggestions.push(detail);
 		if (process.env.GITHUB_ACTIONS === "true") {
+			process.exitCode = 1;
 			const location = escapeCommand(name).replaceAll(":", "%3A").replaceAll(",", "%2C");
-			console.log(`::warning file=${location},line=${line},col=${column},title=Tailwind CSS (suggestCanonicalClasses)::${escapeCommand(message)}`);
+			console.log(`::error file=${location},line=${line},col=${column},title=Tailwind CSS (suggestCanonicalClasses)::${escapeCommand(message)}`);
 		} else {
 			console.log(detail);
 		}

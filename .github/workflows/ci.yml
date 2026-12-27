@@ -56,17 +56,17 @@ jobs:
             - name: Check canonical Tailwind CSS classes
               id: tailwind
               run: |
-                  # GitHub displays up to ten warning annotations per step.
-                  extra="$RUNNER_TEMP/tailwind-warnings"
-                  pnpm check:tailwind | awk -v extra="$extra" '
-                    /^::warning / && ++count > 10 { print > extra; next }
+                  # GitHub displays up to ten error annotations per step.
+                  pnpm check:tailwind | awk -v extra="$RUNNER_TEMP/tailwind-errors" '
+                    /^::error / && ++count > 10 { print > extra; next }
                     { print }
                   '
-                  if [[ -s "$extra" ]]; then echo "more=true" >> "$GITHUB_OUTPUT"; fi
 
             - name: Show additional Tailwind CSS suggestions
-              if: steps.tailwind.outputs.more == 'true'
-              run: cat "$RUNNER_TEMP/tailwind-warnings"
+              if: failure() && steps.tailwind.outcome == 'failure'
+              run: |
+                  extra="$RUNNER_TEMP/tailwind-errors"
+                  if [[ -s "$extra" ]]; then cat "$extra"; fi
 
             - name: Build client and server bundles
               id: build
