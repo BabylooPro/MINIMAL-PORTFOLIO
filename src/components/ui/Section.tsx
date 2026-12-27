@@ -1,35 +1,37 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 type SectionProps = Omit<ComponentPropsWithoutRef<"section">, "aria-labelledby"> & {
 	labelledBy: string;
+	title: string;
+	headingAction?: ReactNode;
+	highlight?: "section" | "items" | "none";
 };
 
-export function Section({ children, labelledBy, ...props }: SectionProps) {
-	return (
-		<section {...props} aria-labelledby={labelledBy}>
-			{children}
-		</section>
-	);
-}
-
-type SectionHeadingProps = {
-	id: string;
-	children: string;
-	bordered?: boolean
-};
-
-export function SectionHeading({ id, children, bordered = true }: Readonly<SectionHeadingProps>) {
-	return (
+export function Section({ children, labelledBy, title, headingAction, highlight = "section", ...props }: Readonly<SectionProps>) {
+	const heading = (
 		<h2
-			id={id}
+			id={labelledBy}
 			className={[
 				// TYPOGRAPHY
 				"text-balance font-semibold uppercase tracking-wider text-(--muted-color)",
-				// OPTIONAL DIVIDER
-				bordered ? "border-b" : "",
+				// DIVIDER
+				headingAction ? "" : "border-b",
 			].join(" ")}
 		>
-			{children}
+			{title}
 		</h2>
+	);
+
+	return (
+		<section {...props} aria-labelledby={labelledBy}>
+			{headingAction ? (
+				<div className="relative flex items-center gap-1 border-b border-(--muted-color)">
+					{heading}
+					{headingAction}
+				</div>
+			) : heading}
+
+			{highlight === "section" ? <div className="readable">{children}</div> : children}
+		</section>
 	);
 }

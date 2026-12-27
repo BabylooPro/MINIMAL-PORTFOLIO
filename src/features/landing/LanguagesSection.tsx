@@ -1,4 +1,4 @@
-import { Section, SectionHeading } from "@/src/components/ui/Section";
+import { Section } from "@/src/components/ui/Section";
 import { SkillList, skillGridClass } from "@/src/features/landing/SkillList";
 
 import type { Language } from "@/src/types/portfolio";
@@ -12,9 +12,7 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 	if (languages.length === 0) return null;
 
 	return (
-		<Section labelledBy="languages-title">
-			<SectionHeading id="languages-title">{title}</SectionHeading>
-
+		<Section labelledBy="languages-title" title={title} highlight="items">
 			<ul
 				className={[
 					// SHARED SPACING
@@ -24,7 +22,7 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 				].join(" ")}
 			>
 				{languages.map((language) => (
-					<li className="col-span-full grid grid-cols-subgrid sm:items-center" key={language.label}>
+					<li className="readable -my-0.75 col-span-full grid grid-cols-subgrid py-0.75 sm:items-center" key={language.label}>
 						<span className="font-semibold text-(--foreground-color)">{language.label}</span>
 						<span aria-hidden="true">-</span>
 						<span>{language.level}</span>

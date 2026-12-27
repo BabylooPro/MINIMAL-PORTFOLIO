@@ -64,6 +64,39 @@
 	scrollbar-color: var(--border-color) transparent;
 }
 
+@layer components {
+	.readable {
+		@apply relative isolate -mx-2 px-2;
+	}
+
+	.readable::before {
+		content: "";
+		@apply absolute -inset-x-4 inset-y-0 -z-10;
+	}
+
+	/* An overflow definition is positioned against the skills list, beside its heading. */
+	.readable:has(.skill-term > :not([hidden]) + :not([hidden])) {
+		position: static;
+		&::before {
+			content: none;
+		}
+	}
+}
+
+@media screen and (forced-colors: none) {
+	.reading {
+		background-color: light-dark(#252525, #d8d8d8);
+		color: var(--background-color);
+		--border-color: var(--background-color);
+		--foreground-color: var(--background-color);
+		--muted-color: var(--background-color);
+	}
+
+	.reading:not(:has(.skill-term)) {
+		--body-color: var(--background-color);
+	}
+}
+
 /* Override Preflight's important hidden rule in the same layer for static motion alternatives. */
 @layer base {
 	.show-without-motion[hidden] {

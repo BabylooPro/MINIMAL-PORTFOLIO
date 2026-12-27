@@ -1,4 +1,4 @@
-import { Section, SectionHeading } from "@/src/components/ui/Section";
+import { Section } from "@/src/components/ui/Section";
 import type { Locale } from "@/src/lib/i18n/config";
 import { formatPortfolioDate } from "@/src/lib/i18n/format";
 import type { Experience } from "@/src/types/portfolio";
@@ -22,7 +22,7 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 
 		return (
 			<li key={id}>
-				<article className="grid gap-0.5">
+				<article className="readable -my-2 grid gap-0.5 py-2">
 					<header
 						className={[
 							// TITLE AND DATE ALIGNMENT
@@ -70,9 +70,7 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 	const personal = experiences.filter(({ role }) => !role);
 
 	return (
-		<Section className="print:break-inside-auto!" labelledBy="experience-title">
-			<SectionHeading id="experience-title">{title}</SectionHeading>
-
+		<Section className="print:break-inside-auto!" labelledBy="experience-title" title={title} highlight="items">
 			<ol className="mt-4 grid gap-6">{professional.map(renderExperience)}</ol>
 			{personal.length > 0 ? (
 				<>

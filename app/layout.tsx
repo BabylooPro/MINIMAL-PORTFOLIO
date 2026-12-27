@@ -24,7 +24,7 @@ export default function RootLayout({ children, dictionary, locale, page, usePage
 		<div
 			className={[
 				// BASE
-				"overflow-x-clip [&_button]:select-none [&_main>*]:overflow-x-clip",
+				"overflow-x-clip [&_button]:select-none [&_main>:not(:has(.readable))]:overflow-x-clip",
 				// LINK TYPOGRAPHY
 				"[&_a]:decoration-from-font [&_a]:underline-offset-[0.2em]",
 				// LINK FOCUS

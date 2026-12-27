@@ -1,6 +1,6 @@
 import { InfoIcon } from "@/src/components/icons/InfoIcon";
 import { Popover } from "@/src/components/ui/Popover";
-import { Section, SectionHeading } from "@/src/components/ui/Section";
+import { Section } from "@/src/components/ui/Section";
 
 import type { Locale } from "@/src/lib/i18n/config";
 import type { Messages } from "@/src/lib/i18n/messages/types";
@@ -140,28 +140,25 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 
 	return (
 		<Section
-			className="print:hidden"
+			className="@container print:hidden"
 			data-proof-work-carousel
 			data-videos={JSON.stringify(clips)}
+			highlight="items"
 			labelledBy="proof-work-title"
-		>
-			<div className="relative flex items-center gap-1 border-b border-(--muted-color)">
-				<SectionHeading bordered={false} id="proof-work-title">
-					{title}
-				</SectionHeading>
-
+			title={title}
+			headingAction={
 				<Popover id="proof-work" label={content.tooltipLabel} locale={locale} trigger={<InfoIcon />}>
 					<p className="whitespace-pre-line">{renderTextWithPortfolioLinks(content.description, links)}</p>
 					<p className="mt-1 text-(--muted-color) italic">{content.postscript}</p>
 				</Popover>
-			</div>
-
-			<p className="mt-2">{content.summary}</p>
+			}
+		>
+			<p className="readable mt-2 w-fit before:w-[calc(100cqw+3rem)]">{content.summary}</p>
 
 			<div
 				className={[
 					// LAYOUT AND TOUCH GESTURES
-					"reel @container mt-3 grid isolate place-items-center [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
+					"reel @container mt-3 grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
 					// RESPONSIVE CARD SIZE
 					"[--size:min(56vw,17rem,60svh)] [--scale:.75] sm:[--size:min(72vw,22rem,60svh)] sm:[--scale:.682]",
 					// TRANSITION

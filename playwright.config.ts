@@ -16,7 +16,7 @@ export default defineConfig({
 		},
 		{
 			name: "webkit-proof-work",
-			grep: /Proof Work|tooltips|pointer capabilities/,
+			grep: /Proof Work|tooltips|pointer capabilities|reading highlights/,
 			use: { browserName: "webkit" },
 		},
 	],

@@ -31,6 +31,7 @@ const definitionClass = [
 	// WIDTH AND TEXT WRAPPING
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:max-w-[calc(100%-10rem)]",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:text-right",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:text-(--body-color)",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:whitespace-normal",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:wrap-anywhere",
 ].join(" ");

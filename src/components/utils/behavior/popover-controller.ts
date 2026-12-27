@@ -1,17 +1,16 @@
-import { bindOverlayHover, clearOverlayTimer, collectOverlays } from "@/src/components/utils/behavior/overlay";
-import { isDesktopPointer, onPointerModeChange } from "@/src/components/utils/behavior/pointer-mode";
+import { bindOverlays } from "@/src/components/utils/behavior/overlay";
+import { isDesktopPointer } from "@/src/components/utils/behavior/pointer-mode";
 import { closeOpenTooltips } from "@/src/components/utils/behavior/tooltip-controller";
 
 export function initializePopoverController(): void {
-	for (const popover of collectOverlays("popover")) {
-		const { root, panel, trigger } = popover;
+	bindOverlays("popover", (root, trigger, panel, cancel) => {
 		const backdrop = root.querySelector<HTMLElement>("[data-popover-backdrop]");
 		const close = root.querySelector<HTMLButtonElement>("[data-popover-close]");
-		if (!backdrop || !close) continue;
+		if (!backdrop || !close) return;
 
 		let pinned = false;
 		const toggle = (open = false): void => {
-			clearOverlayTimer(popover);
+			cancel();
 			if (!open) pinned = false;
 			const touch = open && !isDesktopPointer();
 			if (!open && panel.contains(document.activeElement)) trigger.focus();
@@ -24,7 +23,6 @@ export function initializePopoverController(): void {
 			}
 		};
 
-		bindOverlayHover(popover, () => toggle(true), () => { if (!pinned) toggle() });
 		trigger.onclick = () => {
 			pinned = !pinned;
 			toggle(pinned);
@@ -33,12 +31,6 @@ export function initializePopoverController(): void {
 		document.addEventListener("click", (event) => {
 			if (!panel.hidden && (event.target === backdrop || !root.contains(event.target as Node))) toggle();
 		});
-		document.addEventListener("keydown", (event) => {
-			if (event.key === "Escape") {
-				if (!panel.hidden) event.preventDefault();
-				toggle();
-			}
-		});
-		onPointerModeChange(() => toggle());
-	}
+		return { open: () => toggle(true), close: () => { if (!pinned) toggle() }, reset: () => toggle() };
+	});
 }

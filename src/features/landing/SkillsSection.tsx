@@ -1,4 +1,4 @@
-import { Section, SectionHeading } from "@/src/components/ui/Section";
+import { Section } from "@/src/components/ui/Section";
 import { SkillList } from "@/src/features/landing/SkillList";
 
 import type { SkillGroup } from "@/src/types/portfolio";
@@ -12,9 +12,7 @@ export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProp
 	if (skillGroups.length === 0) return null;
 
 	return (
-		<Section labelledBy="skills-title">
-			<SectionHeading id="skills-title">{title}</SectionHeading>
-
+		<Section labelledBy="skills-title" title={title} highlight="items">
 			<dl
 				className={[
 					// GRID AND SCROLL OFFSET
@@ -26,7 +24,7 @@ export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProp
 				].join(" ")}
 			>
 				{skillGroups.map(({ id, label, skills }) => (
-					<div key={id} className="sm:col-span-full sm:grid sm:grid-cols-subgrid">
+					<div key={id} className="readable -my-1 py-1 sm:col-span-full sm:grid sm:grid-cols-subgrid">
 						<dt className="font-semibold text-(--foreground-color)">{label}</dt>
 						<dd className="mt-1 flex min-w-0 gap-2 sm:mt-0">
 							<span aria-hidden="true" className="my-1 w-px shrink-0 bg-(--border-color)" />

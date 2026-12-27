@@ -1,4 +1,4 @@
-import { Section, SectionHeading } from "@/src/components/ui/Section";
+import { Section } from "@/src/components/ui/Section";
 
 type ProfileSectionProps = {
 	title: string;
@@ -15,11 +15,9 @@ export function ProfileSection({ summary, title }: Readonly<ProfileSectionProps>
 	});
 
 	return (
-		<Section labelledBy="profile-title">
-			<SectionHeading id="profile-title">{title}</SectionHeading>
-
+		<Section labelledBy="profile-title" title={title}>
 			{paragraphs.map((paragraph) => (
-				<p key={paragraph.id} className="leading-6 first:mt-2">
+				<p key={paragraph.id} className="leading-6">
 					{paragraph.content}
 				</p>
 			))}

@@ -1,11 +1,10 @@
-export function initializeSkillExpansions(): void {
+export function initializeSkillExpansions() {
 	const skills = document.querySelector<HTMLElement>("#skills-title + dl");
 	if (!skills) return;
 
 	let active: HTMLElement | undefined;
 	let timer: number | undefined;
 	let animation: Animation | undefined;
-	let pointer: PointerEvent | undefined;
 	const desktop = matchMedia("(min-width: 40rem)");
 	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -55,22 +54,23 @@ export function initializeSkillExpansions(): void {
 		for (const term of skills.querySelectorAll("abbr")) term.tabIndex = desktop.matches ? 0 : -1;
 	};
 
-	// WEBKIT CAN FIRE POINTERMOVE AFTER SCROLL OR REFLOW WITH A STATIONARY POINTER
-	skills.addEventListener("pointermove", (event) => {
-		if (pointer?.clientX === event.clientX && pointer.clientY === event.clientY) return;
-		pointer = event;
-		if (timer || event.buttons || event.pointerType !== "mouse" || !desktop.matches) return;
+	function hover(event?: PointerEvent): void {
+		if (!event) {
+			cancel();
+			return;
+		}
+		if (timer || !desktop.matches) return;
 		const term = termAt(event);
 		if (!term || active === term) return;
 		timer = setTimeout(() => {
 			timer = undefined;
 			if (term.matches(":hover") && getSelection()?.isCollapsed) show(term);
 		}, 350);
-	});
+	}
+
 	skills.addEventListener("pointerleave", (event) => {
 		const term = event.target as HTMLElement;
 		if (!term.matches("abbr")) return;
-		pointer = undefined;
 		cancel();
 		if (active === term && !event.buttons && getSelection()?.isCollapsed) show();
 	}, true);
@@ -86,9 +86,8 @@ export function initializeSkillExpansions(): void {
 		if (desktop.matches) skills.scrollIntoView({ behavior: "instant" });
 	});
 
-	addEventListener("pointerdown", cancel);
-	addEventListener("scroll", cancel);
 	desktop.addEventListener("change", syncKeyboardAccess);
 	syncKeyboardAccess();
 	addEventListener("keydown", (event) => { if (event.key === "Escape") show() });
+	return hover;
 }

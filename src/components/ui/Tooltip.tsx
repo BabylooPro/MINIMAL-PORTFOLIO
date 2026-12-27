@@ -10,7 +10,7 @@ type TooltipProps = {
 
 export function Tooltip({ children, id, trigger, triggerClassName, triggerLabel }: Readonly<TooltipProps>) {
 	return (
-		<div className="inline-flex" data-tooltip>
+		<div className="relative inline-flex" data-tooltip>
 			<button
 				aria-describedby={id}
 				aria-label={triggerLabel}
@@ -30,10 +30,8 @@ export function Tooltip({ children, id, trigger, triggerClassName, triggerLabel 
 				aria-live="off"
 				className={[
 					// BASE STYLING
-					"fixed left-(--tooltip-left,50%) top-(--tooltip-top,50%) z-30 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto",
+					"absolute bottom-full left-1/2 z-30 mb-2 max-h-[calc(100dvh-6rem)] w-max max-w-full -translate-x-1/2 overflow-y-auto",
 					"border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
-					// TOOLTIP PLACEMENT
-					"data-[tooltip-placement=above]:-translate-y-full",
 					// HIDDEN STYLES AND TRANSITIONS
 					"invisible pointer-events-none opacity-0 transition-opacity motion-reduce:transition-none",
 					// OPEN (VISIBLE) STATE

@@ -1,46 +1,48 @@
-import { isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
-
-export type Overlay = {
-	panel: HTMLElement;
-	root: HTMLElement;
-	timer: number | undefined;
-	trigger: HTMLButtonElement;
-};
+import { isDesktopGesture, onPointerModeChange } from "@/src/components/utils/behavior/pointer-mode";
 
 const hoverOpenDelay = 300;
 const hoverCloseDelay = 150;
-
-export function collectOverlays(name: string): Overlay[] {
-	return [...document.querySelectorAll<HTMLElement>(`[data-${name}]`)].flatMap((root) => {
-		const trigger = root.querySelector<HTMLButtonElement>(`[data-${name}-trigger]`);
-		const panel = root.querySelector<HTMLElement>(`[data-${name}-panel]`);
-		return trigger && panel ? [{ panel, root, timer: undefined, trigger }] : [];
-	});
-}
-
-export function clearOverlayTimer(overlay: Overlay): void {
-	clearTimeout(overlay.timer);
-}
-
-export function isOverlayEngaged({ root }: Overlay): boolean {
-	return root.matches(":hover, :has(:focus-visible)");
-}
 
 function onDesktop(action: () => void): () => void {
 	return () => { if (isDesktopGesture()) action() };
 }
 
-export function bindOverlayHover(overlay: Overlay, open: () => void, close: () => void): void {
-	function schedule(action: () => void, delay: number): void {
-		clearOverlayTimer(overlay);
-		overlay.timer = setTimeout(action, delay);
+export function bindOverlays(
+	name: "tooltip" | "popover",
+	setup: (root: HTMLElement, trigger: HTMLButtonElement, panel: HTMLElement, cancel: () => void) => {
+		open: () => void;
+		close: () => void;
+		reset: () => void;
+	} | undefined,
+): void {
+	for (const root of document.querySelectorAll<HTMLElement>(`[data-${name}]`)) {
+		const trigger = root.querySelector<HTMLButtonElement>(`[data-${name}-trigger]`);
+		const panel = root.querySelector<HTMLElement>(`[data-${name}-panel]`);
+		if (!trigger || !panel) continue;
+
+		let timer: number;
+		const cancel = () => clearTimeout(timer);
+		const actions = setup(root, trigger, panel, cancel);
+		if (!actions) continue;
+
+		function schedule(action: () => void, delay: number): void {
+			cancel();
+			timer = setTimeout(action, delay);
+		}
+
+		const engaged = () => root.matches(":hover, :has(:focus-visible)");
+		const scheduleClose = onDesktop(() => schedule(() => { if (!engaged()) actions.close() }, hoverCloseDelay));
+
+		trigger.onpointerenter = onDesktop(() => schedule(actions.open, hoverOpenDelay));
+		trigger.onfocus = onDesktop(actions.open);
+		panel.onpointerenter = onDesktop(cancel);
+		root.addEventListener("focusout", scheduleClose);
+		root.onpointerleave = scheduleClose;
+		onPointerModeChange(actions.reset);
+		document.addEventListener("keydown", (event) => {
+			if (event.key !== "Escape") return;
+			if (trigger.ariaExpanded === "true" || panel.dataset.open || engaged()) event.preventDefault();
+			actions.reset();
+		});
 	}
-
-	const scheduleClose = onDesktop(() => schedule(() => { if (!isOverlayEngaged(overlay)) close() }, hoverCloseDelay));
-
-	overlay.trigger.onpointerenter = onDesktop(() => schedule(open, hoverOpenDelay));
-	overlay.trigger.onfocus = onDesktop(open);
-	overlay.panel.onpointerenter = onDesktop(() => clearOverlayTimer(overlay));
-	overlay.root.addEventListener("focusout", scheduleClose);
-	overlay.root.onpointerleave = scheduleClose;
 }

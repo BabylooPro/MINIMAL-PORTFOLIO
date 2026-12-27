@@ -1,5 +1,5 @@
 import { ExternalLink } from "@/src/components/ui/ExternalLink";
-import { Section, SectionHeading } from "@/src/components/ui/Section";
+import { Section } from "@/src/components/ui/Section";
 import sideProjects from "@/src/features/landing/generated/side-projects.json";
 
 import type { Locale } from "@/src/lib/i18n/config";
@@ -45,10 +45,8 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 	if (generatedProjects.length === 0) return null;
 
 	return (
-		<Section labelledBy="side-projects-title">
-			<SectionHeading id="side-projects-title">{title}</SectionHeading>
-
-			<ul className="grid gap-x-6 sm:grid-cols-2">
+		<Section labelledBy="side-projects-title" title={title} highlight="items">
+			<ul className="grid gap-x-6 [--divider:var(--border-color)] sm:grid-cols-2">
 				{generatedProjects.map((project, index) => {
 					const localizedProject = content.projects[project.slug];
 					const name = localizedProject?.title ?? project.name;
@@ -70,15 +68,22 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 									].join(" ")}
 								/>
 							) : null}
-							<article className="relative my-2.5 flex-1 sm:flex sm:flex-col">
+							<article
+								className={[
+									// PROJECT LAYOUT
+									"readable my-0.5 flex-1 py-2 sm:flex sm:flex-col",
+									// SPLIT THE HIT AREA AT THE COLUMN DIVIDER
+									index % 2 === 1 ? "sm:before:-left-1" : "sm:before:-right-1",
+								].join(" ")}
+							>
 								{index % 2 === 1 ? (
 									<span
 										aria-hidden="true"
 										className={[
 											// COLUMN DIVIDER POSITION
-											"absolute top-0 bottom-0 -inset-s-3",
+											"absolute inset-y-2 -inset-s-5",
 											// DESKTOP VISIBILITY AND COLOR
-											"hidden w-px bg-(--border-color) opacity-20 sm:block",
+											"hidden w-px bg-(--divider) opacity-20 sm:block",
 										].join(" ")}
 									/>
 								) : null}
