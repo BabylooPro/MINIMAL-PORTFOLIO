@@ -109,7 +109,7 @@ function VideoPreviewButton({ direction, label }: Readonly<{ direction: "previou
 			aria-label={label}
 			className={[
 				// BUTTON HIT AREA
-				"z-11 flex h-(--side) w-[min(var(--side),(100%-var(--size))/2)] cursor-pointer items-center p-1",
+				"z-11 flex h-(--side) w-[min(var(--side),(100%-var(--size))/2)] items-center p-1",
 				// ARROW ALIGNMENT
 				direction === "next" ? "justify-self-end justify-end" : "justify-self-start",
 			].join(" ")}
@@ -242,7 +242,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 						/>
 					</div>
 
-					<button aria-label={content.play} className={`${overlayClass} size-12 cursor-pointer bg-black/60`} hidden type="button">
+					<button aria-label={content.play} className={`${overlayClass} size-12 bg-black/60`} hidden type="button">
 						<svg aria-hidden="true" width="20" viewBox="0 0 20 20" fill="currentColor">
 							<path d="M4 2v16l13-8z" />
 						</svg>

@@ -79,7 +79,7 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 					aria-pressed={isSelected}
 					className={[
 						// BASE
-						"appearance-none cursor-pointer relative px-1 py-0.5 sm:w-16",
+						"appearance-none relative px-1 py-0.5 sm:w-16",
 						// TOUCH TARGET
 						"after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
 						// PRESSED STATE
