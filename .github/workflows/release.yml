@@ -148,16 +148,34 @@ jobs:
                     --notes-file "$RELEASE_NOTES_FILE" \
                     --latest
 
+            - name: Create the release app token
+              id: release_app
+              if: inputs.environment == 'production'
+              uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+              with:
+                  client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+                  permission-contents: write
+
             - name: Bump the next patch version
               if: inputs.environment == 'production'
+              env:
+                  GH_TOKEN: ${{ steps.release_app.outputs.token }}
               run: |
                   set -euo pipefail
 
                   pnpm version patch --no-git-tag-version
                   next_version="$(node --input-type=module --eval 'import packageJson from "./package.json" with { type: "json" }; process.stdout.write(packageJson.version);')"
 
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git add package.json
-                  git commit -m "updated(release): bump version to $next_version"
-                  git push origin HEAD:main
+                  gh api graphql --jq '.data.createCommitOnBranch.commit.oid' \
+                    -f repo="$GITHUB_REPOSITORY" -f head="$GITHUB_SHA" \
+                    -f message="updated: bump version to \`$next_version\`" \
+                    -f package="$(base64 -w0 package.json)" \
+                    -f query='mutation($repo: String!, $head: GitObjectID!, $message: String!, $package: Base64String!) {
+                      createCommitOnBranch(input: {
+                        branch: { repositoryNameWithOwner: $repo, branchName: "main" }
+                        expectedHeadOid: $head
+                        message: { headline: $message }
+                        fileChanges: { additions: [{ path: "package.json", contents: $package }] }
+                      }) { commit { oid } }
+                    }'

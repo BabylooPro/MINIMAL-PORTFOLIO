@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { createWriteStream, readFileSync } from "node:fs";
 import path from "node:path";
+import { pipeline } from "node:stream/promises";
 import type { EventData } from "node:test";
-import type { TestEvent } from "node:test/reporters";
+import { lcov, type TestEvent } from "node:test/reporters";
 
 import type { JSONReport, JSONReportSuite } from "@playwright/test/reporter";
 import type { validatePerformanceBudget } from "@/scripts/production-budget/validate.mts";
@@ -11,7 +12,12 @@ type UnitReport = EventData.TestSummary["counts"] & { failures: string[] };
 
 export default async function* unitReporter(events: AsyncIterable<TestEvent>) {
 	const failures: string[] = [];
-	for await (const { type, data } of events) {
+	for await (const event of events) {
+		const { type, data } = event;
+		if (type === "test:coverage") {
+			const output = path.join(data.summary.workingDirectory, ".cache/coverage/node.info");
+			await pipeline([event], new lcov(), createWriteStream(output));
+		}
 		if (type === "test:fail" && !data.todo) failures.push(data.name);
 		if (type === "test:summary" && !data.file) yield JSON.stringify({ ...data.counts, failures });
 	}
@@ -67,7 +73,8 @@ function renderReport(directory: string, steps: Record<string, { outcome: string
 	const failures: string[] = [];
 
 	function readReport<T>(id: string): T | undefined {
-		if (!["success", "failure"].includes(steps[id]?.outcome)) return;
+		const outcome = steps[id]?.outcome;
+		if (outcome !== "success" && outcome !== "failure") return;
 		try {
 			return JSON.parse(readFileSync(path.join(directory, `${id}.json`), "utf8"));
 		} catch {
