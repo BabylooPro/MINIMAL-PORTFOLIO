@@ -10,5 +10,5 @@
 		"noImplicitAny": false,
 		"useUnknownInCatchVariables": false
 	},
-	"include": ["config/**/*.mts", "scripts/**/*.mts", "vite.config.ts"]
+	"include": ["config/**/*.mts", "scripts/**/*.mts", "playwright.config.ts", "vite.config.ts"]
 }

@@ -20,7 +20,7 @@ export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProp
 					// GRID AND SCROLL OFFSET
 					"relative mt-2 grid scroll-mt-32",
 					// ROW AND COLUMN SPACING
-					"gap-x-2 gap-y-[9px]",
+					"gap-x-2 gap-y-2.25 print:gap-y-[0.675rem]",
 					// DESKTOP COLUMNS
 					"sm:grid-cols-[max-content_minmax(0,1fr)]",
 				].join(" ")}
