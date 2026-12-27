@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { performanceBudget } from "@/config/performance-budget.mts";
@@ -15,6 +16,10 @@ const measurement = await measureProductionOutput({ outputDirectory: defaultOutp
 const validation = validatePerformanceBudget(measurement, performanceBudget);
 
 process.stdout.write(renderTerminalReport(measurement, validation));
+
+if (process.env.PERFORMANCE_BUDGET_OUTPUT_FILE) {
+	await writeFile(process.env.PERFORMANCE_BUDGET_OUTPUT_FILE, JSON.stringify(validation));
+}
 
 if (writeReport) {
 	if (!validation.isComplete) {
