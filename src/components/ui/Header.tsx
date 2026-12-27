@@ -1,4 +1,3 @@
-import "./header.css";
 import { Container } from "@/src/components/ui/Container";
 import { LanguageSwitcher } from "@/src/components/ui/LanguageSwitcher";
 
@@ -30,15 +29,43 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 	const profileLinks = portfolio.links.filter((link) => isExternalHttpLink(link.href));
 
 	return (
-		<div className="pointer-events-none sticky top-0 z-40" data-header-space>
-			<header className="pointer-events-auto relative z-40 bg-(--background-color) pt-[env(safe-area-inset-top)]" data-page-top data-page-header-shell tabIndex={-1}>
+		<div
+			className={[
+				"pointer-events-none sticky top-0 z-40 print:static",
+				"[--header-top:0.75rem] [--header-bottom:0.75rem] sm:[--header-top:2.5rem] sm:[--header-bottom:2.25rem]",
+				// Reserve the expanded height while the sticky header collapses.
+				"[@media_screen]:h-[calc(env(safe-area-inset-top)+var(--header-top)+var(--identity-height)+var(--header-details-height)+var(--header-bottom)+1px)]",
+			].join(" ")}
+			data-header-space
+		>
+			<header className="pointer-events-auto relative z-40 bg-(--background-color) pt-[env(safe-area-inset-top)] print:static" data-page-top data-page-header-shell tabIndex={-1}>
 				<Container>
-					<div data-page-header>
+					<div
+						className={[
+							"border-b border-transparent [transition:border-color_150ms_ease] data-scrolled:border-(--border-color)",
+							"[--header-progress:0] [--header-morph:0]",
+							"pt-[calc(var(--header-top)+(16px-var(--header-top))*var(--header-progress))]",
+							"pb-[calc(var(--header-bottom)+(16px-var(--header-bottom))*var(--header-progress))]",
+						].join(" ")}
+						data-page-header
+					>
 						<div className="relative flex items-start justify-between gap-4">
-							<div className="min-w-0 flex-1" data-header-identity-transition>
-								<div data-header-identity>
+							<div
+								className={[
+									"min-w-0 flex-1 sm:relative sm:overflow-hidden sm:will-change-[height]",
+									"sm:h-[calc(var(--identity-height)+(3rem-var(--identity-height))*var(--header-morph))]",
+								].join(" ")}
+								data-header-identity-transition
+							>
+								<div
+									className={[
+										"max-sm:grid max-sm:min-h-10 max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-3",
+										"sm:opacity-[calc((1-var(--header-progress))*20)] sm:will-change-[opacity,transform]",
+									].join(" ")}
+									data-header-identity
+								>
 									<IdentityHeading className="flex items-center gap-3 text-3xl font-semibold tracking-tight text-(--foreground-color) max-sm:contents">
-										<a href={getLocalePath(currentLocale)} className="size-10 max-sm:row-span-2" data-header-morph="avatar">
+										<a href={getLocalePath(currentLocale)} className="size-10 max-sm:row-span-2 sm:[translate:0_calc(var(--header-morph)*0.5rem)]" data-header-morph="avatar">
 											<span className="sr-only">{portfolio.name}</span>
 
 											<img
@@ -49,29 +76,57 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 											/>
 										</a>
 
-										<span className="max-sm:place-self-start max-sm:text-xl max-sm:leading-6" data-header-morph="name">
+										<span
+											className="max-sm:place-self-start max-sm:text-xl max-sm:leading-6 sm:origin-left sm:[translate:0_calc(var(--header-morph)*-0.125rem)] sm:[scale:calc(1-var(--header-morph)/3)]"
+											data-header-morph="name"
+										>
 											{portfolio.name}
 										</span>
 									</IdentityHeading>
 
-									<p className="self-end text-balance text-sm font-medium sm:hidden" data-mobile-role-rotator>
+									<p
+										className={[
+											"self-end text-balance text-sm font-medium sm:hidden max-sm:data-role-fading:opacity-0",
+											"max-sm:motion-safe:transition-opacity max-sm:motion-safe:duration-500",
+										].join(" ")}
+										data-mobile-role-rotator
+									>
 										<span className="sr-only">
 											{portfolio.role}
 										</span>
 
 										{mobileRoles.map((role, index) => (
-											<span aria-hidden="true" data-mobile-role hidden={index > 0} key={role}>
+											<span
+												aria-hidden="true"
+												className="show-without-motion motion-reduce:[&+&]:before:content-['_|_']"
+												data-mobile-role
+												hidden={index > 0}
+												key={role}
+											>
 												{role}
 											</span>
 										))}
 									</p>
 
-									<p className="mt-2 hidden font-medium text-(--foreground-color) sm:block sm:pb-1" data-header-morph="role">
+									<p
+										className={[
+											"mt-2 hidden font-medium text-(--foreground-color) sm:block sm:pb-1 sm:origin-[0_0.75rem]",
+											"sm:[translate:calc(var(--header-morph)*3.25rem)_calc(var(--header-morph)*-1.1875rem)] sm:[scale:calc(1-var(--header-morph)/8)]",
+										].join(" ")}
+										data-header-morph="role"
+									>
 										{portfolio.role}
 									</p>
 								</div>
 
-								<div aria-hidden="true" className="hidden" data-header-compact-identity>
+								<div
+									aria-hidden="true"
+									className={[
+										"pointer-events-none absolute inset-x-0 top-0 hidden h-12 grid-cols-[auto_minmax(0,1fr)] grid-rows-2 gap-x-3 pb-2 sm:grid",
+										"[translate:0_0.5rem] opacity-[calc((var(--header-progress)-0.9)*20)] will-change-[opacity,transform]",
+									].join(" ")}
+									data-header-compact-identity
+								>
 									<div className="size-10 row-span-2">
 										<img
 											src="/myface.jpg"
@@ -101,7 +156,17 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 						</div>
 
 						<div className="relative">
-							<div className="overflow-hidden sm:flex sm:flex-col sm:justify-end" data-header-scroll-hidden>
+							<div
+								className={[
+									"overflow-hidden [contain:layout_paint] will-change-[height,opacity]",
+									"sm:flex sm:flex-col sm:justify-end sm:h-[calc(var(--header-details-height)*(1-var(--header-progress)))] sm:opacity-[calc(1-var(--header-progress))]",
+									"max-sm:data-ready:not-data-collapsed:max-h-(--header-details-height) max-sm:data-ready:will-change-[opacity,transform]",
+									"max-sm:data-collapsed:max-h-0 max-sm:data-collapsed:[translate:0_-0.5rem] max-sm:data-collapsed:opacity-0",
+									"max-sm:motion-safe:data-ready:[transition:max-height_380ms_ease,opacity_320ms_linear,transform_380ms_ease]",
+									"print:h-auto! print:max-h-none! print:opacity-100! print:overflow-visible!",
+								].join(" ")}
+								data-header-scroll-hidden
+							>
 								<div className="max-sm:pt-4 max-sm:text-sm sm:flex-none" data-header-scroll-content>
 									<p>{portfolio.location}</p>
 

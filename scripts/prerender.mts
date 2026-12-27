@@ -78,6 +78,8 @@ try {
 const siteControllerAssets = readSiteControllerAssets({ manifest, controllerSrc: siteController.src, siteControllerEntry, distDirectory });
 const staticTemplateHtml = removeReactAndUnusedModules(templateHtml);
 const localizedTemplateHtml = removeLocaleRedirect(staticTemplateHtml);
+const utilities: [string, string][] = JSON.parse(await readFile(path.join(manifestDirectory, "utilities.json"), "utf8"));
+const classNames = new Map(utilities.map(([name, short]) => [escapeHtml(name).replaceAll("'", "&#x27;"), short]));
 
 const renderedPages = await Promise.all(
 	staticRoutes.map(async (route) => {
@@ -92,6 +94,8 @@ const renderedPages = await Promise.all(
 			.replace('<html lang="en">', `<html lang="${page.lang}">`)
 			.replace(pageTitlePattern, `<title>${escapeHtml(page.title)}</title>`)
 			.replace(rootPattern, `<div id="root">${page.appHtml}</div>`)
+			.replace(/ class="([^"]*)"/g, (_, value: string) =>
+				` class="${value.split(" ").map((name) => classNames.get(name) ?? name).join(" ")}"`)
 			.replace(pageMetadataMarker, renderMetadata(page, siteName))
 			.replace(alternateLinksMarker, renderAlternateLinks(pageAlternateLinks))
 			.replace(structuredDataMarker, `<script type="application/ld+json">${structuredDataJson}</script>`);

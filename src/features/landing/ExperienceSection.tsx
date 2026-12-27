@@ -63,7 +63,7 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 	const personal = experiences.filter(({ role }) => !role);
 
 	return (
-		<Section labelledBy="experience-title">
+		<Section className="print:break-inside-auto!" labelledBy="experience-title">
 			<SectionHeading id="experience-title">{title}</SectionHeading>
 
 			<ol className="mt-4 grid gap-6">{professional.map(renderExperience)}</ol>

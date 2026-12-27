@@ -46,18 +46,40 @@ const videos = [
 	preview: string;
 }[];
 
+const cardClass = "relative aspect-square w-(--size) [--x:calc((100cqw-var(--side))*var(--slide)/2)]";
+const overlayClass = "absolute inset-0 m-auto grid place-items-center text-white";
+
 function VideoPreview({ position, src }: Readonly<{ position: "previous" | "center" | "next" | ""; src?: string | undefined }>) {
 	return (
-		<picture className="pointer-events-none relative">
-			<img alt="" className="size-full object-cover" data-proof-work-preview={position} loading="lazy" src={src} />
+		<picture
+			className={[
+				cardClass,
+				"pointer-events-none text-(--border-color) has-[[data-proof-work-preview=center]]:z-1 has-[[data-proof-work-preview='']]:opacity-0",
+			].join(" ")}
+		>
+			<img
+				alt=""
+				className="size-full border border-transparent object-cover motion-safe:[transition:filter_.27s]"
+				data-proof-work-preview={position}
+				loading="lazy"
+				src={src}
+			/>
 		</picture>
 	);
 }
 
 function VideoPreviewButton({ direction, label }: Readonly<{ direction: "previous" | "next"; label: string }>) {
 	return (
-		<button aria-label={label} className="flex cursor-pointer items-center" data-proof-work-direction={direction} type="button">
-			<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" width="28">
+		<button
+			aria-label={label}
+			className={[
+				"z-11 flex h-(--side) w-[min(var(--side),(100%-var(--size))/2)] cursor-pointer items-center p-1",
+				direction === "next" ? "justify-self-end justify-end" : "justify-self-start",
+			].join(" ")}
+			data-proof-work-direction={direction}
+			type="button"
+		>
+			<svg aria-hidden="true" className={direction === "next" ? "rotate-180" : undefined} fill="none" viewBox="0 0 24 24" width="28">
 				<path d="M16 4 8 12l8 8" stroke="black" strokeOpacity="0.7" strokeWidth="4" />
 				<path d="M16 4 8 12l8 8" stroke="white" strokeWidth="2.25" />
 			</svg>
@@ -81,7 +103,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 
 	return (
 		<Section
-			className="no-print"
+			className="print:hidden"
 			data-proof-work-carousel
 			data-videos={JSON.stringify(clips)}
 			labelledBy="proof-work-title"
@@ -99,17 +121,34 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 
 			<p className="mt-2">{content.summary}</p>
 
-			<div className="reel mt-3">
+			<div
+				className={[
+					"reel @container mt-3 grid isolate place-items-center [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
+					"[--size:min(56vw,17rem,60svh)] [--scale:.75] sm:[--size:min(72vw,22rem,60svh)] sm:[--scale:.682]",
+					"[--side:calc(var(--size)*var(--scale))] [&_:focus-visible]:[outline:2px_solid_white] [&_:focus-visible]:-outline-offset-3",
+				].join(" ")}
+			>
 				<VideoPreviewButton direction="previous" label={content.previousVideo} />
 				<VideoPreview position="previous" src={videos.at(-1)?.preview} />
 				<VideoPreview position="center" src={activeVideo.preview} />
 				<VideoPreview position="next" src={videos[1].preview} />
 				<VideoPreview position="" />
 
-				<div className="relative overflow-hidden" data-proof-work-active-card>
+				<div
+					className={[
+						cardClass,
+						"z-10 overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:z-1 after:border after:border-(--border-color)",
+						"data-proof-work-preview:pointer-events-none data-proof-work-preview:opacity-0 data-proof-work-preview:[clip-path:inset(1px)]",
+						"data-proof-work-preview:after:content-none",
+					].join(" ")}
+					data-proof-work-active-card
+				>
 					<video
 						aria-label={activeVideo.label}
-						className="size-full object-cover scheme-dark"
+						className={[
+							"size-full object-cover scheme-dark [&:is(:fullscreen,:-webkit-full-screen)]:object-contain",
+							"has-[+[data-proof-work-transition-loader]:not([hidden])]:opacity-0",
+						].join(" ")}
 						data-proof-work-player
 						muted
 						playsInline
@@ -120,11 +159,16 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 						<source src={activeVideo.source} type="video/mp4" />
 					</video>
 
-					<div aria-hidden="true" data-proof-work-transition-loader hidden>
+					<div
+						aria-hidden="true"
+						className={`${overlayClass} pointer-events-none motion-safe:[transition:opacity_.1s_.2s] motion-safe:starting:opacity-0`}
+						data-proof-work-transition-loader
+						hidden
+					>
 						<span className="size-20 animate-spin border-[3px] border-white border-t-transparent motion-reduce:animate-none" />
 					</div>
 
-					<button aria-label={content.play} hidden type="button">
+					<button aria-label={content.play} className={`${overlayClass} size-12 cursor-pointer bg-black/60`} hidden type="button">
 						<svg aria-hidden="true" width="20" viewBox="0 0 20 20" fill="currentColor">
 							<path d="M4 2v16l13-8z" />
 						</svg>

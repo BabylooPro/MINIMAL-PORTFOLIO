@@ -21,7 +21,14 @@ export default function RootLayout({ children, dictionary, locale, page, usePage
 	const { messages, portfolio } = dictionary;
 
 	return (
-		<div className="overflow-x-clip" id="top">
+		<div
+			className={[
+				"overflow-x-clip [&_button]:select-none [&_main>*]:overflow-x-clip",
+				"[&_a]:decoration-from-font [&_a]:underline-offset-[0.2em]",
+				"[&_a:focus-visible]:[outline:2px_solid_currentColor] [&_a:focus-visible]:outline-offset-4",
+			].join(" ")}
+			id="top"
+		>
 			<Header
 				currentLocale={locale}
 				labels={messages.labels}

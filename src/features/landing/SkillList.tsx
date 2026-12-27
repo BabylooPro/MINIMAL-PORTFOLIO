@@ -6,6 +6,27 @@ export const skillGridClass = "mt-2 grid gap-1.5 sm:tracking-tight";
 
 const wideLogos = new Set(["dotnet", "tailwindcss", "docker", "aws", "android"]);
 
+// Keep both forms in the same term so browser Find can reveal either one.
+const termClass = [
+	"skill-term group/term inline-block overflow-hidden align-top",
+	"supports-[content-visibility:hidden]:[&>[hidden]]:block supports-[content-visibility:hidden]:[&>[hidden]]:[content-visibility:hidden]",
+	"max-sm:not-has-[[hidden]]:inline-flex max-sm:not-has-[[hidden]]:flex-col max-sm:not-has-[[hidden]]:align-bottom",
+	"sm:[@media(scripting:enabled)]:whitespace-nowrap",
+	"sm:[@media(scripting:enabled)]:not-has-[[hidden]]:[text-decoration:underline_var(--border-color)]",
+	"sm:[@media(scripting:enabled)]:not-has-[[hidden]]:underline-offset-[0.2em]",
+].join(" ");
+
+const definitionClass = [
+	"supports-[content-visibility:hidden]:block max-sm:order-1",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:absolute",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:right-0",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:bottom-[calc(100%+0.5rem+1px)]",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:max-w-[calc(100%-10rem)]",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:text-right",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:whitespace-normal",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:wrap-anywhere",
+].join(" ");
+
 const expansions = new Map([
 	["SQL", "Structured Query Language"],
 	["HTML", "HyperText Markup Language"],
@@ -47,17 +68,21 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 				return (
 					<Fragment key={id}>
 						{index > 0 ? " " : null}
-						<li className="inline-flex items-center gap-0.5 align-top">
+						<li className="group inline-flex items-center gap-0.5 align-top">
 							{icon ? (
-								<svg aria-hidden="true" className="shrink-0" fill="currentColor" height="12" width={wideLogos.has(icon) ? 16 : 12}>
+								<svg
+									aria-hidden="true"
+									className={definition ? "shrink-0 max-sm:group-not-has-[[hidden]]:self-start max-sm:group-not-has-[[hidden]]:mt-1.5" : "shrink-0"}
+									fill="currentColor" height="12" width={wideLogos.has(icon) ? 16 : 12}
+								>
 									<use href={`/skill-logos.svg#${icon}`} />
 								</svg>
 							) : null}
 							{definition ? (
 								<span>
-									<Term className="skill-term inline-block overflow-hidden align-top" aria-describedby={definitionId}>
+									<Term className={termClass} aria-describedby={definitionId}>
 										<span>{label}</span>
-										<span id={definitionId} lang={id === "HERMES" ? undefined : "en"} data-until-found="" ref={hideDefinition}>{definition}</span>
+										<span className={definitionClass} id={definitionId} lang={id === "HERMES" ? undefined : "en"} data-until-found="" ref={hideDefinition}>{definition}</span>
 									</Term>{comma}
 								</span>
 							) : label + comma}

@@ -1,9 +1,13 @@
 @import "tailwindcss" source(none);
 @import "@/app/styles/print.css";
+@source "../../index.html";
 @source "../**/*.tsx";
 @source "../../src/**/*.tsx";
 
 :root {
+	@apply overscroll-y-none motion-safe:scroll-smooth;
+	-webkit-tap-highlight-color: transparent;
+
 	--background-color: #ffffff;
 	--active-hover-color: #262626;
 	--border-color: #a3a3a3;
@@ -60,93 +64,9 @@
 	scrollbar-color: var(--border-color) transparent;
 }
 
-li::marker {
-	color: var(--muted-color);
-}
-
-button {
-	user-select: none;
-}
-
-html {
-	background: var(--background-color);
-	scroll-behavior: smooth;
-	-webkit-tap-highlight-color: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	html {
-		scroll-behavior: auto;
-	}
-
-	[data-mobile-role] + [data-mobile-role]::before {
-		content: " | ";
-	}
-}
-
+/* Override Preflight's important hidden rule in the same layer for static motion alternatives. */
 @layer base {
-	@media (prefers-reduced-motion: reduce) {
-		[data-mobile-role][hidden] {
-			/* biome-ignore lint/complexity/noImportantStyles: the Tailwind preflight rule this overrides is itself !important, so nothing else can win */
-			display: inline !important;
-		}
+	.show-without-motion[hidden] {
+		@apply motion-reduce:inline!;
 	}
-}
-
-body {
-	background: var(--background-color);
-	color: var(--body-color);
-	min-height: 100vh;
-	margin: 0;
-	overflow-anchor: none;
-}
-
-html, body {
-	overscroll-behavior-y: none;
-}
-
-main > * {
-	overflow-x: clip;
-}
-
-/* Searchable hidden content needs a box that supports size containment. */
-@supports (content-visibility: hidden) {
-	abbr [hidden="until-found"] {
-		display: block;
-		content-visibility: hidden;
-	}
-}
-
-@media (width >= 40rem) {
-	[data-header-morph="avatar"] {
-		translate: 0 calc(var(--header-morph) * 0.5rem);
-	}
-
-	[data-header-morph="name"] {
-		transform-origin: left;
-		translate: 0 calc(var(--header-morph) * -0.125rem);
-		scale: calc(1 - var(--header-morph) / 3);
-	}
-
-	[data-header-morph="role"] {
-		transform-origin: 0 0.75rem;
-		translate: calc(var(--header-morph) * 3.25rem) calc(var(--header-morph) * -1.1875rem);
-		scale: calc(1 - var(--header-morph) / 8);
-	}
-}
-
-@layer base {
-	a {
-		color: inherit;
-	}
-}
-
-a {
-	text-decoration-thickness: from-font;
-	text-underline-offset: 0.2em;
-}
-
-a:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 4px;
 }

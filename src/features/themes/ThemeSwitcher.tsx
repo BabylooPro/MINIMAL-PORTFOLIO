@@ -27,7 +27,7 @@ export function ThemeSwitcher({ theme }: Readonly<ThemeSwitcherProps>) {
 	];
 
 	return (
-		<fieldset className="no-print m-0 min-is-0 flex-none p-0">
+		<fieldset className="print:hidden m-0 min-is-0 flex-none p-0">
 			<legend className="sr-only">{theme.legend}</legend>
 			<ChoiceSwitcher action="button" choices={preferences} />
 		</fieldset>

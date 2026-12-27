@@ -1,4 +1,3 @@
-import "./skills.css";
 import { Section, SectionHeading } from "@/src/components/ui/Section";
 import { SkillList } from "@/src/features/landing/SkillList";
 

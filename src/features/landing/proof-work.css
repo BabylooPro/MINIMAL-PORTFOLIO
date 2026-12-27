@@ -4,47 +4,6 @@
 	initial-value: 0;
 }
 
-.reel {
-	--size: min(56vw, 17rem, 60svh);
-	--scale: .75;
-	--side: calc(var(--size) * var(--scale));
-	container-type: inline-size;
-	display: grid;
-	place-items: center;
-	touch-action: pan-y pinch-zoom;
-	isolation: isolate;
-}
-
-@media (width >= 40rem) {
-	.reel {
-		--size: min(72vw, 22rem, 60svh);
-		--scale: .682;
-	}
-}
-
-.reel > * {
-	grid-area: 1 / 1;
-	width: var(--size);
-	aspect-ratio: 1;
-	--x: calc((100cqw - var(--side)) * var(--slide) / 2);
-}
-
-.reel picture {
-	color: var(--border-color);
-}
-
-.reel img {
-	border: 1px solid transparent;
-}
-
-.reel picture:has([data-proof-work-preview="center"]) {
-	z-index: 1;
-}
-
-.reel picture:has([data-proof-work-preview=""]) {
-	opacity: 0;
-}
-
 /* Use one progress value for the poster and its unscaled one-pixel stroke. */
 .reel picture::after {
 	--y: calc((var(--size) - var(--side)) * abs(var(--slide)) / 2);
@@ -74,23 +33,6 @@
 	filter: grayscale(1) brightness(.8);
 }
 
-.reel > button {
-	width: min(var(--side), (100% - var(--size)) / 2);
-	height: var(--side);
-	justify-self: start;
-	z-index: 11;
-	padding: 4px;
-}
-
-.reel > button:last-child {
-	justify-self: end;
-	justify-content: flex-end;
-}
-
-.reel > button:last-child svg {
-	transform: rotate(180deg);
-}
-
 @media (hover: hover) {
 	.reel:has(> button:first-child:hover) img[data-proof-work-preview="previous"],
 	.reel:has(> button:last-child:hover) img[data-proof-work-preview="next"] {
@@ -98,79 +40,8 @@
 	}
 }
 
-[data-proof-work-active-card] {
-	z-index: 10;
-}
-
-[data-proof-work-active-card]:not([data-proof-work-preview])::after {
-	border: 1px solid var(--border-color);
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: 1;
-	pointer-events: none;
-}
-
-[data-proof-work-active-card][data-proof-work-preview] {
-	clip-path: inset(1px);
-	opacity: 0;
-	pointer-events: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-	[data-proof-work-transition-loader] {
-		transition: opacity .1s .2s;
-
-		@starting-style {
-			opacity: 0;
-		}
-	}
-
 	.reel picture, [data-proof-work-active-card][data-proof-work-preview] {
 		transition: --slide .27s cubic-bezier(.22,.74,.25,1), color .27s, filter .27s, opacity .16s;
-	}
-
-	.reel img {
-		transition: filter .27s;
-	}
-}
-
-.reel video:is(:fullscreen, :-webkit-full-screen) {
-	object-fit: contain;
-}
-
-.reel video:has(+ [data-proof-work-transition-loader]:not([hidden])) {
-	opacity: 0;
-}
-
-[data-proof-work-active-card] > :is(button, div) {
-	position: absolute;
-	inset: 0;
-	margin: auto;
-	display: grid;
-	place-items: center;
-	color: white;
-	pointer-events: none;
-}
-
-.reel [data-proof-work-active-card] > button {
-	width: 48px;
-	height: 48px;
-	background: #0009;
-	cursor: pointer;
-	pointer-events: auto;
-}
-
-.reel :focus-visible {
-	outline: 2px solid white;
-	outline-offset: -3px;
-}
-
-@media (min-width: 40rem) and (hover: hover) and (pointer: fine) {
-	[data-popover-panel] {
-		position: absolute;
-		top: calc(100% + .5rem);
-		translate: -50% 0;
-		z-index: 30;
 	}
 }
