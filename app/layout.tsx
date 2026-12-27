@@ -23,8 +23,11 @@ export default function RootLayout({ children, dictionary, locale, page, usePage
 	return (
 		<div
 			className={[
+				// BASE
 				"overflow-x-clip [&_button]:select-none [&_main>*]:overflow-x-clip",
+				// LINK TYPOGRAPHY
 				"[&_a]:decoration-from-font [&_a]:underline-offset-[0.2em]",
+				// LINK FOCUS
 				"[&_a:focus-visible]:[outline:2px_solid_currentColor] [&_a:focus-visible]:outline-offset-4",
 			].join(" ")}
 			id="top"

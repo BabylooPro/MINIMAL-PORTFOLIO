@@ -167,7 +167,6 @@ function separateSiteController(): Plugin {
 	};
 }
 
-// Share short names for verbose Tailwind variants with the static renderer.
 function compactUtilities(): Plugin {
 	const names = new Map<string, string>();
 	const visitor: LightningCSSOptions["visitor"] = {

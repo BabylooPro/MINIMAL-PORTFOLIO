@@ -22,7 +22,15 @@ export function PrivacySection({ content, email }: Readonly<PrivacySectionProps>
 			<LegalSection description={content.cvDownloadDescription} id="privacy-cv-download-title" title={content.cvDownloadTitle} />
 
 			<LegalSection description={content.hostingDescription} id="privacy-hosting-title" title={content.hostingTitle}>
-				<ExternalLink className="mt-1 inline-flex underline underline-offset-2" href={privacyPolicyUrls.cloudflare}>
+				<ExternalLink
+					className={[
+						// LINK LAYOUT
+						"mt-1 inline-flex",
+						// UNDERLINE
+						"underline underline-offset-2",
+					].join(" ")}
+					href={privacyPolicyUrls.cloudflare}
+				>
 					{content.hostingPrivacyPolicyLabel}
 				</ExternalLink>
 			</LegalSection>
@@ -32,7 +40,15 @@ export function PrivacySection({ content, email }: Readonly<PrivacySectionProps>
 			<LegalSection description={content.contactDescription} id="privacy-contact-title" title={content.contactTitle}>
 				<ContactEmail email={email} />
 
-				<ExternalLink className="mt-1 flex w-fit underline underline-offset-2" href={privacyPolicyUrls.google}>
+				<ExternalLink
+					className={[
+						// LINK LAYOUT
+						"mt-1 flex w-fit",
+						// UNDERLINE
+						"underline underline-offset-2",
+					].join(" ")}
+					href={privacyPolicyUrls.google}
+				>
 					{content.emailProviderPrivacyPolicyLabel}
 				</ExternalLink>
 			</LegalSection>

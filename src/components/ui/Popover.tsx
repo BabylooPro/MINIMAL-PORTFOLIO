@@ -19,7 +19,11 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				aria-expanded="false"
 				aria-label={label}
 				className={[
-					"flex size-6 cursor-pointer items-center justify-center text-(--muted-color) hover:text-(--foreground-color)",
+					// BASE
+					"flex size-6 cursor-pointer items-center justify-center text-(--muted-color)",
+					// HOVER
+					"hover:text-(--foreground-color)",
+					// FOCUS
 					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 				].join(" ")}
 				data-popover-trigger
@@ -29,15 +33,23 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 			</button>
 
 			<div
-				className="fixed inset-0 z-20 [backdrop-filter:blur(8px)] [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden"
+				className={[
+					// TOUCH BACKDROP
+					"fixed inset-0 z-20 [backdrop-filter:blur(8px)]",
+					// DESKTOP VISIBILITY
+					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden",
+				].join(" ")}
 				data-popover-backdrop
 				hidden
 			/>
 
 			<div
 				className={[
+					// TOUCH LAYOUT
 					"fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
+					// SURFACE AND TYPOGRAPHY
 					"border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
+					// DESKTOP PLACEMENT
 					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:absolute",
 					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:top-[calc(100%+0.5rem)]",
 					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:translate-y-0",
@@ -50,9 +62,14 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				<button
 					aria-label={getDictionary(locale).messages.labels.close}
 					className={[
+						// BASE
 						"absolute right-2 top-2 flex size-6 cursor-pointer items-center justify-center text-lg leading-none text-(--muted-color)",
+						// DESKTOP VISIBILITY
 						"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden",
-						"hover:text-(--foreground-color) focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
+						// HOVER
+						"hover:text-(--foreground-color)",
+						// FOCUS
+						"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 					].join(" ")}
 					data-popover-close
 					type="button"

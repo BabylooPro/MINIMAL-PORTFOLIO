@@ -33,7 +33,6 @@ export function initializeScrollStateController(): void {
 		header.style.setProperty("--header-morph", String(smoothstep(progressBetween(progress, 0.65, 0.9))));
 	};
 
-	// Only the intrinsic heights change on resize. Keep them independent of scroll progress.
 	const measure = () => {
 		const identityHeight = identity.getBoundingClientRect().height;
 		const detailsHeight = content.getBoundingClientRect().height;

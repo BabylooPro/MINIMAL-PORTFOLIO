@@ -15,7 +15,16 @@ export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProp
 		<Section labelledBy="skills-title">
 			<SectionHeading id="skills-title">{title}</SectionHeading>
 
-			<dl className="relative mt-2 grid scroll-mt-32 gap-x-2 gap-y-[9px] sm:grid-cols-[max-content_minmax(0,1fr)]">
+			<dl
+				className={[
+					// GRID AND SCROLL OFFSET
+					"relative mt-2 grid scroll-mt-32",
+					// ROW AND COLUMN SPACING
+					"gap-x-2 gap-y-[9px]",
+					// DESKTOP COLUMNS
+					"sm:grid-cols-[max-content_minmax(0,1fr)]",
+				].join(" ")}
+			>
 				{skillGroups.map(({ id, label, skills }) => (
 					<div key={id} className="sm:col-span-full sm:grid sm:grid-cols-subgrid">
 						<dt className="font-semibold text-(--foreground-color)">{label}</dt>

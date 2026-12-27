@@ -85,7 +85,6 @@ export function getBudgetIncreases(baselineBudget, currentBudget) {
 
 	compare(baselineBudget, currentBudget, "");
 
-	// A new page override replaces the previous default limit.
 	for (const [path, limit] of Object.entries(currentBudget.html?.maximumGzipBytesByPath ?? {})) {
 		if (baselineBudget.html?.maximumGzipBytesByPath?.[path] === undefined) {
 			compare(baselineBudget.html?.maximumGzipBytesPerPage, limit, `html.maximumGzipBytesByPath.${path}`);

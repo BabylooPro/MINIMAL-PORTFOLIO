@@ -6,21 +6,29 @@ export const skillGridClass = "mt-2 grid gap-1.5 sm:tracking-tight";
 
 const wideLogos = new Set(["dotnet", "tailwindcss", "docker", "aws", "android"]);
 
-// Keep both forms in the same term so browser Find can reveal either one.
+// INLINE SPANS CANNOT PROVIDE THE LAYOUT CONTAINMENT REQUIRED BY "until-found"
 const termClass = [
+	// BASE
 	"skill-term group/term inline-block overflow-hidden align-top",
+	// NATIVE FIND
 	"supports-[content-visibility:hidden]:[&>[hidden]]:block supports-[content-visibility:hidden]:[&>[hidden]]:[content-visibility:hidden]",
+	// MOBILE EXPANSION
 	"max-sm:not-has-[[hidden]]:inline-flex max-sm:not-has-[[hidden]]:flex-col max-sm:not-has-[[hidden]]:align-bottom",
+	// DESKTOP LABEL
 	"sm:[@media(scripting:enabled)]:whitespace-nowrap",
+	// MATCH HIGHLIGHT
 	"sm:[@media(scripting:enabled)]:not-has-[[hidden]]:[text-decoration:underline_var(--border-color)]",
 	"sm:[@media(scripting:enabled)]:not-has-[[hidden]]:underline-offset-[0.2em]",
 ].join(" ");
 
 const definitionClass = [
+	// BASE AND MOBILE ORDER
 	"supports-[content-visibility:hidden]:block max-sm:order-1",
+	// DESKTOP PLACEMENT
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:absolute",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:right-0",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:bottom-[calc(100%+0.5rem+1px)]",
+	// WIDTH AND TEXT WRAPPING
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:max-w-[calc(100%-10rem)]",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:text-right",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:whitespace-normal",
@@ -46,7 +54,7 @@ const expansions = new Map([
 	["BDD", "Behavior-Driven Development"],
 ]);
 
-// The development client renders directly, bypassing the static HTML conversion.
+// DEVELOPMENT SKIPS THE PRERENDER STEP THAT RESTORES "until-found"
 function hideDefinition(element: HTMLSpanElement | null): void {
 	element?.setAttribute("hidden", "until-found");
 }
@@ -68,6 +76,7 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 				return (
 					<Fragment key={id}>
 						{index > 0 ? " " : null}
+
 						<li className="group inline-flex items-center gap-0.5 align-top">
 							{icon ? (
 								<svg
@@ -78,6 +87,7 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 									<use href={`/skill-logos.svg#${icon}`} />
 								</svg>
 							) : null}
+
 							{definition ? (
 								<span>
 									<Term className={termClass} aria-describedby={definitionId}>

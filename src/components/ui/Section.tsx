@@ -20,7 +20,15 @@ type SectionHeadingProps = {
 
 export function SectionHeading({ id, children, bordered = true }: Readonly<SectionHeadingProps>) {
 	return (
-		<h2 id={id} className={`text-balance font-semibold uppercase tracking-wider text-(--muted-color) ${bordered ? "border-b" : ""}`}>
+		<h2
+			id={id}
+			className={[
+				// TYPOGRAPHY
+				"text-balance font-semibold uppercase tracking-wider text-(--muted-color)",
+				// OPTIONAL DIVIDER
+				bordered ? "border-b" : "",
+			].join(" ")}
+		>
 			{children}
 		</h2>
 	);

@@ -30,9 +30,7 @@ export function initializeThemeController(): void {
 			try {
 				if (automatic) localStorage.removeItem("theme-preference");
 				else localStorage.setItem("theme-preference", theme);
-			} catch {
-				// SESSION ONLY
-			}
+			} catch {}
 
 			syncTheme();
 		});

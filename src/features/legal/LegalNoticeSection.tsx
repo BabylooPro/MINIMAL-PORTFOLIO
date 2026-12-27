@@ -47,7 +47,15 @@ export function LegalNoticeSection({ content, email }: Readonly<LegalNoticeSecti
 			<LegalSection description={content.responsibilityDescription} id="legal-responsibility-title" title={content.responsibilityTitle} />
 
 			<LegalSection description={content.intellectualPropertyDescription} id="legal-intellectual-property-title" title={content.intellectualPropertyTitle}>
-				<ExternalLink className="mt-1 inline-flex underline underline-offset-2" href={legalNoticeUrls.sourceRepositoryLicense}>
+				<ExternalLink
+					className={[
+						// LINK LAYOUT
+						"mt-1 inline-flex",
+						// UNDERLINE
+						"underline underline-offset-2",
+					].join(" ")}
+					href={legalNoticeUrls.sourceRepositoryLicense}
+				>
 					{content.sourceCodeLicenseLabel}
 				</ExternalLink>
 			</LegalSection>

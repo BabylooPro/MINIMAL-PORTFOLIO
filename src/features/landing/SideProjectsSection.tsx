@@ -34,7 +34,12 @@ function homepageLabel(url: string): string {
 	return hostname;
 }
 
-const linkClass = "inline-flex pointer-coarse:min-h-11 hover:underline focus-visible:underline";
+const linkClass = [
+	// TOUCH TARGET
+	"inline-flex pointer-coarse:min-h-11",
+	// HOVER AND FOCUS
+	"hover:underline focus-visible:underline",
+].join(" ");
 
 export function SideProjectsSection({ content, locale, title }: Readonly<SideProjectsSectionProps>) {
 	if (generatedProjects.length === 0) return null;
@@ -55,11 +60,27 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 					return (
 						<li key={project.slug} className="sm:flex sm:flex-col">
 							{index > 0 ? (
-								<span aria-hidden="true" className={`block border-t border-(--border-color) opacity-20 ${index === 1 ? "sm:hidden" : ""}`} />
+								<span
+									aria-hidden="true"
+									className={[
+										// ROW DIVIDER
+										"block border-t border-(--border-color) opacity-20",
+										// DESKTOP VISIBILITY
+										index === 1 ? "sm:hidden" : "",
+									].join(" ")}
+								/>
 							) : null}
 							<article className="relative my-2.5 flex-1 sm:flex sm:flex-col">
 								{index % 2 === 1 ? (
-									<span aria-hidden="true" className="absolute top-0 bottom-0 -start-3 hidden w-px bg-(--border-color) opacity-20 sm:block" />
+									<span
+										aria-hidden="true"
+										className={[
+											// COLUMN DIVIDER POSITION
+											"absolute top-0 bottom-0 -start-3",
+											// DESKTOP VISIBILITY AND COLOR
+											"hidden w-px bg-(--border-color) opacity-20 sm:block",
+										].join(" ")}
+									/>
 								) : null}
 								<div className="flex flex-wrap items-baseline justify-between gap-x-3">
 									<h3 className="font-semibold text-(--foreground-color)">{name}</h3>
@@ -85,7 +106,14 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 									{language && topics.length > 0 ? " " : null}{topics.join(", ")}
 								</p>
 
-								<p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm font-medium text-(--foreground-color)">
+								<p
+									className={[
+										// LINK LAYOUT
+										"mt-2 flex flex-wrap items-center gap-x-3",
+										// TYPOGRAPHY
+										"text-sm font-medium text-(--foreground-color)",
+									].join(" ")}
+								>
 									<ExternalLink className={linkClass} href={project.repositoryUrl}>
 										GitHub<span className="sr-only"> - {name}</span>
 									</ExternalLink>

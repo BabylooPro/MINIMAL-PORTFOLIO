@@ -19,7 +19,12 @@ export function renderTextWithPortfolioLinks(text: string, links: readonly Exter
 
 		content.push(
 			<a
-				className="font-medium text-(--foreground-color) underline underline-offset-2"
+				className={[
+					// TYPOGRAPHY
+					"font-medium text-(--foreground-color)",
+					// UNDERLINE
+					"underline underline-offset-2",
+				].join(" ")}
 				href={nextLink.link.href} key={`${nextLink.link.href}-${key}`}
 				rel={isExternalHttpLink(nextLink.link.href) ? "noopener noreferrer" : undefined}
 				target={isExternalHttpLink(nextLink.link.href) ? "_blank" : undefined}

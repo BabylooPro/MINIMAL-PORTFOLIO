@@ -15,14 +15,29 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 		<Section labelledBy="languages-title">
 			<SectionHeading id="languages-title">{title}</SectionHeading>
 
-			<ul className={`${skillGridClass} grid-cols-[auto_auto_auto_auto_1fr]`}>
+			<ul
+				className={[
+					// SHARED SPACING
+					skillGridClass,
+					// LANGUAGE, LEVEL AND SKILL COLUMNS
+					"grid-cols-[auto_auto_auto_auto_1fr]",
+				].join(" ")}
+			>
 				{languages.map((language) => (
 					<li className="col-span-full grid grid-cols-subgrid sm:items-center" key={language.label}>
 						<span className="font-semibold text-(--foreground-color)">{language.label}</span>
 						<span aria-hidden="true">-</span>
 						<span>{language.level}</span>
 						<span aria-hidden="true" className="hidden h-4 w-px bg-(--border-color) sm:block" />
-						<SkillList className="mt-1 max-sm:col-span-full sm:mt-0" items={language.capabilities} />
+						<SkillList
+							className={[
+								// MOBILE ROW
+								"mt-1 max-sm:col-span-full",
+								// DESKTOP ALIGNMENT
+								"sm:mt-0",
+							].join(" ")}
+							items={language.capabilities}
+						/>
 					</li>
 				))}
 			</ul>

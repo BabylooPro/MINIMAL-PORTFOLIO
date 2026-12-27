@@ -21,7 +21,14 @@ function PortfolioPage({ locale, dictionary, showSideProjects }: Readonly<Portfo
 
 	return (
 		<RootLayout dictionary={dictionary} locale={locale}>
-			<main className="mt-6 space-y-7 pb-44 sm:mt-0 sm:pb-44">
+			<main
+				className={[
+					// PAGE SPACING
+					"mt-6 space-y-7 pb-44",
+					// DESKTOP SPACING
+					"sm:mt-0 sm:pb-44",
+				].join(" ")}
+			>
 				<ProfileSection
 					summary={portfolio.summary}
 					title={messages.sections.profile}

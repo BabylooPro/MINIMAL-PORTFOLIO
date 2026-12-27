@@ -23,7 +23,14 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 		return (
 			<li key={id}>
 				<article className="grid gap-0.5">
-					<header className="flex-wrap items-baseline justify-between gap-x-3 sm:flex">
+					<header
+						className={[
+							// TITLE AND DATE ALIGNMENT
+							"flex-wrap items-baseline justify-between gap-x-3",
+							// DESKTOP LAYOUT
+							"sm:flex",
+						].join(" ")}
+					>
 						<Heading className="flex flex-wrap gap-x-4 overflow-hidden">
 							<strong className="font-semibold text-(--foreground-color)">{title}</strong>
 							{role ? (
@@ -69,7 +76,14 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 			<ol className="mt-4 grid gap-6">{professional.map(renderExperience)}</ol>
 			{personal.length > 0 ? (
 				<>
-					<h3 className={`mt-6 flex items-center gap-3 ${secondary}`}>
+					<h3
+						className={[
+							// DIVIDER LAYOUT
+							"mt-6 flex items-center gap-3",
+							// TYPOGRAPHY
+							secondary,
+						].join(" ")}
+					>
 						<span className={divider} />
 						{selfTaughtLabel}
 						<span className={divider} />

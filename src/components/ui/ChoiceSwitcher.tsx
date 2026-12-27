@@ -53,7 +53,11 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 				<a
 					{...linkProps} aria-current={isSelected ? "page" : undefined}
 					className={[
-						"relative w-6 py-0.5 text-center after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
+						// BASE
+						"relative w-6 py-0.5 text-center",
+						// TOUCH TARGET
+						"after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
+						// SELECTION AND HOVER
 						isSelected
 							? "bg-(--foreground-color) font-medium text-(--background-color)! no-underline"
 							: "hover:bg-(--inactive-hover-color)"
@@ -74,8 +78,15 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 					aria-label={label}
 					aria-pressed={isSelected}
 					className={[
-						"appearance-none cursor-pointer relative px-1 py-0.5 sm:w-16 after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
-						"aria-pressed:bg-(--foreground-color) aria-pressed:font-medium aria-pressed:text-(--background-color) aria-[pressed=false]:hover:bg-(--inactive-hover-color)",
+						// BASE
+						"appearance-none cursor-pointer relative px-1 py-0.5 sm:w-16",
+						// TOUCH TARGET
+						"after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
+						// PRESSED STATE
+						"aria-pressed:bg-(--foreground-color) aria-pressed:font-medium aria-pressed:text-(--background-color)",
+						// INACTIVE HOVER
+						"aria-[pressed=false]:hover:bg-(--inactive-hover-color)",
+						// FOCUS
 						"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:-outline-offset-2",
 					].join(" ")}
 					type="button"

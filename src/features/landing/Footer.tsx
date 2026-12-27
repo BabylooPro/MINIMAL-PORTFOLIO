@@ -23,10 +23,31 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 	const legalLinks = legalPageIds.map((page) => ({ page, label: footer[page] }));
 
 	return (
-		<footer className="group/footer fixed print:static inset-x-0 bottom-0 z-40 bg-(--background-color) pb-[env(safe-area-inset-bottom)] text-sm text-(--muted-color)" data-page-footer>
+		<footer
+			className={[
+				// POSITION
+				"group/footer fixed print:static inset-x-0 bottom-0 z-40",
+				// BACKGROUND AND SAFE AREA
+				"bg-(--background-color) pb-[env(safe-area-inset-bottom)]",
+				// TYPOGRAPHY
+				"text-sm text-(--muted-color)",
+			].join(" ")}
+			data-page-footer
+		>
 			<a
 				aria-label={footer.backToTop}
-				className="absolute bottom-full left-1/2 z-50 mb-2 flex size-9 -translate-x-1/2 items-center justify-center border border-(--border-color) bg-(--background-color) text-(--foreground-color) shadow-sm transition-[background-color,color,transform] hover:bg-(--foreground-color) hover:text-(--background-color) focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2"
+				className={[
+					// POSITION
+					"absolute bottom-full left-1/2 z-50 mb-2",
+					// BUTTON LAYOUT
+					"flex size-9 -translate-x-1/2 items-center justify-center",
+					// SURFACE
+					"border border-(--border-color) bg-(--background-color) text-(--foreground-color) shadow-sm",
+					// EFFECTS
+					"transition-[background-color,color,transform] hover:bg-(--foreground-color) hover:text-(--background-color)",
+					// FOCUS
+					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
+				].join(" ")}
 				href="#top"
 				data-back-to-top
 				title={footer.backToTop}
@@ -35,12 +56,26 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 			</a>
 
 			<Container>
-				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-(--border-color) py-3 sm:py-3 sm:transition-[padding] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:py-6">
+				<div
+					className={[
+						// GRID
+						"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2",
+						// BORDER AND SPACING
+						"border-t border-(--border-color) py-3 sm:py-3",
+						// DESKTOP EXPANSION
+						"sm:transition-[padding] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:py-6",
+					].join(" ")}
+				>
 					<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
 						<Tooltip
 							id="footer-version"
 							trigger={<>© {year} {company}</>}
-							triggerClassName="sm:transition-[font-size] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:text-base"
+							triggerClassName={[
+								// TRANSITION
+								"sm:transition-[font-size] sm:duration-150 sm:ease-[ease]",
+								// EXPANDED SIZE
+								"sm:group-data-expanded/footer:text-base",
+							].join(" ")}
 							triggerLabel={footer.version}
 						>
 							<p>v{version} ({build})</p>
@@ -52,7 +87,12 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 									<li key={page}>
 										<a
 											aria-current={currentPage === page ? "page" : undefined}
-											className="not-aria-[current=page]:hover:text-(--foreground-color) aria-[current=page]:text-(--body-color)"
+											className={[
+												// HOVER
+												"not-aria-[current=page]:hover:text-(--foreground-color)",
+												// CURRENT PAGE
+												"aria-[current=page]:text-(--body-color)",
+											].join(" ")}
 											href={getLegalPagePath(currentLocale, page)}
 										>
 											{label}

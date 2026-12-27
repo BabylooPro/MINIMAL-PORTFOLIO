@@ -22,6 +22,7 @@ export function initializeProofWorkController(): void {
 	const [previous, play, next] = reel.querySelectorAll("button");
 	if (!previous || !play || !next) return;
 
+	// SEPARATE TRANSITIONS CAN ROUND THE POSTER AND ITS BORDER TO DIFFERENT PIXELS
 	CSS.registerProperty?.({ name: "--slide", syntax: "<number>", inherits: true, initialValue: "0" });
 
 	const previews = reel.querySelectorAll("img");
@@ -90,7 +91,7 @@ export function initializeProofWorkController(): void {
 		player.controls = motion.matches;
 		play.hidden = true;
 
-		// Rotate the three visible posters and reuse the fourth for the incoming edge.
+		// THE FOURTH POSTER KEEPS THE OUTGOING IMAGE VISIBLE WHILE THE NEW ONE SLIDES IN
 		first = (first + direction + 4) % 4;
 		previews.forEach((poster, slot) => {
 			const position = (slot - first + 4) % 4;

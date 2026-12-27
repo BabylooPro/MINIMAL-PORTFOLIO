@@ -14,6 +14,7 @@ export function initializeSkillExpansions(): void {
 		timer = undefined;
 	}
 
+	// KEEP THE HIDDEN FORM LAST SO CHROME CAN FIND IT AFTER THE CURRENT MATCH
 	function swap(term: HTMLElement, animate: boolean): void {
 		const list = term.closest("ul");
 		const current = term.firstElementChild;
@@ -21,12 +22,10 @@ export function initializeSkillExpansions(): void {
 		const width = term.offsetWidth;
 		const lineHeight = term.offsetHeight;
 
-		// Chrome can skip a hidden match preceding the current result in the same term.
 		current.setAttribute("hidden", "until-found");
 		term.lastElementChild?.removeAttribute("hidden");
 		term.append(current);
 
-		// Restoring the short label lets CSS place the definition beside the heading.
 		if (!current.id && (!term.matches("abbr") || list.offsetHeight > lineHeight)) {
 			current.removeAttribute("hidden");
 			return;
@@ -56,8 +55,8 @@ export function initializeSkillExpansions(): void {
 		for (const term of skills.querySelectorAll("abbr")) term.tabIndex = desktop.matches ? 0 : -1;
 	};
 
+	// WEBKIT CAN FIRE POINTERMOVE AFTER SCROLL OR REFLOW WITH A STATIONARY POINTER
 	skills.addEventListener("pointermove", (event) => {
-		// WebKit can emit pointer moves at unchanged coordinates after a scroll or reflow.
 		if (pointer?.clientX === event.clientX && pointer.clientY === event.clientY) return;
 		pointer = event;
 		if (timer || event.buttons || event.pointerType !== "mouse" || !desktop.matches) return;
@@ -75,9 +74,9 @@ export function initializeSkillExpansions(): void {
 		cancel();
 		if (active === term && !event.buttons && getSelection()?.isCollapsed) show();
 	}, true);
+	// CLOSING FIND CAN FOCUS THE SELECTED ACRONYM AND REOPEN ITS DEFINITION
 	skills.addEventListener("focusin", (event) => {
 		const term = termAt(event);
-		// Closing the browser's Find bar can focus the selected acronym.
 		if (term?.matches(":focus-visible") && desktop.matches && getSelection()?.isCollapsed) show(term);
 	});
 	skills.addEventListener("focusout", (event) => { if (active === event.target) show() });

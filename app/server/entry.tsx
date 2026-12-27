@@ -35,7 +35,6 @@ let dictionariesAreValidated = false;
 type PageMetadata = Omit<RenderedPage, "appHtml" | "lang" | "ogLocale" | "socialImage">;
 
 function renderPageHtml(content: ReactNode): string {
-	// React serializes hidden as a boolean, even for the searchable "until-found" state.
 	return renderToStaticMarkup(content).replaceAll('data-until-found=""', 'hidden="until-found"');
 }
 

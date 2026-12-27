@@ -45,14 +45,23 @@ const videos = [
 	preview: string;
 }[];
 
-const cardClass = "relative aspect-square w-(--size) [--slide:0] [--x:calc((100cqw-var(--side))*var(--slide)/2)]";
+const cardClass = [
+	// CARD SIZE
+	"relative aspect-square w-(--size)",
+	// SLIDE POSITION
+	"[--slide:0] [--x:calc((100cqw-var(--side))*var(--slide)/2)]",
+].join(" ");
+
 const transformClass = "[transform:translateX(var(--x))_scale(calc(1-abs(var(--slide))*(1-var(--scale))))]";
 
-// Keep the one-pixel stroke outside the scaled image at fractional zoom levels.
 const previewBorderClass = [
+	// BORDER POSITION
 	"after:absolute after:inset-y-0 after:inset-x-[calc((var(--size)-100cqw)/2)] after:border-transparent",
+	// SCALED OFFSETS
 	"after:[--y:calc((var(--size)-var(--side))*abs(var(--slide))/2)] after:[--gap:calc((100cqw-var(--size))/2+var(--y))]",
+	// PIXEL ALIGNMENT
 	"after:[border-width:round(var(--y),1px)_round(var(--gap)-var(--x),1px)_round(var(--y),1px)_round(var(--gap)+var(--x),1px)]",
+	// ONE-PIXEL STROKE
 	"after:[box-shadow:inset_0_0_0_1px]",
 ].join(" ");
 
@@ -62,19 +71,28 @@ function VideoPreview({ position, src }: Readonly<{ position: "previous" | "cent
 	return (
 		<picture
 			className={[
+				// PREVIEW CARD
 				cardClass,
 				previewBorderClass,
+				// SIDE PREVIEWS
 				"has-[[data-proof-work-preview=previous]]:[--slide:-1] has-[[data-proof-work-preview=next]]:[--slide:1]",
 				"has-[[data-proof-work-preview=previous],[data-proof-work-preview=next]]:text-(--edge-color)",
+				// TRANSITION
 				"motion-safe:[transition:var(--motion)]",
+				// POINTER EVENTS AND LAYERING
 				"pointer-events-none text-(--border-color) has-[[data-proof-work-preview=center]]:z-1 has-[[data-proof-work-preview='']]:opacity-0",
 			].join(" ")}
 		>
 			<img
 				alt=""
 				className={[
+					// IMAGE TRANSFORM
 					transformClass,
-					"size-full border border-transparent object-cover motion-safe:[transition:filter_.27s]",
+					// IMAGE SURFACE
+					"size-full border border-transparent object-cover",
+					// FILTER TRANSITION
+					"motion-safe:[transition:filter_.27s]",
+					// SIDE PREVIEW FILTER
 					"data-[proof-work-preview=previous]:[filter:grayscale(1)_brightness(.8)] data-[proof-work-preview=next]:[filter:grayscale(1)_brightness(.8)]",
 				].join(" ")}
 				data-proof-work-preview={position}
@@ -90,7 +108,9 @@ function VideoPreviewButton({ direction, label }: Readonly<{ direction: "previou
 		<button
 			aria-label={label}
 			className={[
+				// BUTTON HIT AREA
 				"z-11 flex h-(--side) w-[min(var(--side),(100%-var(--size))/2)] cursor-pointer items-center p-1",
+				// ARROW ALIGNMENT
 				direction === "next" ? "justify-self-end justify-end" : "justify-self-start",
 			].join(" ")}
 			data-proof-work-direction={direction}
@@ -140,12 +160,21 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 
 			<div
 				className={[
+					// LAYOUT AND TOUCH GESTURES
 					"reel @container mt-3 grid isolate place-items-center [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
+					// RESPONSIVE CARD SIZE
 					"[--size:min(56vw,17rem,60svh)] [--scale:.75] sm:[--size:min(72vw,22rem,60svh)] sm:[--scale:.682]",
-					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s] [--edge-color:color-mix(in_srgb,var(--border-color)_55%,var(--background-color))]",
+					// TRANSITION
+					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
+					// SIDE PREVIEW BORDER
+					"[--edge-color:color-mix(in_srgb,var(--border-color)_55%,var(--background-color))]",
+					// SIDE PREVIEW HOVER
 					"hover:[&:has(>button:first-child:hover)_img[data-proof-work-preview=previous]]:[filter:grayscale(.75)_brightness(.94)]",
 					"hover:[&:has(>button:last-child:hover)_img[data-proof-work-preview=next]]:[filter:grayscale(.75)_brightness(.94)]",
-					"[--side:calc(var(--size)*var(--scale))] [&_:focus-visible]:[outline:2px_solid_white] [&_:focus-visible]:-outline-offset-3",
+					// SIDE PREVIEW SIZE
+					"[--side:calc(var(--size)*var(--scale))]",
+					// FOCUS
+					"[&_:focus-visible]:[outline:2px_solid_white] [&_:focus-visible]:-outline-offset-3",
 				].join(" ")}
 			>
 				<VideoPreviewButton direction="previous" label={content.previousVideo} />
@@ -156,12 +185,18 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 
 				<div
 					className={[
+						// ACTIVE CARD
 						cardClass,
 						transformClass,
+						// SIDE PREVIEW POSITION
 						"data-[proof-work-preview=previous]:[--slide:-1] data-[proof-work-preview=next]:[--slide:1]",
+						// SIDE PREVIEW APPEARANCE
 						"data-proof-work-preview:text-(--edge-color) data-proof-work-preview:[filter:grayscale(1)_brightness(.8)]",
+						// TRANSITION
 						"motion-safe:data-proof-work-preview:[transition:var(--motion)]",
+						// PLAYER BORDER
 						"z-10 overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:z-1 after:border after:border-(--border-color)",
+						// PLAYER VISIBILITY DURING TRANSITION
 						"data-proof-work-preview:pointer-events-none data-proof-work-preview:opacity-0 data-proof-work-preview:[clip-path:inset(1px)]",
 						"data-proof-work-preview:after:content-none",
 					].join(" ")}
@@ -170,7 +205,11 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 					<video
 						aria-label={activeVideo.label}
 						className={[
-							"size-full object-cover scheme-dark [&:is(:fullscreen,:-webkit-full-screen)]:object-contain",
+							// INLINE PLAYER
+							"size-full object-cover scheme-dark",
+							// FULLSCREEN PLAYER
+							"[&:is(:fullscreen,:-webkit-full-screen)]:object-contain",
+							// LOADING STATE
 							"has-[+[data-proof-work-transition-loader]:not([hidden])]:opacity-0",
 						].join(" ")}
 						data-proof-work-player
@@ -185,11 +224,25 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 
 					<div
 						aria-hidden="true"
-						className={`${overlayClass} pointer-events-none motion-safe:[transition:opacity_.1s_.2s] motion-safe:starting:opacity-0`}
+						className={[
+							// LOADING OVERLAY
+							`${overlayClass} pointer-events-none`,
+							// DELAYED FADE
+							"motion-safe:[transition:opacity_.1s_.2s] motion-safe:starting:opacity-0",
+						].join(" ")}
 						data-proof-work-transition-loader
 						hidden
 					>
-						<span className="size-20 animate-spin border-[3px] border-white border-t-transparent motion-reduce:animate-none" />
+						<span
+							className={[
+								// BASE
+								"size-20 animate-spin",
+								// SPINNER BORDER
+								"border-[3px] border-white border-t-transparent",
+								// REDUCED MOTION
+								"motion-reduce:animate-none",
+							].join(" ")}
+						/>
 					</div>
 
 					<button aria-label={content.play} className={`${overlayClass} size-12 cursor-pointer bg-black/60`} hidden type="button">
