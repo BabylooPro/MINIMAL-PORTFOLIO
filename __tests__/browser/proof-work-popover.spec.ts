@@ -2,6 +2,73 @@ import { expect } from "@playwright/test";
 import { closePage, openPage, test } from "./coverage";
 import { expectOverlayStack, revealBelowStickyHeader } from "./helpers";
 
+test("keeps the Proof Work link reachable in a short window without making hover modal", async ({ page }) => {
+	await page.setViewportSize({ width: 932, height: 430 });
+	await page.goto("/fr/");
+	const trigger = page.locator("[data-popover-trigger]");
+	const panel = page.locator("#proof-work");
+	const link = panel.getByRole("link");
+	const reachable = () => link.evaluate((anchor) => {
+		const { x, y, width, height } = anchor.getBoundingClientRect();
+		return [0.1, 0.5, 0.9].every((ratio) => anchor.contains(document.elementFromPoint(x + width * ratio, y + height / 2)));
+	});
+
+	// LOCATOR ACTIONS SCROLL THE TRIGGER'S SCROLL MARGIN INTO VIEW
+	const box = await trigger.boundingBox();
+	if (!box) throw new Error("Missing Proof Work trigger");
+	const x = box.x + box.width / 2;
+	const y = box.y + box.height / 2;
+	const content = page.locator("main");
+	const initial = await content.boundingBox();
+	await page.mouse.move(x, y);
+	await expect(panel).toBeVisible();
+	await expect(page.locator(":modal")).toHaveCount(0);
+	expect(await reachable()).toBe(true);
+	const target = await link.boundingBox();
+	if (!target) throw new Error("Missing YouTube link");
+	await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 4 });
+	await expect(link).toBeVisible();
+	await page.mouse.click(x, y);
+	await expect(page.locator("dialog:modal")).toBeVisible();
+	expect(await content.boundingBox()).toEqual(initial);
+	expect(await reachable()).toBe(true);
+	await expect(panel.getByRole("button")).toBeFocused();
+	await page.keyboard.press("Tab");
+	await expect(link).toBeFocused();
+	await page.keyboard.press("Shift+Tab");
+	await expect(panel.getByRole("button")).toBeFocused();
+	await page.keyboard.press("Escape");
+	await expect(trigger).toBeFocused();
+	await expect(panel).toBeHidden();
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+
+	await page.keyboard.press("Enter");
+	await expect(panel).toBeVisible();
+	await page.setViewportSize({ width: 430, height: 932 });
+	await expect(panel).toBeHidden();
+	expect(await content.evaluate((element) => element.getBoundingClientRect().width)).toBeLessThan(430);
+});
+
+test("opens Proof Work above the trigger when the upper gap fits the panel", async ({ page }) => {
+	await page.setViewportSize({ width: 932, height: 500 });
+	await page.goto("/de/");
+	const trigger = page.locator("[data-popover-trigger]");
+	// SIMULATE A LONGER LOCALIZED INTRO WITHOUT CHANGING THE PAGE STYLES
+	await page.locator("#profile .readable").evaluate((summary) => summary.after(summary.cloneNode(true)));
+	const box = await trigger.boundingBox();
+	if (!box) throw new Error("Missing Proof Work trigger");
+	await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+	const panel = page.locator("#proof-work");
+	await expect(panel).toBeVisible();
+	await expect(page.locator(":modal")).toHaveCount(0);
+	expect(await panel.evaluate((element) => {
+		const box = element.getBoundingClientRect();
+		const top = document.querySelector("[data-popover-trigger]")?.getBoundingClientRect().top;
+		const header = document.querySelector("header")?.getBoundingClientRect().bottom;
+		return header !== undefined && top !== undefined && box.top > header && box.bottom < top;
+	})).toBe(true);
+});
+
 test("keeps the mobile Proof Work popover above the sticky header and restores focus", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 250 });
 	await page.goto("/en/");

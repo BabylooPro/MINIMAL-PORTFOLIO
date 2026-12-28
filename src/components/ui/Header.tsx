@@ -244,7 +244,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									// BLEED FOR BLUR
 									"-inset-x-6 top-0 -bottom-3 sm:-inset-x-8 sm:-bottom-4",
 									// SHOWN WHEN BLUR
-									"[html[data-overlay-blur]_&]:block",
+									"[html:has(:modal)_&]:block",
 								].join(" ")}
 								data-header-details-backdrop
 							/>

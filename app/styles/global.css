@@ -5,7 +5,7 @@
 @source "../../src/**/*.tsx";
 
 :root {
-	@apply overscroll-y-none data-overlay-blur:overflow-hidden;
+	@apply overscroll-y-none has-[:modal]:overflow-hidden;
 	-webkit-tap-highlight-color: transparent;
 
 	--background-color: #ffffff;

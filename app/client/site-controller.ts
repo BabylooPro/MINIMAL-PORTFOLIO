@@ -5,9 +5,10 @@ import { initializeReadingHighlight } from "@/src/features/landing/utils/reading
 
 for (const initialize of [
 	initializeProofWorkController,
+	// RELEASE THE MODAL WIDTH BEFORE THE HEADER MEASURES A RESIZED VIEWPORT
+	initializeOverlays,
 	initializeScrollStateController,
 	initializeReadingHighlight,
-	initializeOverlays,
 ]) {
 	try {
 		initialize();

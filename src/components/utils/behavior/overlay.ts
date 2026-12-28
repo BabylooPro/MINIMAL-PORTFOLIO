@@ -1,11 +1,10 @@
-import { isDesktopGesture, isDesktopPointer, onPointerModeChange } from "@/src/components/utils/behavior/pointer-mode";
+import { desktopPointer, isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
 export function initializeOverlays(): void {
 	for (const root of document.querySelectorAll<HTMLElement>("[data-tooltip],[data-popover]")) {
-		const trigger = root.querySelector("button") as HTMLButtonElement;
+		const trigger = root.firstElementChild as HTMLButtonElement;
+		const dialog = root.querySelector("dialog");
 		const panel = root.lastElementChild as HTMLElement;
-		const dialog = panel instanceof HTMLDialogElement ? panel : null;
-		const backdrop = panel.previousElementSibling as HTMLElement;
 		let timer: number;
 		let pinned = false;
 		let open = false;
@@ -13,34 +12,45 @@ export function initializeOverlays(): void {
 		const cancel = () => clearTimeout(timer);
 		const toggle = (visible = false) => {
 			cancel();
-			const desktop = isDesktopPointer();
-			if (!visible) pinned = false;
+			pinned = visible && pinned;
 			if (dialog) {
-				if (visible === open) return;
-				backdrop.hidden = !visible;
-				document.documentElement.toggleAttribute("data-overlay-blur", visible && !desktop);
+				if (visible === open && !pinned) return;
 				if (!visible) {
-					const restore = !desktop || panel.contains(document.activeElement);
+					const restore = dialog.matches(":modal,:focus-within");
+					document.body.style.width = "";
 					dialog.close();
 					if (restore) trigger.focus({ preventScroll: true });
-				} else if (desktop) dialog.open = true;
-				else dialog.showModal();
+				} else {
+					const width = document.body.getBoundingClientRect().width;
+					if (isDesktopGesture()) {
+						dialog.open = true;
+						const rect = trigger.getBoundingClientRect();
+						const space = dialog.offsetHeight + 12;
+						const above = rect.bottom + space > (document.querySelector("footer") as HTMLElement).getBoundingClientRect().top;
+						const fallback = rect.top >= space ? "up" : "";
+						if (pinned && above && rect.top - space < (document.querySelector("header") as HTMLElement).getBoundingClientRect().bottom) dialog.open = false;
+						else dialog.dataset.side = above ? fallback : "down";
+					}
+					if (!dialog.open) {
+						document.body.style.width = `${width}px`;
+						dialog.showModal();
+					}
+				}
 			} else {
-				if (visible) panel.dataset.open = "true";
-				else delete panel.dataset.open;
-				panel.ariaHidden = desktop ? null : String(!visible);
+				panel.dataset.open = String(visible);
+				panel.ariaHidden = desktopPointer.matches ? null : String(!visible);
 			}
 			open = visible;
-			trigger.ariaExpanded = dialog || !desktop ? String(open) : null;
+			trigger.ariaExpanded = !dialog && desktopPointer.matches ? null : String(visible);
 		};
 		const reset = () => {
 			toggle();
 			if (dialog) return;
-			const desktop = isDesktopPointer();
+			const desktop = desktopPointer.matches;
 			panel.role = desktop ? "tooltip" : "status";
 			panel.ariaLive = desktop ? "off" : "polite";
-			trigger.removeAttribute(desktop ? "aria-controls" : "aria-describedby");
 			trigger.setAttribute(desktop ? "aria-describedby" : "aria-controls", panel.id);
+			trigger.removeAttribute(desktop ? "aria-controls" : "aria-describedby");
 		};
 		const show = () => toggle(true);
 		const leave = () => {
@@ -51,9 +61,9 @@ export function initializeOverlays(): void {
 			}, 150);
 		};
 		reset();
-		onPointerModeChange(reset);
-		trigger.onpointerenter = () => {
-			if (!isDesktopGesture()) return;
+		desktopPointer.addEventListener("change", reset);
+		trigger.onpointerenter = (event) => {
+			if (!isDesktopGesture() || panel.contains(event.relatedTarget as Node)) return;
 			cancel();
 			if (dialog) show();
 			else timer = setTimeout(show, 300);
@@ -69,16 +79,17 @@ export function initializeOverlays(): void {
 			} else if (!isDesktopGesture()) toggle(!open);
 		};
 		if (dialog) {
-			const close = dialog.querySelector("button") as HTMLButtonElement;
-			const link = dialog.querySelector("a") as HTMLAnchorElement;
-			close.onclick = () => toggle();
+			addEventListener("resize", reset);
+			addEventListener("scroll", () => { if (open && !dialog.matches(":modal")) toggle() });
+			const close = dialog.firstElementChild as HTMLButtonElement;
+			close.onclick = reset;
 			dialog.onclick = (event) => {
-				if (event.target === dialog && dialog.matches(":modal")) toggle();
+				if (event.target === dialog) toggle();
 			};
 			dialog.onkeydown = (event) => {
 				if (event.key === "Tab" && dialog.matches(":modal")) {
 					event.preventDefault();
-					(event.target === close ? link : close).focus();
+					(event.target === close ? dialog.querySelector("a") : close)?.focus();
 				}
 			};
 		}

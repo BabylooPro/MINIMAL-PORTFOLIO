@@ -21,6 +21,8 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				className={[
 					// BASE
 					"relative flex size-6 items-center justify-center after:absolute after:-inset-y-1 after:-inset-x-1 text-(--muted-color)",
+					// KEEP WEBKIT FROM SCROLLING THE RESTORED FOCUS PAST THE DESKTOP FOOTER
+					"sm:scroll-mb-13!",
 					// HOVER
 					"hover:text-(--foreground-color)",
 					// FOCUS
@@ -32,29 +34,18 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				{trigger}
 			</button>
 
-			<div
-				className={[
-					// TOUCH BACKDROP
-					"fixed inset-0 z-20 [backdrop-filter:blur(8px)]",
-					// DESKTOP VISIBILITY
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden",
-				].join(" ")}
-				data-popover-backdrop
-				hidden
-			/>
+			<div className="fixed inset-0 z-20 hidden [backdrop-filter:blur(8px)] has-[+:modal]:block" data-popover-backdrop />
 
 			<dialog
 				aria-labelledby={`${id}-title`}
 				className={[
-					// TOUCH LAYOUT
-					"m-0 backdrop:bg-transparent fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
+					// PLACEMENT
+					"absolute left-1/2 top-[calc(100%+0.5rem)] z-50 m-0 w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto",
+					"data-[side=down]:z-30 data-[side=up]:top-auto data-[side=up]:bottom-[calc(100%+0.5rem)]",
+					// MODAL LAYOUT
+					"[:modal]:fixed [:modal]:top-1/2 [:modal]:bottom-auto [:modal]:z-50 [:modal]:-translate-y-1/2 max-h-[calc(100dvh-2rem)] backdrop:bg-transparent",
 					// SURFACE AND TYPOGRAPHY
 					"border border-(--border-color) bg-(--background-color) text-sm leading-5 text-(--body-color) shadow-lg",
-					// DESKTOP PLACEMENT
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:absolute",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:top-[calc(100%+0.5rem)]",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:translate-y-0",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:z-30",
 				].join(" ")}
 				data-popover-panel
 				id={id}
@@ -65,7 +56,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 						// BASE
 						"absolute right-2 top-2 after:absolute after:-inset-2 flex size-6 items-center justify-center text-lg leading-none text-(--muted-color)",
 						// DESKTOP VISIBILITY
-						"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden",
+						"[dialog:not(:modal)_&]:hidden",
 						// HOVER
 						"hover:text-(--foreground-color)",
 						// FOCUS
@@ -77,7 +68,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 					<span aria-hidden="true">×</span>
 				</button>
 
-				<div className="p-3 pr-11 [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:pr-3">
+				<div className="p-3 [dialog:modal_&]:pr-11">
 					{children}
 				</div>
 			</dialog>
