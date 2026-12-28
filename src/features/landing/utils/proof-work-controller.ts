@@ -1,4 +1,4 @@
-import { reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
+import { footer, header, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 import { isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
 type VideoDefinition = {
@@ -22,7 +22,6 @@ export function initializeProofWorkController(): void {
 	const loader = player.nextElementSibling as HTMLElement;
 	const [previous, play, next] = reel.querySelectorAll("button");
 	if (!previous || !play || !next) return;
-
 
 	const previews = reel.querySelectorAll("img");
 	const positions = Array.from(previews, (poster) => poster.dataset.proofWorkPreview);
@@ -142,10 +141,20 @@ export function initializeProofWorkController(): void {
 	player.onplaying = player.onloadeddata = player.onerror = source.onerror = reveal;
 	document.addEventListener("visibilitychange", syncPlayback);
 
-	new IntersectionObserver(([entry]) => {
-		if (!entry) return;
-		visible = entry.intersectionRatio >= 0.25;
-		if (!visible && !reducedMotion.matches && (!player.paused || pausedByController)) player.controls = false;
-		syncPlayback();
-	}, { threshold: 0.25 }).observe(player);
+	// IntersectionObserver margins are immutable. Rebuild only when a sticky bar changes size.
+	let observer: IntersectionObserver;
+	const resize = new ResizeObserver(() => {
+		observer?.disconnect();
+		observer = new IntersectionObserver(([entry], current) => {
+			if (!entry || current !== observer) return;
+			visible = entry.intersectionRatio >= 0.25;
+			if (!visible && !reducedMotion.matches && (!player.paused || pausedByController)) player.controls = false;
+			syncPlayback();
+		}, {
+			threshold: 0.25,
+			rootMargin: `-${header.offsetHeight}px 0px -${footer.offsetHeight}px`,
+		});
+		observer.observe(player);
+	});
+	for (const bar of [header, footer]) resize.observe(bar, { box: "border-box" });
 }

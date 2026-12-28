@@ -2,6 +2,97 @@ import { expect } from "@playwright/test";
 import { closePage, openPage, test } from "./coverage";
 import { mediaOrigin, proofWorkPlayer, scrollProofWorkPlayerOutOfView } from "./helpers";
 
+test("starts Proof Work only inside the unobstructed quarter of the player", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 568 });
+	await page.addInitScript(() => {
+		document.addEventListener("play", () => { document.documentElement.dataset.started = "true" }, true);
+	});
+	await page.goto("/fr/");
+	const video = page.locator("video");
+	const time = () => video.evaluate((element) => (element as HTMLVideoElement).currentTime);
+	const band = () => video.evaluate(async (element) => {
+		for (let frame = 0; frame < 4; frame++) await new Promise(requestAnimationFrame);
+		const player = element.getBoundingClientRect();
+		const top = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+		const bottom = document.querySelector("footer")?.getBoundingClientRect().top ?? innerHeight;
+		return Math.max(0, Math.min(bottom, player.bottom) - Math.max(top, player.top)) / player.height;
+	});
+
+	expect(await band()).toBeLessThan(0.25);
+	await expect(page.locator("html")).not.toHaveAttribute("data-started");
+	await expect(video).toHaveJSProperty("paused", true);
+	await page.setViewportSize({ width: 320, height: 500 });
+	expect(await band()).toBe(0);
+	expect(await time()).toBe(0);
+	await page.setViewportSize({ width: 568, height: 320 });
+	await video.evaluate((element) => element.scrollIntoView({ block: "center" }));
+	expect(await band()).toBeGreaterThanOrEqual(0.25);
+	await expect.poll(time).toBeGreaterThan(0);
+
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await video.evaluate((element) => element.scrollIntoView({ block: "center" }));
+	const position = (ratio: number) => video.evaluate((element, fraction) => {
+		const rect = element.getBoundingClientRect();
+		const edge = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+		scrollBy({ top: rect.bottom - edge - rect.height * fraction, behavior: "instant" });
+	}, ratio);
+	await expect(page.locator("[data-page-header]")).toHaveCSS("--scroll", "1");
+	await position(0.25);
+	expect(await band()).toBe(0.25);
+	await expect(video).toHaveJSProperty("paused", false);
+	await page.locator("[data-page-header]").evaluate((el) => { el.style.paddingTop = "4px" });
+	expect(await band()).toBeLessThan(0.25);
+	await expect(video).toHaveJSProperty("paused", true);
+	const pausedAt = await time();
+	await position(0);
+	expect(await band()).toBe(0);
+	expect(await time()).toBe(pausedAt);
+	await position(0.5);
+	await expect.poll(time).toBeGreaterThan(pausedAt);
+	await video.evaluate((el) => (el as HTMLVideoElement).pause());
+	await position(0);
+	expect(await band()).toBe(0);
+	await position(0.5);
+	expect(await band()).toBeGreaterThan(0.25);
+	await expect(video).toHaveJSProperty("paused", true);
+});
+
+test("keeps Proof Work playback synchronized across rapid scrolling and tab visibility changes", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/de/");
+	const { player, settle } = proofWorkPlayer(page);
+	await settle();
+	const background = (hidden: boolean) => page.evaluate((value) => {
+		Object.defineProperty(document, "hidden", { configurable: true, value });
+		document.dispatchEvent(new Event("visibilitychange"));
+	}, hidden);
+	await background(true);
+	await expect(player).toHaveJSProperty("paused", true);
+	await background(false);
+	await expect(player).toHaveJSProperty("paused", false);
+
+	await player.evaluate(async (el) => {
+		for (const ratio of [0, 0.5, 0, 0.5, 0.125]) {
+			const rect = el.getBoundingClientRect();
+			const top = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+			scrollBy({ top: rect.bottom - top - rect.height * ratio, behavior: "instant" });
+			await new Promise(requestAnimationFrame);
+		}
+	});
+	await expect(player).toHaveJSProperty("paused", true);
+	const counter = page.locator("[data-proof-work-counter]");
+	await page.locator('[data-proof-work-direction="previous"]').dispatchEvent("click");
+	await expect(counter).toHaveText("06/06");
+	await expect(player).toHaveJSProperty("paused", true);
+	await settle();
+	for (let index = 0; index < 7; index++) {
+		await page.locator('[data-proof-work-direction="next"]').dispatchEvent("click");
+		await expect(counter).toHaveText(`0${index % 6 + 1}/06`);
+	}
+	await expect.poll(() => player.evaluate((el) => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+});
+
 test("leaves the Proof Work counter clear of the footer at initial scroll position", async ({ page }) => {
 	for (const [width, height] of [[1280, 665], [1280, 680], [1280, 700], [1280, 720], [1180, 820], [1180, 836], [1440, 850], [1440, 900]] as const) {
 		await page.setViewportSize({ width, height });
