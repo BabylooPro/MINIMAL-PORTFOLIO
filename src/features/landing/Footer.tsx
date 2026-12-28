@@ -62,8 +62,8 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 							<p>v{version} ({build})</p>
 						</Tooltip>
 
-						<nav aria-label={footer.navigationLabel}>
-							<ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+						<nav aria-label={footer.navigationLabel} className="max-[23rem]:-mt-1.5 max-[23rem]:overflow-y-clip max-[23rem]:pt-1.5">
+							<ul className="flex flex-wrap items-center gap-x-4 gap-y-1 max-[23rem]:min-h-11">
 								{legalLinks.map(({ label, page }) => (
 									<li className="relative flex items-center max-sm:first:*:first:hidden" key={page}>
 										<span aria-hidden="true" className="absolute -left-2 h-3 w-0.5 -translate-x-1/2 bg-(--border-color)" />
