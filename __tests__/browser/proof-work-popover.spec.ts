@@ -198,9 +198,9 @@ test("temporarily shows the desktop Proof Work popover on hover and pins it on c
 	const trigger = page.locator("[data-popover-trigger]");
 	const popover = page.locator("#proof-work");
 
-	await page.clock.install();
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
 	await trigger.hover();
-	expect(await popover.isVisible()).toBe(true);
 	await expect(popover).toBeVisible();
 	await popover.hover();
 	await page.clock.fastForward(200);

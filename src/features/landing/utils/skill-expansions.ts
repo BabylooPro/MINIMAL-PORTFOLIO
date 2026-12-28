@@ -30,23 +30,23 @@ export function initializeSkillExpansions() {
 		if (current.id.endsWith("-alias")) next.after(current);
 		if (current.id) current.removeAttribute("style");
 
-		if (!current.id && (!term.matches("abbr") || list.offsetHeight > lineHeight)) {
-			current.hidden = false;
-			if (desktop.matches) {
-				const header = document.querySelector("header")?.offsetHeight ?? 0;
-				const near = title.getBoundingClientRect().top < header;
-				const above = term.getBoundingClientRect().top >= header + next.offsetHeight + 8;
-				next.style.inset = near ? `${term.offsetTop + (above ? -8 : lineHeight + 8)}px 0 auto` : "";
-				next.style.translate = near && above ? "0 -100%" : "";
-				next.style.maxWidth = near ? "none" : "";
+		if (current.id || (term.matches("abbr") && list.offsetHeight <= lineHeight)) {
+			const nextWidth = term.offsetWidth;
+			if (animate && !reducedMotion.matches && width !== nextWidth) {
+				const timing = { duration: 150, easing: "ease-out" };
+				animation = term.animate({ width: [`${width}px`, `${nextWidth}px`] }, timing);
 			}
 			return;
 		}
-		const nextWidth = term.offsetWidth;
-		if (animate && !reducedMotion.matches && width !== nextWidth) {
-			const timing = { duration: 150, easing: "ease-out" };
-			animation = term.animate({ width: [`${width}px`, `${nextWidth}px`] }, timing);
-		}
+
+		current.hidden = false;
+		if (!desktop.matches) return;
+		const header = document.querySelector("header")?.offsetHeight ?? 0;
+		if (title.getBoundingClientRect().top >= header) return;
+		const above = term.getBoundingClientRect().top >= header + next.offsetHeight + 8;
+		next.style.inset = `${term.offsetTop + (above ? -8 : lineHeight + 8)}px 0 auto`;
+		next.style.translate = above ? "0 -100%" : "";
+		next.style.maxWidth = "none";
 	}
 
 	function show(next?: HTMLElement): void {

@@ -12,21 +12,23 @@
 		const theme = root.theme ?? systemTheme();
 		root.themePreference = root.theme ?? "system";
 		document.querySelector("meta[data-theme-color]")?.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
-		for (const button of document.querySelectorAll("button[data-theme-preference]")) {
-			button.ariaPressed = String(button.getAttribute("data-theme-preference") === theme);
+		for (const button of document.querySelectorAll("button")) {
+			const preference = button.dataset.themePreference;
+			if (preference) button.ariaPressed = String(preference === theme);
 		}
 	}
 
 	sync();
 	system.addEventListener("change", sync);
 	document.addEventListener("DOMContentLoaded", () => {
-		for (const button of document.querySelectorAll("button[data-theme-preference]")) {
+		for (const button of document.querySelectorAll("button")) {
+			const theme = button.dataset.themePreference;
+			if (!theme) continue;
 			button.addEventListener("click", () => {
-				const theme = button.getAttribute("data-theme-preference");
-				if (!theme || theme === systemTheme()) delete root.theme;
+				if (theme === systemTheme()) delete root.theme;
 				else root.theme = theme;
 				try {
-					if (root.theme) localStorage.setItem(key, root.theme);
+					if (root.theme) localStorage.setItem(key, theme);
 					else localStorage.removeItem(key);
 				} catch {}
 				sync();

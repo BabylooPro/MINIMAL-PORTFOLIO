@@ -9,36 +9,35 @@ export function initializeOverlays(): void {
 		let pinned = false;
 		let open = false;
 
+		const openDialog = (popover: HTMLDialogElement) => {
+			if (isDesktopGesture()) {
+				popover.open = true;
+				const rect = trigger.getBoundingClientRect();
+				const space = popover.offsetHeight + 12;
+				const above = rect.bottom + space > (document.querySelector("footer") as HTMLElement).getBoundingClientRect().top;
+				if (!above) popover.dataset.side = "down";
+				else if (pinned && rect.top - space < (document.querySelector("header") as HTMLElement).getBoundingClientRect().bottom) popover.open = false;
+				else popover.dataset.side = rect.top >= space ? "up" : "";
+			}
+			if (popover.open) return;
+			document.body.style.width = `${document.body.getBoundingClientRect().width}px`;
+			popover.showModal();
+		};
 		const cancel = () => clearTimeout(timer);
 		const toggle = (visible = false) => {
 			cancel();
 			pinned = visible && pinned;
-			if (dialog) {
-				if (visible === open && !pinned) return;
-				if (!visible) {
-					const restore = dialog.matches(":modal,:focus-within");
-					document.body.style.width = "";
-					dialog.close();
-					if (restore) trigger.focus({ preventScroll: true });
-				} else {
-					const width = document.body.getBoundingClientRect().width;
-					if (isDesktopGesture()) {
-						dialog.open = true;
-						const rect = trigger.getBoundingClientRect();
-						const space = dialog.offsetHeight + 12;
-						const above = rect.bottom + space > (document.querySelector("footer") as HTMLElement).getBoundingClientRect().top;
-						const fallback = rect.top >= space ? "up" : "";
-						if (pinned && above && rect.top - space < (document.querySelector("header") as HTMLElement).getBoundingClientRect().bottom) dialog.open = false;
-						else dialog.dataset.side = above ? fallback : "down";
-					}
-					if (!dialog.open) {
-						document.body.style.width = `${width}px`;
-						dialog.showModal();
-					}
-				}
-			} else {
+			if (dialog && visible === open && !pinned) return;
+			if (!dialog) {
 				panel.dataset.open = String(visible);
 				panel.ariaHidden = desktopPointer.matches ? null : String(!visible);
+			} else if (visible) {
+				openDialog(dialog);
+			} else {
+				const restore = dialog.matches(":modal,:focus-within");
+				document.body.style.width = "";
+				dialog.close();
+				if (restore) trigger.focus({ preventScroll: true });
 			}
 			open = visible;
 			trigger.ariaExpanded = !dialog && desktopPointer.matches ? null : String(visible);

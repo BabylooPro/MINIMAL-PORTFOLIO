@@ -52,8 +52,10 @@ export function initializeScrollStateController(): void {
 		render(0);
 		heights = rows.map((row) => row.offsetHeight);
 		render(0);
-		distance = details.offsetHeight + (desktop.matches ? 56 : 0);
-		threshold = profile ? distance + (desktop.matches ? 20 : 24) + profile.offsetHeight : 0;
+		const isDesktop = desktop.matches;
+		distance = details.offsetHeight + (isDesktop ? 56 : 0);
+		const profileGap = isDesktop ? 20 : 24;
+		threshold = profile ? distance + profileGap + profile.offsetHeight : 0;
 		(pageTop.parentElement as HTMLElement).style.height = `${pageTop.offsetHeight}px`;
 		update();
 	};
