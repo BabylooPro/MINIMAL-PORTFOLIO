@@ -70,7 +70,7 @@ type SkillListProps = {
 
 export function SkillList({ items, className, expandAcronyms }: Readonly<SkillListProps>) {
 	return (
-		<ul className={className ? `text-balance ${className}` : "text-balance"}>
+		<ul className={`text-balance *:inline-flex *:items-center *:gap-0.5 *:align-top [&_svg]:shrink-0 ${className ?? ""}`}>
 			{items.map(({ id, label, icon, searchDefinition }, index) => {
 				const definition = expandAcronyms && (searchDefinition ?? expansions.get(label));
 				const Term = searchDefinition ? "span" : "abbr";
@@ -80,11 +80,11 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 					<Fragment key={id}>
 						{index > 0 ? " " : null}
 
-						<li className="group inline-flex items-center gap-0.5 align-top">
+						<li className={definition && icon ? "group" : undefined}>
 							{icon ? (
 								<svg
 									aria-hidden="true"
-									className={definition ? "shrink-0 max-sm:group-not-has-[:last-child[hidden]]:self-start max-sm:group-not-has-[:last-child[hidden]]:mt-1.5" : "shrink-0"}
+									className={definition ? "max-sm:group-not-has-[:last-child[hidden]]:self-start max-sm:group-not-has-[:last-child[hidden]]:mt-1.5" : undefined}
 									fill="currentColor" height="12" width={wideLogos.has(icon) ? 16 : 12}
 								>
 									<use href={`/skill-logos.svg#${icon}`} />

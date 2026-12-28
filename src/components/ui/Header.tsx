@@ -137,7 +137,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 										// FADE STATE
 										"data-role-fading:opacity-0 data-role-fading:-translate-y-0.5",
 										// FADE TRANSITION
-										"max-sm:motion-safe:transition max-sm:motion-safe:duration-100",
+										"max-sm:motion-safe:transition-[color,opacity,translate] max-sm:motion-safe:duration-100",
 										// DESKTOP ROLE
 										"sm:mt-2 sm:leading-[1.42] sm:origin-top-left",
 										// COMPACT POSITION AND SCALE

@@ -32,7 +32,7 @@ export function ThemeSwitcher({ theme }: Readonly<ThemeSwitcherProps>) {
 				// PRINT VISIBILITY
 				"print:hidden",
 				// FIELDSET RESET
-				"m-0 min-is-0 flex-none p-0",
+				"m-0 flex-none p-0",
 			].join(" ")}
 		>
 			<legend className="sr-only">{theme.legend}</legend>

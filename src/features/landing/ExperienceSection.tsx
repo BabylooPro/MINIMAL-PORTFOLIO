@@ -41,7 +41,7 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 							) : null}
 						</Heading>
 
-						<p className={`${secondary} tabular-nums`}>
+						<p className={`${secondary} [font-variant-numeric:tabular-nums]`}>
 							{endDate ? (
 								<>
 									<time dateTime={startDate}>{formatPortfolioDate(locale, startDate, datePrecision)}</time>

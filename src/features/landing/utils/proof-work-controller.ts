@@ -17,7 +17,7 @@ export function initializeProofWorkController(): void {
 	const total = videos.length;
 	const reel = carousel.querySelector(".reel") as HTMLElement;
 	const player = reel.querySelector("video") as HTMLVideoElement;
-	const source = player.querySelector("source") as HTMLSourceElement;
+	const source = player.firstElementChild as HTMLSourceElement;
 	const card = player.parentElement as HTMLElement;
 	const loader = player.nextElementSibling as HTMLElement;
 	const [previous, play, next] = reel.querySelectorAll("button");
@@ -107,13 +107,6 @@ export function initializeProofWorkController(): void {
 		}
 	};
 
-	const observer = new IntersectionObserver(([entry]) => {
-		if (!entry) return;
-		visible = entry.intersectionRatio >= 0.25;
-		if (!visible && !reducedMotion.matches && (!player.paused || pausedByController)) player.controls = false;
-		syncPlayback();
-	}, { threshold: 0.25 });
-
 	previous.onclick = () => switchVideo(-1);
 	next.onclick = () => switchVideo(1);
 	reel.onkeydown = (event) => {
@@ -150,5 +143,11 @@ export function initializeProofWorkController(): void {
 	};
 	player.onplaying = player.onloadeddata = player.onerror = source.onerror = reveal;
 	document.addEventListener("visibilitychange", syncPlayback);
-	observer.observe(player);
+
+	new IntersectionObserver(([entry]) => {
+		if (!entry) return;
+		visible = entry.intersectionRatio >= 0.25;
+		if (!visible && !reducedMotion.matches && (!player.paused || pausedByController)) player.controls = false;
+		syncPlayback();
+	}, { threshold: 0.25 }).observe(player);
 }

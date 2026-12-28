@@ -95,7 +95,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 								) : null}
 								<div className="flex flex-wrap items-baseline justify-between gap-x-3">
 									<h3 className="font-semibold text-(--foreground-color)">{name}</h3>
-									<time dateTime={project.createdAt} className="text-sm text-(--muted-color) tabular-nums">
+									<time dateTime={project.createdAt} className="text-sm text-(--muted-color) [font-variant-numeric:tabular-nums]">
 										{formatSideProjectDate(locale, project.createdAt)}
 									</time>
 								</div>

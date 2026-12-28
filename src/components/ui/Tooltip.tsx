@@ -31,7 +31,7 @@ export function Tooltip({ children, id, trigger, triggerClassName, triggerLabel 
 				className={[
 					// BASE STYLING
 					"absolute bottom-full left-1/2 z-30 mb-2 max-h-[calc(100dvh-6rem)] w-max max-w-full -translate-x-1/2 overflow-y-auto",
-					"border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
+					"border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) [box-shadow:var(--shadow-lg)]",
 					// HIDDEN STYLES AND TRANSITIONS
 					"invisible pointer-events-none opacity-0 transition-opacity motion-reduce:transition-none",
 					// OPEN (VISIBLE) STATE

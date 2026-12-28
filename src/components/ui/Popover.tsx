@@ -45,7 +45,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 					// MODAL LAYOUT
 					"[:modal]:fixed [:modal]:top-1/2 [:modal]:bottom-auto [:modal]:z-50 [:modal]:-translate-y-1/2 max-h-[calc(100dvh-2rem)] backdrop:bg-transparent",
 					// SURFACE AND TYPOGRAPHY
-					"border border-(--border-color) bg-(--background-color) text-sm leading-5 text-(--body-color) shadow-lg",
+					"border border-(--border-color) bg-(--background-color) text-sm leading-5 text-(--body-color) [box-shadow:var(--shadow-lg)]",
 				].join(" ")}
 				data-popover-panel
 				id={id}

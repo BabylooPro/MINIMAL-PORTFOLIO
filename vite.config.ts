@@ -167,16 +167,22 @@ function separateSiteController(): Plugin {
 	};
 }
 
+function utilityName(index: number): string {
+	const alphabet = "abcdefghijklmnopqrstuvwxyz";
+	const prefix = Math.floor(index / alphabet.length);
+	return (prefix ? utilityName(prefix - 1) : "") + alphabet.charAt(index % alphabet.length);
+}
+
 function compactUtilities(): Plugin {
 	const names = new Map<string, string>();
 	// Preserve selectors used by the controller and browser tests.
-	const stableClasses = new Set(["skill-term", "sr-only", "size-20", "justify-center"]);
+	const stableClasses = new Set(["readable", "reading", "skill-term", "sr-only", "size-20", "justify-center"]);
 	const visitor: LightningCSSOptions["visitor"] = {
 		Selector: function compact(selector) {
 			for (const part of selector) {
-				if (part.type === "pseudo-class" && part.kind === "is") part.selectors.forEach(compact);
-				if (part.type !== "class" || !/[-:[(]/.test(part.name) || stableClasses.has(part.name)) continue;
-				const short = names.get(part.name) ?? `_${names.size.toString(36)}`;
+				if (part.type === "pseudo-class" && (part.kind === "is" || part.kind === "where")) part.selectors.forEach(compact);
+				if (part.type !== "class" || stableClasses.has(part.name)) continue;
+				const short = names.get(part.name) ?? utilityName(names.size);
 				names.set(part.name, short);
 				part.name = short;
 			}

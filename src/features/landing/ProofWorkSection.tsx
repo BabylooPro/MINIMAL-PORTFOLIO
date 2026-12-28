@@ -260,7 +260,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 				<VideoPreviewButton direction="next" label={content.nextVideo} />
 			</div>
 
-			<p aria-live="polite" aria-atomic="true" className="mt-(--spacing-y) text-center text-sm text-(--muted-color) tabular-nums">
+			<p aria-live="polite" aria-atomic="true" className="mt-(--spacing-y) text-center text-sm text-(--muted-color) [font-variant-numeric:tabular-nums]">
 				<span aria-hidden="true" data-proof-work-counter>{activeVideo.counter}</span>
 				<span className="sr-only">{activeVideo.description}</span>
 			</p>
