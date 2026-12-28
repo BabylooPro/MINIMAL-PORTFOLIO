@@ -1,7 +1,6 @@
-import { desktop } from "@/src/components/utils/behavior/header-scroll-state";
+import { desktop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 
 export function initializeMobileRoleRotator() {
-	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 	const [job, sport, aliases] = document.querySelectorAll<HTMLElement>("[data-role]");
 	if (!job || !sport || !aliases) return;
 	const element = job.parentElement as HTMLElement;
@@ -13,7 +12,7 @@ export function initializeMobileRoleRotator() {
 		const other = current === job ? sport : job;
 		current.hidden = false;
 		other.hidden = !desktop.matches && "until-found";
-		if (desktop.matches || reduced.matches || document.hidden || scrollY) return;
+		if (desktop.matches || reducedMotion.matches || document.hidden || scrollY) return;
 
 		timer = setTimeout(() => {
 			element.dataset.roleFading = "";
@@ -26,7 +25,7 @@ export function initializeMobileRoleRotator() {
 	};
 
 	element.addEventListener("beforematch", (event) => show(event.target as HTMLElement));
-	reduced.addEventListener("change", synchronize);
+	reducedMotion.addEventListener("change", synchronize);
 	document.addEventListener("visibilitychange", synchronize);
 	addEventListener("pointerdown", () => {
 		aliases.hidden = "until-found";

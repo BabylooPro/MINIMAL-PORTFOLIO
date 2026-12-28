@@ -5,18 +5,28 @@ import type { SkillGroup } from "@/src/types/portfolio";
 
 type SkillsSectionProps = {
 	title: string;
+	skipLabel: string;
 	skillGroups: readonly SkillGroup[];
 };
 
-export function SkillsSection({ skillGroups, title }: Readonly<SkillsSectionProps>) {
+export function SkillsSection({ skillGroups, title, skipLabel }: Readonly<SkillsSectionProps>) {
 	if (skillGroups.length === 0) return null;
 
 	return (
-		<Section labelledBy="skills-title" title={title} highlight="items">
+		<Section
+			labelledBy="skills-title"
+			title={title}
+			highlight="items"
+			beforeHeading={
+				<a href="#languages-title" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-(--background-color) focus:px-2">
+					{skipLabel}
+				</a>
+			}
+		>
 			<dl
 				className={[
 					// GRID AND SCROLL OFFSET
-					"relative mt-2 grid scroll-mt-32",
+					"relative mt-2 grid",
 					// ROW AND COLUMN SPACING
 					"gap-x-2 gap-y-2.25 print:gap-y-[0.675rem]",
 					// DESKTOP COLUMNS

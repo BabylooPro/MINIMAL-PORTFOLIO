@@ -1,4 +1,4 @@
-import { clamp, desktop } from "@/src/components/utils/behavior/header-scroll-state";
+import { clamp, desktop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile-role-rotator";
 
 export function initializeScrollStateController(): void {
@@ -71,7 +71,7 @@ export function initializeScrollStateController(): void {
 		if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 		event.preventDefault();
 		pageTop.focus({ preventScroll: true });
-		scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+		scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
 	};
 
 	addEventListener("scroll", update);

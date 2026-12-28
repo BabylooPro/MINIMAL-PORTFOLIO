@@ -13,6 +13,7 @@ export type Messages = {
 		close: string;
 		since: string;
 		selfTaught: string;
+		skipSkills: string;
 		backToPortfolio: string;
 	};
 	sections: {

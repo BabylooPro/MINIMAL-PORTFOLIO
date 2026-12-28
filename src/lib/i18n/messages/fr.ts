@@ -15,6 +15,7 @@ export const frMessages = {
 		close: "Fermer",
 		since: "Depuis",
 		selfTaught: "Débuts en autodidacte",
+		skipSkills: "Passer les compétences",
 		backToPortfolio: "Retour au portfolio",
 	},
 	sections: {

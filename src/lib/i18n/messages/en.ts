@@ -15,6 +15,7 @@ export const enMessages = {
 		close: "Close",
 		since: "Since",
 		selfTaught: "Self-Taught Beginnings",
+		skipSkills: "Skip skills",
 		backToPortfolio: "Back to portfolio",
 	},
 	sections: {

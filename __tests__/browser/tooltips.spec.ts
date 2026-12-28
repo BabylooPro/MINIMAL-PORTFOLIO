@@ -38,7 +38,9 @@ test("keeps skill definitions hidden until hover in development", async ({ page 
 		await server.listen();
 		await page.goto(`${server.resolvedUrls?.local[0]}en/`);
 		const skills = page.locator("#skills-title + dl");
-		await expect(skills.locator('abbr > span[hidden="until-found"]')).toHaveCount(acronyms.length);
+		await expect(skills.locator('abbr > span[hidden="until-found"]')).toHaveCount(acronyms.length + 2);
+		await expect(skills.locator('abbr > span[lang="en"][hidden="until-found"]')).toHaveCount(acronyms.length);
+		await expect(skills.locator('abbr > span[id$="-alias"]')).toHaveText(["Speech to Text", "Text to Speech"]);
 		await expect(skills.locator("abbr")).toHaveText(acronyms, { useInnerText: true });
 		await expect(skills.locator("ul").first()).toHaveCSS("letter-spacing", "normal");
 		await expect.poll(() => skills.locator("li").evaluateAll((items) => items.filter((item) => {
@@ -406,4 +408,27 @@ test("keeps the MCP definition near the term when the skills heading is covered"
 		return bounds.top > (document.querySelector("header") as HTMLElement).getBoundingClientRect().bottom && bounds.bottom <= 157;
 	})).toBe(true);
 	expect(await term.boundingBox()).toEqual(before);
+});
+
+test("skips skill tab stops and keeps the normal spelling after a native alias match", async ({ page }) => {
+	await page.goto("/en/");
+	const skip = page.getByRole("link", { name: "Skip skills" });
+	await skip.focus();
+	await expect(skip).toBeInViewport();
+	await page.keyboard.press("Enter");
+	await expect(page.locator("#languages-title")).toBeInViewport();
+	await page.keyboard.press("Tab");
+	await expect(page.locator("abbr:focus")).toHaveCount(0);
+
+	for (const id of ["STT", "TTS"]) {
+		const term = page.locator(`abbr[aria-describedby="${id}"]`);
+		const alias = term.locator('[id$="-alias"]');
+		await alias.dispatchEvent("beforematch");
+		await expect(alias).toBeInViewport();
+		await page.keyboard.press("Escape");
+		await expect(term).toHaveText(id, { useInnerText: true });
+		await term.focus();
+		await expect(term.locator("[lang]")).not.toHaveAttribute("hidden");
+		await expect(alias).toHaveAttribute("hidden", "until-found");
+	}
 });

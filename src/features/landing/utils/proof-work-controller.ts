@@ -1,3 +1,4 @@
+import { reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 import { isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
 type VideoDefinition = {
@@ -28,7 +29,6 @@ export function initializeProofWorkController(): void {
 	const previews = reel.querySelectorAll("img");
 	const positions = Array.from(previews, (poster) => poster.dataset.proofWorkPreview);
 	const counter = reel.nextElementSibling?.firstElementChild as HTMLElement;
-	const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
 	let index = 0;
 	let first = 0;
@@ -88,7 +88,7 @@ export function initializeProofWorkController(): void {
 		pending -= direction;
 		index = (index + direction + total) % total;
 		stop();
-		player.controls = motion.matches;
+		player.controls = reducedMotion.matches;
 		play.hidden = true;
 
 		// THE FOURTH POSTER KEEPS THE OUTGOING IMAGE VISIBLE WHILE THE NEW ONE SLIDES IN
@@ -99,7 +99,7 @@ export function initializeProofWorkController(): void {
 			poster.dataset.proofWorkPreview = positions[position];
 		});
 
-		if (motion.matches || !visible || document.fullscreenElement === player) {
+		if (reducedMotion.matches || !visible || document.fullscreenElement === player) {
 			load();
 		} else {
 			card.dataset.proofWorkPreview = positions[1 - direction];
@@ -110,7 +110,7 @@ export function initializeProofWorkController(): void {
 	const observer = new IntersectionObserver(([entry]) => {
 		if (!entry) return;
 		visible = entry.intersectionRatio >= 0.25;
-		if (!visible && !motion.matches && (!player.paused || pausedByController)) player.controls = false;
+		if (!visible && !reducedMotion.matches && (!player.paused || pausedByController)) player.controls = false;
 		syncPlayback();
 	}, { threshold: 0.25 });
 
@@ -139,7 +139,7 @@ export function initializeProofWorkController(): void {
 		}
 	};
 
-	player.controls = motion.matches;
+	player.controls = reducedMotion.matches;
 	player.onpointerenter = () => { if (isDesktopGesture()) player.controls = true };
 	player.onpointerup = player.onfocus = () => { player.controls = true };
 	player.onended = () => switchVideo(1);

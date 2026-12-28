@@ -13,29 +13,29 @@ const termClass = [
 	// NATIVE FIND
 	"supports-[content-visibility:hidden]:*:[[hidden]]:block supports-[content-visibility:hidden]:*:[[hidden]]:[content-visibility:hidden]",
 	// MOBILE EXPANSION
-	"max-sm:not-has-[[hidden]]:inline-flex max-sm:not-has-[[hidden]]:flex-col max-sm:not-has-[[hidden]]:align-bottom",
+	"max-sm:not-has-[:last-child[hidden]]:inline-flex max-sm:not-has-[:last-child[hidden]]:flex-col max-sm:not-has-[:last-child[hidden]]:align-bottom",
 	// DESKTOP LABEL
 	"sm:[@media(scripting:enabled)]:whitespace-nowrap",
 	// MATCH HIGHLIGHT
-	"sm:[@media(scripting:enabled)]:not-has-[[hidden]]:[text-decoration:underline_var(--border-color)]",
-	"sm:[@media(scripting:enabled)]:not-has-[[hidden]]:underline-offset-[0.2em]",
+	"sm:[@media(scripting:enabled)]:not-has-[:last-child[hidden]]:[text-decoration:underline_var(--border-color)]",
+	"sm:[@media(scripting:enabled)]:not-has-[:last-child[hidden]]:underline-offset-[0.2em]",
 ].join(" ");
 
 const definitionClass = [
 	// BASE AND MOBILE ORDER
 	"supports-[content-visibility:hidden]:block max-sm:order-1",
 	// DESKTOP PLACEMENT
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:absolute",
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:right-0",
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:bottom-[calc(100%+0.5rem+1px)]",
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:bg-(--background-color)",
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:z-10",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:absolute",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:right-0",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:bottom-[calc(100%+0.5rem+1px)]",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:bg-(--background-color)",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:z-10",
 	// WIDTH AND TEXT WRAPPING
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:max-w-[calc(100%-10rem)]",
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:text-right",
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:text-(--body-color)",
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:whitespace-normal",
-	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:wrap-anywhere",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:max-w-[calc(100%-10rem)]",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:text-right",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:text-(--body-color)",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:whitespace-normal",
+	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:wrap-anywhere",
 ].join(" ");
 
 const expansions = new Map([
@@ -84,7 +84,7 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 							{icon ? (
 								<svg
 									aria-hidden="true"
-									className={definition ? "shrink-0 max-sm:group-not-has-[[hidden]]:self-start max-sm:group-not-has-[[hidden]]:mt-1.5" : "shrink-0"}
+									className={definition ? "shrink-0 max-sm:group-not-has-[:last-child[hidden]]:self-start max-sm:group-not-has-[:last-child[hidden]]:mt-1.5" : "shrink-0"}
 									fill="currentColor" height="12" width={wideLogos.has(icon) ? 16 : 12}
 								>
 									<use href={`/skill-logos.svg#${icon}`} />
@@ -95,6 +95,9 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 								<span>
 									<Term className={termClass} aria-describedby={definitionId}>
 										<span>{label}</span>
+										{label === "STT" || label === "TTS" ? (
+											<span className={definitionClass} id={`${id}-alias`} data-until-found="" ref={hideDefinition}>{definition.replaceAll("-", " ")}</span>
+										) : null}
 										<span className={definitionClass} id={definitionId} lang={id === "HERMES" ? undefined : "en"} data-until-found="" ref={hideDefinition}>{definition}</span>
 									</Term>{comma}
 								</span>

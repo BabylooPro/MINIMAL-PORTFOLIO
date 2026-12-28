@@ -1,4 +1,4 @@
-import { desktop } from "@/src/components/utils/behavior/header-scroll-state";
+import { desktop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 
 export function initializeSkillExpansions() {
 	const skills = document.querySelector("#skills-title + dl") as HTMLElement;
@@ -8,7 +8,6 @@ export function initializeSkillExpansions() {
 	let active: HTMLElement | undefined;
 	let timer: number | undefined;
 	let animation: Animation | undefined;
-	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 	function cancel(): void {
 		clearTimeout(timer);
@@ -27,6 +26,8 @@ export function initializeSkillExpansions() {
 		current.hidden = "until-found";
 		next.hidden = false;
 		term.append(current);
+		if (next.previousElementSibling) current.before(next.previousElementSibling);
+		if (current.id.endsWith("-alias")) next.after(current);
 		if (current.id) current.removeAttribute("style");
 
 		if (!current.id && (!term.matches("abbr") || list.offsetHeight > lineHeight)) {
@@ -94,8 +95,12 @@ export function initializeSkillExpansions() {
 	skills.addEventListener("focusout", (event) => { if (active === event.target) show() });
 	skills.addEventListener("beforematch", (event) => {
 		const match = event.target as HTMLElement;
-		if (match.parentElement) show(match.id ? match.parentElement : undefined);
-		if (desktop.matches) skills.scrollIntoView({ behavior: "instant" });
+		if (desktop.matches) title.scrollIntoView({ behavior: "instant" });
+		const term = match.parentElement;
+		if (!term) return;
+		if (term === active) show();
+		if (match.nextElementSibling && match.id) match.before(match.nextElementSibling);
+		if (match.id) show(term);
 	});
 
 	desktop.addEventListener("change", syncKeyboardAccess);

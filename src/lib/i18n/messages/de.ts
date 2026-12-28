@@ -15,6 +15,7 @@ export const deMessages = {
 		close: "Schliessen",
 		since: "Seit",
 		selfTaught: "Erste Schritte als Autodidakt",
+		skipSkills: "Kompetenzen überspringen",
 		backToPortfolio: "Zurück zum Portfolio",
 	},
 	sections: {

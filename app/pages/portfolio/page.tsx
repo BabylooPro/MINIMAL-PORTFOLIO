@@ -42,6 +42,7 @@ function PortfolioPage({ locale, dictionary, showSideProjects }: Readonly<Portfo
 				/>
 
 				<SkillsSection
+					skipLabel={messages.labels.skipSkills}
 					skillGroups={portfolio.skillGroups}
 					title={messages.sections.skills}
 				/>
