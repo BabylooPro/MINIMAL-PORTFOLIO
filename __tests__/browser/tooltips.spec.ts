@@ -393,6 +393,73 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 	await closePage(page);
 });
 
+test("keeps long skill definitions clear of other rows when the heading is partly or completely covered", async ({ page }) => {
+	for (const [width, language] of [[640, "de"], [768, "fr"], [1440, "en"]] as const) {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto(`/${language}/`);
+		const heading = page.locator("#skills-title");
+		const rows = page.locator("#skills-title + dl > div");
+		const geometry = () => rows.evaluateAll((items) => items.map((item) => {
+			const { x, y, width, height } = item.getBoundingClientRect();
+			return [x, y, width, height];
+		}));
+		for (const offset of [12, 96]) {
+			await heading.evaluate((title, cover) => {
+				title.scrollIntoView({ block: "center" });
+				const header = document.querySelector("header");
+				if (!header) throw new Error("Missing header");
+				scrollBy({ top: title.getBoundingClientRect().top - header.getBoundingClientRect().bottom + cover, behavior: "instant" });
+			}, offset);
+			await expect(page.locator("[data-page-header]")).toHaveCSS("--scroll", "1");
+			for (const id of ["MCP", "CI/CD"]) {
+				const term = page.locator(`abbr[aria-describedby="${id}"]`);
+				const before = await geometry();
+				await term.focus();
+				const definition = term.locator("[lang]");
+				await expect(definition).toBeInViewport({ ratio: 1 });
+				const clear = await definition.evaluate((el) => {
+					const box = el.getBoundingClientRect();
+					const header = document.querySelector("[data-page-header]") as HTMLElement;
+					const edge = header.getBoundingClientRect().bottom;
+					const neighbors = document.querySelectorAll("[data-page-header] h1, [data-page-header] [data-role], [data-page-header] a, #skills-title + dl dt, #skills-title + dl li");
+					return el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) &&
+						[...neighbors].every((neighbor) => {
+							const r = neighbor.getBoundingClientRect();
+							const top = header.contains(neighbor) ? r.top : Math.max(edge, r.top);
+							return !r.width || r.bottom <= top || box.right <= r.left || box.left >= r.right || box.bottom <= top || box.top >= r.bottom;
+						});
+				});
+				expect(clear, `${language} ${width}px / ${offset}px / ${id}`).toBe(true);
+				expect(await geometry()).toEqual(before);
+				await page.keyboard.press("Escape");
+				await expect(definition).toHaveAttribute("hidden", "until-found");
+			}
+		}
+	}
+});
+
+test("keeps the selected alternate spelling attached during an active skill expansion", async ({ page }) => {
+	await page.goto("/en/");
+	const term = page.locator('abbr[aria-describedby="STT"]');
+	await term.focus();
+	await expect(term.locator("#STT")).toBeVisible();
+	const alias = term.locator("#STT-alias");
+	const detached = await alias.evaluate((el) => {
+		const observer = new MutationObserver(() => {});
+		observer.observe(el.parentElement as HTMLElement, { childList: true });
+		el.dispatchEvent(new Event("beforematch", { bubbles: true }));
+		const removed = observer.takeRecords().some((record) => [...record.removedNodes].includes(el));
+		observer.disconnect();
+		return removed;
+	});
+	expect(detached).toBe(false);
+	// THE NATIVE SCROLL CAN MOVE THE TERM OUT FROM UNDER A STATIONARY POINTER
+	await term.dispatchEvent("pointerleave");
+	await expect(alias).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(term).toHaveText("STT", { useInnerText: true });
+});
+
 test("keeps the MCP definition near the term when the skills heading is covered", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto("/en/");

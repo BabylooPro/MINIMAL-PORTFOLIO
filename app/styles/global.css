@@ -84,6 +84,7 @@
 	/* An overflow definition is positioned against the skills list, beside its heading. */
 	.readable:has(.skill-term > :not([hidden]) ~ :not([hidden])) {
 		position: static;
+		isolation: auto;
 		&::before {
 			content: none;
 		}
