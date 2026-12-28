@@ -144,7 +144,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 				// AVAILABLE SPACE
 				"@container [--available:calc(100svh-env(safe-area-inset-top)-env(safe-area-inset-bottom))]",
 				// PLAYER AND COUNTER SPACING
-				"[--spacing-y:clamp(0.25rem,50svh-25.75rem,0.75rem)] print:hidden",
+				"[--spacing-y:clamp(0.25rem,50svh-25.75rem,0.75rem)] sm:[--spacing-y:clamp(0.25rem,50svh-25.875rem,0.75rem)] print:hidden",
 			].join(" ")}
 			data-proof-work-carousel
 			data-videos={JSON.stringify(clips)}
@@ -166,8 +166,10 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 					"reel @container mt-(--spacing-y) grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
 					// RESPONSIVE CARD SIZE
 					"[--size:min(56vw,17rem,max(7rem,var(--available)-10.5rem))] [--scale:.75]",
-					// RESERVE THE INTRO ON LAPTOPS AND ONLY THE STICKY BARS IN LANDSCAPE
-					"sm:[--size:clamp(7rem,min(max(16rem,var(--available)-29.25rem),var(--available)-10rem),22rem)] sm:[--scale:.682]",
+					// RESERVE THE INTRO UNTIL THE PLAYER WOULD SHRINK BELOW 200PX, THEN FAVOR SCROLLING
+					"sm:[--compact:min(16rem,max(54rem-var(--available),var(--available)-29rem))]",
+					// ALLOW FOR THE EXPANDING INTRO SPACING AND THE STICKY BARS IN LANDSCAPE
+					"sm:[--size:clamp(7rem,min(max(var(--compact),var(--available)-29.25rem),max(21.5rem,var(--available)-30.25rem),var(--available)-10rem),22rem)] sm:[--scale:.682]",
 					// TRANSITION
 					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
 					// SIDE PREVIEW BORDER

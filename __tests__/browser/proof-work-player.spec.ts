@@ -2,6 +2,59 @@ import { expect } from "@playwright/test";
 import { closePage, openPage, test } from "./coverage";
 import { mediaOrigin, proofWorkPlayer, scrollProofWorkPlayerOutOfView } from "./helpers";
 
+test("leaves the Proof Work counter clear of the footer at initial scroll position", async ({ page }) => {
+	for (const [width, height] of [[1280, 665], [1280, 680], [1280, 700], [1280, 720], [1180, 820], [1180, 836], [1440, 850], [1440, 900]] as const) {
+		await page.setViewportSize({ width, height });
+		await page.goto("/fr/");
+		const initial = await page.locator("[data-proof-work-counter]").evaluate((counter) => {
+			const bounds = (selector: string) => (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+			const footer = bounds("footer").top;
+			const text = counter.getBoundingClientRect();
+			return {
+				scrollY,
+				videoGap: footer - bounds("video").bottom,
+				counterGap: footer - bounds(".reel + p").bottom,
+				visible: document.elementFromPoint(text.x + text.width / 2, text.y + text.height / 2) === counter,
+			};
+		});
+		expect(initial.scrollY).toBe(0);
+		expect(initial.videoGap).toBeGreaterThanOrEqual(28);
+		expect(initial.counterGap).toBeGreaterThanOrEqual(4);
+		expect(initial.visible).toBe(true);
+	}
+});
+
+test("fits the Proof Work controls and counter between sticky bars after scrolling", async ({ page }) => {
+	for (const [width, height] of [[568, 320], [667, 375], [932, 430]] as const) {
+		await page.setViewportSize({ width, height });
+		await page.goto("/de/");
+		const video = page.locator("video");
+		await video.evaluate((element) => element.scrollIntoView({ block: "center" }));
+		await expect(page.locator("[data-page-header]")).toHaveCSS("--scroll", "1");
+		await video.evaluate((element) => {
+			const header = (document.querySelector("header") as HTMLElement).getBoundingClientRect().bottom;
+			scrollBy(0, element.getBoundingClientRect().top - header - 4);
+		});
+		await video.evaluate((element) => element.focus({ preventScroll: true }));
+		await expect(video).toHaveJSProperty("controls", true);
+		const result = await video.evaluate((element) => {
+			const bounds = (selector: string) => (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+			const box = element.getBoundingClientRect();
+			return {
+				size: box.height,
+				topGap: box.top - bounds("header").bottom,
+				bottomGap: bounds("footer").top - bounds(".reel + p").bottom,
+				playerHit: document.elementFromPoint(box.x + box.width / 2, box.bottom - 12) === element,
+			};
+		});
+		if (width === 568) expect(result.size).toBe(152);
+		expect(result.topGap).toBeGreaterThanOrEqual(0);
+		expect(result.bottomGap).toBeGreaterThanOrEqual(4);
+		expect(result.playerHit).toBe(true);
+		for (const direction of ["previous", "next"]) await page.locator(`[data-proof-work-direction="${direction}"]`).click({ trial: true });
+	}
+});
+
 test("updates the Proof Work carousel and exposes pause controls for reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/en/");
