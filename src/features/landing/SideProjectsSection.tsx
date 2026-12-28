@@ -38,7 +38,8 @@ const dividerClass = "bg-(--divider) opacity-30";
 
 const linkClass = [
 	// TOUCH TARGET
-	"inline-flex pointer-coarse:min-h-11",
+	"relative inline-flex pointer-coarse:min-h-11",
+	"after:absolute after:inset-x-0 max-sm:after:h-8 any-pointer-coarse:after:h-8",
 	// HOVER AND FOCUS
 	"hover:underline focus-visible:underline",
 ].join(" ");

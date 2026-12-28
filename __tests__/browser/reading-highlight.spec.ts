@@ -113,6 +113,36 @@ test.describe("reading highlights", () => {
 		expect(await page.evaluate(() => String(getSelection()).trim())).toBe(word);
 	});
 
+	test("extends narrow project link targets without covering adjacent text or dividers", async ({ page, browserName }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/fr/");
+		const projects = page.locator("#side-projects-title + ul article");
+		await center(projects.first());
+		for (const link of await projects.locator("a").all()) {
+			await link.evaluate((element) => element.scrollIntoView({ block: "center" }));
+			const hit = await link.evaluate((element) => {
+				const box = element.getBoundingClientRect();
+				const y = box.top + box.height / 2;
+				const owns = (x: number, y: number) => element.contains(document.elementFromPoint(x, y));
+				const icon = (element.querySelector("svg") as SVGElement).getBoundingClientRect();
+				return {
+					inside: [box.left + 2, box.right - 2].every((x) => [-15, 0, 15].every((dy) => owns(x, y + dy))),
+					icon: owns(icon.x + icon.width / 2, icon.y + icon.height / 2),
+					clear: [box.left - 4, box.right + 4].every((x) => !document.elementFromPoint(x, y)?.closest("a")),
+					outside: [-19, 19].every((dy) => !owns(box.left + 2, y + dy)),
+				};
+			});
+			expect(hit).toEqual({ inside: true, icon: true, clear: true, outside: true });
+		}
+		const first = projects.first().locator("a").first();
+		await first.focus();
+		const second = projects.first().locator("a").last();
+		if (browserName === "webkit") await second.focus();
+		else await page.keyboard.press("Tab");
+		await expect(second).toBeFocused();
+		await expect(second).toHaveCSS("outline-style", "solid");
+	});
+
 	test("keeps project columns independent and leaves links focusable", async ({ page }) => {
 		await page.goto("/de/");
 		const projects = page.locator("#side-projects-title + ul article");
