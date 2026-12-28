@@ -24,14 +24,14 @@ export function initializeReadingHighlight(): void {
 	}
 
 	function moved(start: PointerEvent, end: PointerEvent): boolean {
-		return Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 10;
+		return Math.hypot(end.x - start.x, end.y - start.y) > 10;
 	}
 
 	// WEBKIT CAN FIRE POINTERMOVE AFTER SCROLL OR REFLOW WITH A STATIONARY POINTER
 	addEventListener("pointermove", (event) => {
 		if (touch && moved(touch, event)) clear();
 		if (event.pointerType !== "mouse" || event.buttons) return;
-		if (pointer?.clientX === event.clientX && pointer.clientY === event.clientY) return;
+		if (pointer?.x === event.x && pointer.y === event.y) return;
 		pointer = event;
 		if (event.timeStamp < scrollUntil) return;
 		const next = (event.target as Element).closest(".readable");

@@ -23,8 +23,6 @@ export function initializeProofWorkController(): void {
 	const [previous, play, next] = reel.querySelectorAll("button");
 	if (!previous || !play || !next) return;
 
-	// SEPARATE TRANSITIONS CAN ROUND THE POSTER AND ITS BORDER TO DIFFERENT PIXELS
-	CSS.registerProperty?.({ name: "--slide", syntax: "<number>", inherits: true, initialValue: "0" });
 
 	const previews = reel.querySelectorAll("img");
 	const positions = Array.from(previews, (poster) => poster.dataset.proofWorkPreview);

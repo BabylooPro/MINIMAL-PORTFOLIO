@@ -1,8 +1,7 @@
-import { clamp, desktop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
+import { clamp, desktop, header as pageTop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile-role-rotator";
 
 export function initializeScrollStateController(): void {
-	const pageTop = document.querySelector("header");
 	const profile = document.querySelector<HTMLElement>("#profile");
 	const backToTop = document.querySelector<HTMLAnchorElement>("#back");
 	const details = document.querySelector<HTMLElement>("#contacts");
@@ -60,14 +59,14 @@ export function initializeScrollStateController(): void {
 		update();
 	};
 
-	pageTop.addEventListener("click", (event) => {
+	pageTop.onclick = (event) => {
 		const link = event.target as HTMLAnchorElement;
 		if (!link.hreflang) return;
 		const anchors = Array.from(document.querySelectorAll<HTMLElement>("main h2[id],main .readable[id]"));
 		const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
 		const position = end ? innerHeight : Math.min(innerHeight * 0.3, 161);
 		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id ?? "" : "";
-	});
+	};
 
 	backToTop.onclick = (event) => {
 		if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

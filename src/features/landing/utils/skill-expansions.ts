@@ -1,4 +1,4 @@
-import { desktop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
+import { desktop, header, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 
 export function initializeSkillExpansions() {
 	const skills = document.querySelector("#skills-title + dl") as HTMLElement;
@@ -41,9 +41,8 @@ export function initializeSkillExpansions() {
 
 		current.hidden = false;
 		if (!desktop.matches) return;
-		const header = document.querySelector("header")?.offsetHeight ?? 0;
-		if (title.getBoundingClientRect().top >= header) return;
-		const above = term.getBoundingClientRect().top >= header + next.offsetHeight + 8;
+		if (title.getBoundingClientRect().top >= header.offsetHeight) return;
+		const above = term.getBoundingClientRect().top >= header.offsetHeight + next.offsetHeight + 8;
 		next.style.inset = `${term.offsetTop + (above ? -8 : lineHeight + 8)}px 0 auto`;
 		next.style.translate = above ? "0 -100%" : "";
 		next.style.maxWidth = "none";

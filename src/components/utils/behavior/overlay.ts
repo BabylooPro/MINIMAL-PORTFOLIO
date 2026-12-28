@@ -1,3 +1,4 @@
+import { footer, header } from "@/src/components/utils/behavior/header-scroll-state";
 import { desktopPointer, isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
 export function initializeOverlays(): void {
@@ -9,19 +10,20 @@ export function initializeOverlays(): void {
 		let pinned = false;
 		let open = false;
 
-		const openDialog = (popover: HTMLDialogElement) => {
+		const openDialog = () => {
+			if (!dialog) return;
 			if (isDesktopGesture()) {
-				popover.open = true;
+				dialog.open = true;
 				const rect = trigger.getBoundingClientRect();
-				const space = popover.offsetHeight + 12;
-				const above = rect.bottom + space > (document.querySelector("footer") as HTMLElement).getBoundingClientRect().top;
-				if (!above) popover.dataset.side = "down";
-				else if (pinned && rect.top - space < (document.querySelector("header") as HTMLElement).getBoundingClientRect().bottom) popover.open = false;
-				else popover.dataset.side = rect.top >= space ? "up" : "";
+				const space = dialog.offsetHeight + 12;
+				const above = rect.bottom + space > footer.getBoundingClientRect().top;
+				if (!above) dialog.dataset.side = "down";
+				else if (pinned && rect.top - space < header.getBoundingClientRect().bottom) dialog.open = false;
+				else dialog.dataset.side = rect.top >= space ? "up" : "";
 			}
-			if (popover.open) return;
+			if (dialog.open) return;
 			document.body.style.width = `${document.body.getBoundingClientRect().width}px`;
-			popover.showModal();
+			dialog.showModal();
 		};
 		const cancel = () => clearTimeout(timer);
 		const toggle = (visible = false) => {
@@ -32,7 +34,7 @@ export function initializeOverlays(): void {
 				panel.dataset.open = String(visible);
 				panel.ariaHidden = desktopPointer.matches ? null : String(!visible);
 			} else if (visible) {
-				openDialog(dialog);
+				openDialog();
 			} else {
 				const restore = dialog.matches(":modal,:focus-within");
 				document.body.style.width = "";

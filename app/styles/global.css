@@ -4,6 +4,13 @@
 @source "../**/*.tsx";
 @source "../../src/**/*.tsx";
 
+/* One numeric position keeps the image and its border in sync while scaling. */
+@property --slide {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+
 :root {
 	@apply overscroll-y-none has-[:modal]:overflow-hidden;
 	-webkit-tap-highlight-color: transparent;
