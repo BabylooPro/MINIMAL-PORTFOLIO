@@ -43,12 +43,13 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				hidden
 			/>
 
-			<div
+			<dialog
+				aria-labelledby={`${id}-title`}
 				className={[
 					// TOUCH LAYOUT
-					"fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
+					"m-0 backdrop:bg-transparent fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
 					// SURFACE AND TYPOGRAPHY
-					"border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
+					"border border-(--border-color) bg-(--background-color) text-sm leading-5 text-(--body-color) shadow-lg",
 					// DESKTOP PLACEMENT
 					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:absolute",
 					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:top-[calc(100%+0.5rem)]",
@@ -56,7 +57,6 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:z-30",
 				].join(" ")}
 				data-popover-panel
-				hidden
 				id={id}
 			>
 				<button
@@ -77,10 +77,10 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 					<span aria-hidden="true">×</span>
 				</button>
 
-				<div className="pr-8 [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:pr-0">
+				<div className="p-3 pr-11 [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:pr-3">
 					{children}
 				</div>
-			</div>
+			</dialog>
 		</div>
 	);
 }

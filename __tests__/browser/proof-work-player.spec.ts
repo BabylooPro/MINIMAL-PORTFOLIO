@@ -520,3 +520,20 @@ test("keeps the Proof Work border above native controls without intercepting cli
 	expect(frame.pointerEvents).toBe("none");
 	expect(frame.layer).toBeGreaterThan(0);
 });
+
+test("keeps the Proof Work player and counter above the laptop footer without a width drop at 640px", async ({ page }) => {
+	for (const [width, height] of [[1366, 768], [1280, 720], [1024, 768], [639, 768], [640, 768], [667, 768]] as const) {
+		await page.setViewportSize({ width, height });
+		await page.goto("/fr/");
+		const dimensions = await page.evaluate(() => {
+			const bounds = (selector: string) => (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+			return {
+				width: bounds("main").width,
+				available: document.documentElement.clientWidth,
+				gap: bounds("footer").top - bounds(".reel + p").bottom,
+			};
+		});
+		expect(dimensions.width).toBe(Math.min(608, dimensions.available - 32));
+		expect(dimensions.gap).toBeGreaterThanOrEqual(0);
+	}
+});

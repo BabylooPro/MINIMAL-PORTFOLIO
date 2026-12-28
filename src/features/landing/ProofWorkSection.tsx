@@ -140,7 +140,12 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 
 	return (
 		<Section
-			className="@container print:hidden"
+			className={[
+				// AVAILABLE SPACE
+				"@container [--available:calc(100svh-env(safe-area-inset-top)-env(safe-area-inset-bottom))]",
+				// PLAYER AND COUNTER SPACING
+				"[--spacing-y:clamp(0.25rem,50svh-25.75rem,0.75rem)] print:hidden",
+			].join(" ")}
 			data-proof-work-carousel
 			data-videos={JSON.stringify(clips)}
 			highlight="items"
@@ -158,9 +163,11 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 			<div
 				className={[
 					// LAYOUT AND TOUCH GESTURES
-					"reel @container mt-3 grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
+					"reel @container mt-(--spacing-y) grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
 					// RESPONSIVE CARD SIZE
-					"[--size:min(56vw,17rem,60svh)] [--scale:.75] sm:[--size:min(72vw,22rem,60svh)] sm:[--scale:.682]",
+					"[--size:min(56vw,17rem,max(7rem,var(--available)-10.5rem))] [--scale:.75]",
+					// RESERVE THE INTRO ON LAPTOPS AND ONLY THE STICKY BARS IN LANDSCAPE
+					"sm:[--size:clamp(7rem,min(max(16rem,var(--available)-29.25rem),var(--available)-10rem),22rem)] sm:[--scale:.682]",
 					// TRANSITION
 					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
 					// SIDE PREVIEW BORDER
@@ -251,7 +258,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 				<VideoPreviewButton direction="next" label={content.nextVideo} />
 			</div>
 
-			<p aria-live="polite" aria-atomic="true" className="mt-3 text-center text-sm text-(--muted-color) tabular-nums">
+			<p aria-live="polite" aria-atomic="true" className="mt-(--spacing-y) text-center text-sm text-(--muted-color) tabular-nums">
 				<span aria-hidden="true" data-proof-work-counter>{activeVideo.counter}</span>
 				<span className="sr-only">{activeVideo.description}</span>
 			</p>

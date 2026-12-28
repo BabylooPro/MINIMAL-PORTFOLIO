@@ -5,7 +5,7 @@
 @source "../../src/**/*.tsx";
 
 :root {
-	@apply overscroll-y-none motion-safe:scroll-smooth;
+	@apply overscroll-y-none data-overlay-blur:overflow-hidden motion-safe:scroll-smooth;
 	-webkit-tap-highlight-color: transparent;
 
 	--background-color: #ffffff;

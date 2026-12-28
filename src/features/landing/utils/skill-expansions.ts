@@ -1,11 +1,13 @@
+import { desktop } from "@/src/components/utils/behavior/header-scroll-state";
+
 export function initializeSkillExpansions() {
-	const skills = document.querySelector<HTMLElement>("#skills-title + dl");
+	const skills = document.querySelector("#skills-title + dl") as HTMLElement;
 	if (!skills) return;
+	const title = skills.previousElementSibling as HTMLElement;
 
 	let active: HTMLElement | undefined;
 	let timer: number | undefined;
 	let animation: Animation | undefined;
-	const desktop = matchMedia("(min-width: 40rem)");
 	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 	function cancel(): void {
@@ -16,17 +18,27 @@ export function initializeSkillExpansions() {
 	// KEEP THE HIDDEN FORM LAST SO CHROME CAN FIND IT AFTER THE CURRENT MATCH
 	function swap(term: HTMLElement, animate: boolean): void {
 		const list = term.closest("ul");
-		const current = term.firstElementChild;
+		const current = term.firstElementChild as HTMLElement;
+		const next = term.lastElementChild as HTMLElement;
 		if (!list || !current) return;
 		const width = term.offsetWidth;
 		const lineHeight = term.offsetHeight;
 
-		current.setAttribute("hidden", "until-found");
-		term.lastElementChild?.removeAttribute("hidden");
+		current.hidden = "until-found";
+		next.hidden = false;
 		term.append(current);
+		if (current.id) current.removeAttribute("style");
 
 		if (!current.id && (!term.matches("abbr") || list.offsetHeight > lineHeight)) {
-			current.removeAttribute("hidden");
+			current.hidden = false;
+			if (desktop.matches) {
+				const header = document.querySelector("header")?.offsetHeight ?? 0;
+				const near = title.getBoundingClientRect().top < header;
+				const above = term.getBoundingClientRect().top >= header + next.offsetHeight + 8;
+				next.style.inset = near ? `${term.offsetTop + (above ? -8 : lineHeight + 8)}px 0 auto` : "";
+				next.style.translate = near && above ? "0 -100%" : "";
+				next.style.maxWidth = near ? "none" : "";
+			}
 			return;
 		}
 		const nextWidth = term.offsetWidth;

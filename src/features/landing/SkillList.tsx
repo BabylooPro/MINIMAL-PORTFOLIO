@@ -28,6 +28,8 @@ const definitionClass = [
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:absolute",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:right-0",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:bottom-[calc(100%+0.5rem+1px)]",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:bg-(--background-color)",
+	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:z-10",
 	// WIDTH AND TEXT WRAPPING
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:max-w-[calc(100%-10rem)]",
 	"sm:[@media(scripting:enabled)]:group-not-has-[[hidden]]/term:text-right",

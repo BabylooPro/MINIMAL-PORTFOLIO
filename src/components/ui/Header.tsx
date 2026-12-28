@@ -95,7 +95,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								].join(" ")}
 								data-header-identity
 							>
-								<IdentityHeading
+								<div
 									className={[
 										// LAYOUT
 										"flex items-center gap-3",
@@ -117,7 +117,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									>
 										<img src="/myface.jpg" alt="" className="size-full object-cover" />
 									</a>
-									<span
+									<IdentityHeading
 										className={[
 											// MOBILE NAME
 											"max-sm:text-xl max-sm:leading-5",
@@ -127,8 +127,8 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 										data-header-morph="name"
 									>
 										{portfolio.name}
-									</span>
-								</IdentityHeading>
+									</IdentityHeading>
+								</div>
 
 								<p
 									className={[

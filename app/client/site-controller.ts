@@ -1,17 +1,13 @@
-import { initializePopoverController } from "@/src/components/utils/behavior/popover-controller";
+import { initializeOverlays } from "@/src/components/utils/behavior/overlay";
 import { initializeScrollStateController } from "@/src/components/utils/behavior/scroll-state-controller";
-import { initializeTooltipController } from "@/src/components/utils/behavior/tooltip-controller";
 import { initializeProofWorkController } from "@/src/features/landing/utils/proof-work-controller";
 import { initializeReadingHighlight } from "@/src/features/landing/utils/reading-highlight";
-import { initializeThemeController } from "@/src/features/themes/theme-controller";
 
 for (const initialize of [
-	initializeThemeController,
 	initializeProofWorkController,
 	initializeScrollStateController,
 	initializeReadingHighlight,
-	initializeTooltipController,
-	initializePopoverController,
+	initializeOverlays,
 ]) {
 	try {
 		initialize();

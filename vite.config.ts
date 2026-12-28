@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { type Alias, defineConfig, type LightningCSSOptions, type Plugin } from "vite";
+import { type Alias, defineConfig, type LightningCSSOptions, minifySync, type Plugin } from "vite";
 import { aliasDefinitions } from "#config/aliases.mts";
 import { mediaOrigin } from "#src/lib/media-origin.ts";
 import { getIgnoredProjectFiles } from "./scripts/ignored-project-files.mts";
@@ -124,7 +124,7 @@ function inlineHeadScripts(definitions: readonly InlineScriptDefinition[], media
 			const scripts = definitions.map((definition) => {
 				const source = readFileSync(definition.path, "utf8").trim();
 				if (!source) throw new Error(`Inline script source is empty: ${definition.path}`);
-				return { definition, source };
+				return { definition, source: isClientProductionBuild ? minifySync(definition.path, source).code : source };
 			});
 
 			if (!transformedHtml.includes(contentSecurityPolicyMarker)) throw new Error(`Missing HTML marker: ${contentSecurityPolicyMarker}`);
@@ -169,11 +169,13 @@ function separateSiteController(): Plugin {
 
 function compactUtilities(): Plugin {
 	const names = new Map<string, string>();
+	// Preserve selectors used by the controller and browser tests.
+	const stableClasses = new Set(["skill-term", "sr-only", "size-20", "justify-center"]);
 	const visitor: LightningCSSOptions["visitor"] = {
 		Selector: function compact(selector) {
 			for (const part of selector) {
 				if (part.type === "pseudo-class" && part.kind === "is") part.selectors.forEach(compact);
-				if (part.type !== "class" || !/[:[(]/.test(part.name)) continue;
+				if (part.type !== "class" || !/[-:[(]/.test(part.name) || stableClasses.has(part.name)) continue;
 				const short = names.get(part.name) ?? `_${names.size.toString(36)}`;
 				names.set(part.name, short);
 				part.name = short;

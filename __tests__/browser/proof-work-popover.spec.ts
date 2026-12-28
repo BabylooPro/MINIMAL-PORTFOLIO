@@ -133,8 +133,7 @@ test("temporarily shows the desktop Proof Work popover on hover and pins it on c
 
 	await page.clock.install();
 	await trigger.hover();
-	await expect(popover).toBeHidden();
-	await page.clock.fastForward(300);
+	expect(await popover.isVisible()).toBe(true);
 	await expect(popover).toBeVisible();
 	await popover.hover();
 	await page.clock.fastForward(200);
@@ -190,7 +189,7 @@ test("keeps the touch Proof Work popover inside the content column", async ({ br
 	await expect(popover).toBeVisible();
 	await expect(popover.getByRole("button", { name: "Close" })).toBeVisible();
 
-	await page.locator("[data-popover-backdrop]").click({ position: { x: 8, y: 700 } });
+	await page.mouse.click(8, 700);
 	await expect(popover).toBeHidden();
 	await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
@@ -208,4 +207,27 @@ test("keeps the touch Proof Work popover inside the content column", async ({ br
 	expect(bounds.right).toBeLessThanOrEqual(bounds.viewportWidth - 16);
 
 	await closePage(page);
+});
+
+test("keeps Tab and Shift+Tab inside the mobile Proof Work dialog", async ({ page }) => {
+	for (const width of [320, 390]) {
+		await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+		await page.goto("/en/");
+		const trigger = page.locator("[data-popover-trigger]");
+		await trigger.click();
+		const dialog = page.getByRole("dialog", { name: "Proof of Work" });
+		const close = dialog.getByRole("button", { name: "Close" });
+		const link = dialog.getByRole("link");
+		const position = await page.evaluate(() => scrollY);
+		await expect(close).toBeFocused();
+		for (const key of ["Tab", "Shift+Tab"]) {
+			await page.keyboard.press(key);
+			await expect(link).toBeFocused();
+			await page.keyboard.press(key);
+			await expect(close).toBeFocused();
+		}
+		await page.keyboard.press("Escape");
+		await expect(trigger).toBeFocused();
+		expect(await page.evaluate(() => scrollY)).toBe(position);
+	}
 });

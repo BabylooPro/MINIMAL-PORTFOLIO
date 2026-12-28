@@ -289,3 +289,8 @@ test("persists the theme and applies desktop and mobile header states", async ({
 	await page.evaluate(() => window.scrollTo(0, 200));
 	await expect(page.locator("[data-header-scroll-content]")).toHaveCSS("height", "0px");
 });
+
+test("keeps one accessible identity", async ({ page }) => {
+	await page.goto("/en/");
+	await expect(page.locator("h1")).toHaveAccessibleName("Max Remy");
+});

@@ -390,3 +390,20 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 
 	await closePage(page);
 });
+
+test("keeps the MCP definition near the term when the skills heading is covered", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto("/en/");
+	const term = page.locator("abbr:has(#MCP)");
+	await term.evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top - 157, behavior: "instant" }));
+	await expect(page.locator("#skills-title")).not.toBeInViewport();
+	const before = await term.boundingBox();
+	await term.focus();
+	const definition = page.locator("#MCP");
+	await expect(definition).toBeInViewport({ ratio: 1 });
+	expect(await definition.evaluate((element) => {
+		const bounds = element.getBoundingClientRect();
+		return bounds.top > (document.querySelector("header") as HTMLElement).getBoundingClientRect().bottom && bounds.bottom <= 157;
+	})).toBe(true);
+	expect(await term.boundingBox()).toEqual(before);
+});
