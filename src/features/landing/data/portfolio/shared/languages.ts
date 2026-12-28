@@ -15,6 +15,7 @@ type LocalizedLanguages = Record<(typeof languages)[number]["id"], Pick<Language
 
 export function createLanguages(labels: LocalizedLanguages): Language[] {
 	return languages.map(({ id, level, capabilities }) => ({
+		id,
 		label: labels[id].label,
 		level: level ? `${labels[id].level} (${level})` : labels[id].level,
 		capabilities: capabilities.map((key) => ({ id: key, label: labels.capabilities[key], icon: key })),

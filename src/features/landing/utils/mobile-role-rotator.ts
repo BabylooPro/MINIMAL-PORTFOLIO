@@ -13,7 +13,7 @@ export function initializeMobileRoleRotator() {
 		const other = current === job ? sport : job;
 		current.hidden = false;
 		other.hidden = !desktop.matches && "until-found";
-		if (desktop.matches || reduced.matches || document.hidden) return;
+		if (desktop.matches || reduced.matches || document.hidden || scrollY) return;
 
 		timer = setTimeout(() => {
 			element.dataset.roleFading = "";

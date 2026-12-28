@@ -185,12 +185,7 @@ test("reserves the footer arrow slot and reveals it only past the profile", asyn
 		await expect(arrow).toHaveCSS("height", size);
 		expect(await positions()).toEqual(before);
 		await page.evaluate((bottom) => scrollTo({ top: bottom, behavior: "instant" }), height);
-		if (width >= 640) {
-			await expect(page.locator("footer")).toHaveCSS("height", "73px");
-			await expect(page.locator("footer [data-tooltip-trigger]")).toHaveCSS("font-size", "16px");
-		} else {
-			expect(await positions()).toEqual(before);
-		}
+		expect(await positions()).toEqual(before);
 		expect(await page.evaluate(() => document.body.scrollHeight)).toBe(height);
 		const gap = await page.evaluate(() => (document.querySelector("footer") as HTMLElement).getBoundingClientRect().top
 			- (document.querySelector("main > :last-child") as HTMLElement).getBoundingClientRect().bottom);
@@ -290,7 +285,42 @@ test("persists the theme and applies desktop and mobile header states", async ({
 	await expect(page.locator("[data-header-scroll-content]")).toHaveCSS("height", "0px");
 });
 
-test("keeps one accessible identity", async ({ page }) => {
+test("keeps one accessible identity and pauses the mobile rotation away from the top", async ({ page }) => {
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
+	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/en/");
 	await expect(page.locator("h1")).toHaveAccessibleName("Max Remy");
+	const job = page.locator("span[data-role]:not([hidden])");
+	await page.clock.fastForward(8_000);
+	await page.clock.fastForward(100);
+	await expect(job).toHaveText("Mountain Athlete");
+	await page.evaluate(() => scrollTo(0, 800));
+	await expect(page.locator("#contacts")).toHaveCSS("height", "0px");
+	await page.clock.runFor(100);
+	await expect(job).toHaveText("FullStack Software Engineer");
+	await page.clock.fastForward(8_000);
+	await expect(page.locator("[data-role-fading]")).toHaveCount(0);
+	await page.evaluate(() => scrollTo(0, 0));
+	await expect(page.locator("#contacts")).not.toHaveCSS("height", "0px");
+	await page.clock.runFor(8_200);
+	await expect(job).toHaveText("Mountain Athlete");
+});
+
+test("preserves the translated reading anchor and native history", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	for (const id of ["ai-integration", "english", "mihos-lead-engineer", "privacy-contact-title"]) {
+		const path = id.startsWith("privacy") ? "privacy/" : "";
+		await page.goto(`/fr/${path}`);
+		const target = page.locator(`#${id}`);
+		const start = await target.evaluate((block) => {
+			scrollTo(0, block.getBoundingClientRect().top - 150);
+			return scrollY;
+		});
+		await page.locator('header a[hreflang="de"]').click();
+		await expect(page).toHaveURL(`/de/${path}#${id}`);
+		await expect(target).toBeInViewport({ ratio: 1 });
+		await page.goBack();
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(start, 0);
+	}
 });

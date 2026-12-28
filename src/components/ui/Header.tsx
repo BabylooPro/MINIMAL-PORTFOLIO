@@ -89,7 +89,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									// DESKTOP COLLAPSE HEIGHT
 									"sm:h-[min(4.5rem,6.5rem-4rem*var(--morph))]",
 									// MOBILE IDENTITY GRID
-									"max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:mr-24",
+									"max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:mr-25",
 									// DESKTOP IDENTITY TRANSITION
 									"sm:relative",
 								].join(" ")}
@@ -174,7 +174,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 											aria-label={icon === "cv" ? label : labels[icon]}
 											className={[
 												"relative flex w-6 justify-center inert:invisible",
-												"after:absolute after:-inset-x-1 after:-top-0.5 after:-bottom-2",
+												"after:absolute after:-inset-x-1.25 after:-top-0.5 after:-bottom-3",
 												"[:hover,:focus-visible,:active]:bg-(--foreground-color) [:hover,:focus-visible,:active]:text-(--background-color)",
 											].join(" ")}
 											inert

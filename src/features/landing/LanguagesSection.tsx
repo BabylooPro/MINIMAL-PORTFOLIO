@@ -22,7 +22,7 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 				].join(" ")}
 			>
 				{languages.map((language) => (
-					<li className="readable -my-0.75 col-span-full grid grid-cols-subgrid py-0.75 sm:items-center" key={language.label}>
+					<li className="readable -my-0.75 col-span-full grid grid-cols-subgrid py-0.75 sm:items-center" key={language.id} id={language.id}>
 						<span className="font-semibold text-(--foreground-color)">{language.label}</span>
 						<span aria-hidden="true" className="font-semibold">-</span>
 						<span>{language.level}</span>

@@ -20,7 +20,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				aria-label={label}
 				className={[
 					// BASE
-					"flex size-6 items-center justify-center text-(--muted-color)",
+					"relative flex size-6 items-center justify-center after:absolute after:-inset-y-1 after:-inset-x-1 text-(--muted-color)",
 					// HOVER
 					"hover:text-(--foreground-color)",
 					// FOCUS
@@ -63,7 +63,7 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 					aria-label={getDictionary(locale).messages.labels.close}
 					className={[
 						// BASE
-						"absolute right-2 top-2 flex size-6 items-center justify-center text-lg leading-none text-(--muted-color)",
+						"absolute right-2 top-2 after:absolute after:-inset-2 flex size-6 items-center justify-center text-lg leading-none text-(--muted-color)",
 						// DESKTOP VISIBILITY
 						"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden",
 						// HOVER

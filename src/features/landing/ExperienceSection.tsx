@@ -22,7 +22,7 @@ export function ExperienceSection({ experiences, locale, sinceLabel, selfTaughtL
 
 		return (
 			<li key={id}>
-				<article className="readable -my-2 grid gap-0.5 py-2">
+				<article id={id} className="readable -my-2 grid gap-0.5 py-2">
 					<header
 						className={[
 							// TITLE AND DATE ALIGNMENT

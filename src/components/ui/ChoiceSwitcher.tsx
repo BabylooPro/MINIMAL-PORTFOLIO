@@ -56,7 +56,7 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 						// BASE
 						"relative w-6 text-center",
 						// TOUCH TARGET
-						"after:absolute after:-inset-x-1 after:-top-2 after:-bottom-0.5",
+						"after:absolute after:-inset-x-1.25 after:-top-3 after:-bottom-0.5",
 						// SELECTION AND HOVER
 						isSelected
 							? "bg-(--foreground-color) font-medium text-(--background-color)! no-underline"
@@ -81,7 +81,7 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 						// BASE
 						"appearance-none relative px-1 py-0.5 sm:w-16",
 						// TOUCH TARGET
-						"after:absolute after:-inset-x-1 after:-inset-y-2 sm:after:inset-x-0",
+						"after:absolute after:-inset-x-1.25 after:-inset-y-3 max-[23rem]:after:-inset-y-2.5 sm:after:inset-0",
 						// PRESSED STATE
 						"aria-pressed:bg-(--foreground-color) aria-pressed:font-medium aria-pressed:text-(--background-color)",
 						// INACTIVE HOVER

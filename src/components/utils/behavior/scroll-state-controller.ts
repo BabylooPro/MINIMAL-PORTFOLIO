@@ -43,6 +43,7 @@ export function initializeScrollStateController(): void {
 	const update = () => {
 		backToTop.hidden = scrollY <= threshold;
 		const progress = clamp(scrollY / distance);
+		if (!desktop.matches && (progress === 0) !== (previous === 0)) synchronizeRole?.();
 		if (progress !== previous) render(progress);
 	};
 
@@ -57,18 +58,24 @@ export function initializeScrollStateController(): void {
 		update();
 	};
 
-	new IntersectionObserver(([entry]) => {
-		document.documentElement.toggleAttribute("data-end", entry?.isIntersecting);
-	}).observe(document.querySelector("#end") as HTMLElement);
+	pageTop.addEventListener("click", (event) => {
+		const link = event.target as HTMLAnchorElement;
+		if (!link.hreflang) return;
+		const anchors = Array.from(document.querySelectorAll<HTMLElement>("main h2[id],main .readable[id]"));
+		const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+		const position = end ? innerHeight : Math.min(innerHeight * 0.3, 161);
+		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id ?? "" : "";
+	});
 
 	backToTop.onclick = (event) => {
 		if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 		event.preventDefault();
 		pageTop.focus({ preventScroll: true });
-		scrollTo(0, 0);
+		scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 	};
 
 	addEventListener("scroll", update);
+	desktop.addEventListener("change", measure);
 	addEventListener("resize", measure);
 	addEventListener("beforeprint", () => render(0));
 	addEventListener("afterprint", measure);

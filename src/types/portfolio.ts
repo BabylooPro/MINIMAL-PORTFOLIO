@@ -31,6 +31,7 @@ export type SkillGroup = {
 };
 
 export type Language = {
+	id: string;
 	label: string;
 	level: string;
 	capabilities: readonly Skill[];

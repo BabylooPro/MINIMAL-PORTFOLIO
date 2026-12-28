@@ -72,6 +72,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 								/>
 							) : null}
 							<article
+								id={project.slug.split("/").pop()}
 								className={[
 									// PROJECT LAYOUT
 									"readable my-0.75 flex-1 py-2 sm:flex sm:flex-col",

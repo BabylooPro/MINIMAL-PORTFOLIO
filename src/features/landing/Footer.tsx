@@ -6,8 +6,6 @@ import { getLegalPagePath, type LegalPageId, type Locale, legalPageIds } from "@
 
 import type { Messages } from "@/src/lib/i18n/messages/types";
 
-const expansion = "sm:motion-safe:transition-[margin,padding,font-size] sm:ease-[ease]";
-
 type FooterProps = {
 	company: string;
 	currentLocale: Locale;
@@ -29,9 +27,6 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 			className={[
 				// POSITION
 				"sticky bottom-0 z-40 print:static",
-				// Reserve the extra padding so expansion never changes the scroll limit.
-				"sm:mt-6 sm:in-data-end:mt-0",
-				expansion,
 				// BACKGROUND AND SAFE AREA
 				"bg-(--background-color) pb-[env(safe-area-inset-bottom)]",
 				// TYPOGRAPHY
@@ -43,12 +38,11 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 				<div
 					className={[
 						// GRID
-						"grid grid-cols-[auto_1fr_auto] items-center max-[23rem]:grid-cols-[1fr_auto] max-[23rem]:grid-rows-[2.5rem_2.75rem]",
+						"grid grid-cols-[auto_1fr_auto] items-center max-[23rem]:grid-cols-[1fr_auto] max-[23rem]:grid-rows-[minmax(2.5rem,auto)_minmax(2.75rem,auto)]",
 						// BORDER AND SPACING
 						"border-t border-(--border-color) py-3 max-[23rem]:py-0",
-						// DESKTOP EXPANSION
-						"sm:grid-rows-[2.25rem] sm:py-1.5 sm:in-data-end:py-4.5",
-						expansion,
+						// DESKTOP SPACING
+						"sm:grid-rows-[minmax(2.25rem,auto)] sm:py-1.5",
 					].join(" ")}
 				>
 					<div
@@ -62,13 +56,7 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 						<Tooltip
 							id="footer-version"
 							trigger={<>© {year} {company}</>}
-							triggerClassName={[
-								// TRANSITION
-								"hover:text-(--foreground-color)",
-								expansion,
-								// EXPANDED SIZE
-								"sm:in-data-end:text-base",
-							].join(" ")}
+							triggerClassName="hover:text-(--foreground-color) max-sm:after:absolute max-sm:after:-inset-x-1 max-sm:after:-top-2 max-sm:after:-bottom-0.5"
 							triggerLabel={footer.version}
 						>
 							<p>v{version} ({build})</p>
@@ -82,6 +70,8 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 										<a
 											aria-current={currentPage === page ? "page" : undefined}
 											className={[
+												// TOUCH TARGET
+												"max-sm:after:absolute max-sm:after:-inset-x-1 max-sm:after:-top-0.5 max-sm:after:-bottom-2",
 												// HOVER
 												"not-aria-[current=page]:hover:text-(--foreground-color)",
 												// CURRENT PAGE
