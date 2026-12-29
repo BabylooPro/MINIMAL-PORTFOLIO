@@ -1,6 +1,7 @@
 import { ExternalLink } from "@/src/components/ui/ExternalLink";
 import { Section } from "@/src/components/ui/Section";
 import sideProjects from "@/src/features/landing/generated/side-projects.json";
+import skillLogos from "@/src/features/landing/skill-logos.svg";
 
 import type { Locale } from "@/src/lib/i18n/config";
 
@@ -107,7 +108,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 										<span className="inline-flex items-center gap-1 align-top font-medium text-(--body-color)">
 											{icon ? (
 												<svg aria-hidden="true" width="13" height="13" fill="currentColor">
-													<use href={`/skill-logos.svg#${icon}`} />
+													<use href={`${skillLogos}#${icon}`} />
 												</svg>
 											) : null}
 											{language}{topics.length > 0 ? "," : ""}

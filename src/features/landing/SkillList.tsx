@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 
+import skillLogos from "@/src/features/landing/skill-logos.svg";
 import type { Skill } from "@/src/types/portfolio";
 
 export const skillGridClass = "mt-2 grid gap-1.5 sm:tracking-tight";
@@ -92,7 +93,7 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 									className={definition ? "max-sm:group-not-has-[:last-child[hidden]]:self-start max-sm:group-not-has-[:last-child[hidden]]:mt-1.5" : undefined}
 									fill="currentColor" height="12" width={wideLogos.has(icon) ? 16 : 12}
 								>
-									<use href={`/skill-logos.svg#${icon}`} />
+									<use href={`${skillLogos}#${icon}`} />
 								</svg>
 							) : null}
 
