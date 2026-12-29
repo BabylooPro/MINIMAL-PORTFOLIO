@@ -87,7 +87,7 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 						{index > 0 ? " " : null}
 
 						<li className={definition && icon ? "group" : undefined}>
-							{icon ? (
+							{icon && (
 								<svg
 									aria-hidden="true"
 									className={definition ? "max-sm:group-not-has-[:last-child[hidden]]:self-start max-sm:group-not-has-[:last-child[hidden]]:mt-1.5" : undefined}
@@ -95,7 +95,7 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 								>
 									<use href={`${skillLogos}#${icon}`} />
 								</svg>
-							) : null}
+							)}
 
 							{definition ? (
 								<span>
