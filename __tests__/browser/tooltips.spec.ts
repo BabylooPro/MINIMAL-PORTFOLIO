@@ -499,6 +499,165 @@ test("repositions the focused skill while scrolling past both sticky bars and re
 	}
 });
 
+test.describe("skill priority", () => {
+	test.use({ viewport: { width: 820, height: 1180 } });
+
+	const term = (page: Page, id: string) => page.locator(`abbr[aria-describedby="${id}"]`);
+	const open = (page: Page) => page.locator("abbr [id]:not([hidden])");
+	const leave = (page: Page) => page.mouse.move(5, 450);
+	const coverTitle = (page: Page) => page.locator("#skills-title").evaluate((el) => {
+		scrollBy({ top: el.getBoundingClientRect().top - 20, behavior: "instant" });
+	});
+
+	async function expectState(page: Page, focus: string, definition = focus): Promise<void> {
+		await expect(term(page, focus)).toBeFocused();
+		await expect(open(page)).toHaveCount(definition ? 1 : 0);
+		if (definition) await expect(open(page)).toHaveId(definition);
+	}
+
+	test.beforeEach(async ({ page }) => {
+		await page.goto("/fr/");
+		await page.locator("#skills-title").evaluate((el) => el.scrollIntoView({ block: "center" }));
+		await term(page, "CSS").focus();
+		await page.keyboard.press("Tab");
+		await expectState(page, "MCP");
+	});
+
+	test("restores the keyboard definition after leaving a different skill", async ({ page }) => {
+		for (const id of ["MCP", "CI/CD", "AWS"]) {
+			await term(page, id).hover();
+			await expectState(page, "MCP", id);
+			if (id === "AWS") await expect(term(page, id)).toHaveText("Amazon Web Services", { useInnerText: true });
+			await leave(page);
+			await expectState(page, "MCP");
+		}
+	});
+
+	test("restores an inline definition after long and adjacent inline hovers", async ({ page }) => {
+		await term(page, "AWS").focus();
+		for (const id of ["MCP", "GCP"]) {
+			await expect.poll(() => term(page, "AWS").evaluate((el) => el.getAnimations().length)).toBe(0);
+			await term(page, id).hover();
+			await expectState(page, "AWS", id);
+			await leave(page);
+			await expectState(page, "AWS");
+		}
+	});
+
+	test("ignores brief passes and follows the last deliberate hover", async ({ page }) => {
+		await pauseClock(page);
+		for (const id of ["AWS", "CI/CD", "STT"]) {
+			await term(page, id).hover();
+			await page.clock.runFor(349);
+			await expectState(page, "MCP");
+		}
+		await leave(page);
+		await page.clock.runFor(350);
+		await expectState(page, "MCP");
+		for (const id of ["AWS", "CI/CD", "STT"]) {
+			await term(page, id).hover();
+			await page.clock.runFor(350);
+			await expectState(page, "MCP", id);
+		}
+		await leave(page);
+		await expectState(page, "MCP");
+	});
+
+	test("respects Escape both before and during a temporary hover", async ({ page }) => {
+		for (const before of [true, false]) {
+			if (before) await page.keyboard.press("Escape");
+			await term(page, "CI/CD").hover();
+			await expectState(page, "MCP", "CI/CD");
+			if (!before) await page.keyboard.press("Escape");
+			await leave(page);
+			await expectState(page, "MCP", "");
+			for (const id of ["#experience-title", "#skills-title"]) {
+				await page.locator(id).evaluate((el) => el.scrollIntoView({ block: "center" }));
+				await expectState(page, "MCP", "");
+			}
+			await page.keyboard.press("Tab");
+			await expectState(page, "STT");
+			await page.keyboard.press("Shift+Tab");
+			await expectState(page, "MCP");
+		}
+	});
+
+	test("gives subsequent keyboard navigation priority over a stationary pointer", async ({ page }) => {
+		await pauseClock(page);
+		await term(page, "CI/CD").hover();
+		await page.clock.runFor(350);
+		await expectState(page, "MCP", "CI/CD");
+		await page.keyboard.press("Tab");
+		await page.clock.runFor(500);
+		await expectState(page, "STT");
+		await leave(page);
+		await expectState(page, "STT");
+		await term(page, "AWS").hover();
+		await page.clock.runFor(350);
+		await expectState(page, "STT", "AWS");
+		await term(page, "STT").blur();
+		await leave(page);
+		await expect(open(page)).toHaveCount(0);
+	});
+
+	test("restores at the current scroll position and masks the offscreen term", async ({ page }) => {
+		await term(page, "CI/CD").hover();
+		await expectState(page, "MCP", "CI/CD");
+		const title = page.locator("#skills-title");
+		await coverTitle(page);
+		await leave(page);
+		await expectState(page, "MCP");
+		await expect(open(page)).toHaveCSS("position", "fixed");
+		await page.locator("#experience-title").evaluate((el) => el.scrollIntoView());
+		await expect(open(page)).toHaveCSS("opacity", "0");
+		await title.evaluate((el) => el.scrollIntoView({ block: "center" }));
+		await expectState(page, "MCP");
+		await expect(open(page)).toHaveCSS("opacity", "1");
+	});
+
+	test("does not replace a search match or detach selected text on hover", async ({ page }) => {
+		await term(page, "CI/CD").hover();
+		await expectState(page, "MCP", "CI/CD");
+		const match = page.locator("#STT-alias");
+		await match.dispatchEvent("beforematch", { bubbles: true });
+		await leave(page);
+		await expect(match).toBeVisible();
+		const box = await match.boundingBox();
+		if (!box) throw new Error("Expected a visible spelling match");
+		await page.mouse.move(box.x + 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
+		await page.mouse.up();
+		const selection = await page.evaluate(() => getSelection()?.toString());
+		expect(selection).toContain("peech");
+		await pauseClock(page);
+		await term(page, "AWS").hover();
+		await page.clock.runFor(500);
+		await leave(page);
+		await expect(open(page)).toHaveId("STT-alias");
+		expect(await page.evaluate(() => getSelection()?.toString())).toBe(selection);
+	});
+
+	test("restores across desktop widths and keeps mobile static", async ({ page }) => {
+		await coverTitle(page);
+		for (const width of [1439, 1440, 640, 639]) {
+			await term(page, "CI/CD").hover();
+			await expectState(page, "MCP", "CI/CD");
+			await page.setViewportSize({ width, height: width > 1000 ? 820 : 1180 });
+			await leave(page);
+			if (width >= 640) {
+				await expectState(page, "MCP");
+				await expect(open(page)).toHaveCSS("position", width < 1440 ? "fixed" : "absolute");
+			}
+		}
+		await expect(term(page, "MCP")).toHaveJSProperty("tabIndex", -1);
+		await expect(open(page)).toHaveCount(0);
+		await page.setViewportSize({ width: 640, height: 1180 });
+		await expect(term(page, "MCP")).toHaveJSProperty("tabIndex", 0);
+		await expect(open(page)).toHaveCount(0);
+	});
+});
+
 test("keeps the selected alternate spelling attached during an active skill expansion", async ({ page }) => {
 	await page.goto("/en/");
 	const term = page.locator('abbr[aria-describedby="STT"]');

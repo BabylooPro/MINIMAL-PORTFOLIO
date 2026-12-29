@@ -6,6 +6,8 @@ export function initializeSkillExpansions() {
 	const skills = title.nextElementSibling as HTMLElement;
 
 	let active: HTMLElement | undefined;
+	// ESCAPE DISMISSES THE KEYBOARD EXPANSION WITHOUT MOVING FOCUS
+	let keyboardTerm: HTMLElement | undefined;
 	let timer: number | undefined;
 	let animation: Animation | undefined;
 	let searchMatch: HTMLElement | undefined;
@@ -18,8 +20,8 @@ export function initializeSkillExpansions() {
 
 	// KEEP THE HIDDEN FORM LAST WITHOUT DETACHING THE NODE SELECTED BY NATIVE FIND
 	function swap(term: HTMLElement, animate: boolean) {
-		const current = term.firstElementChild as HTMLElement;
 		const next = term.lastElementChild as HTMLElement;
+		const current = term.firstElementChild as HTMLElement;
 		const width = term.offsetWidth;
 		const lineHeight = term.offsetHeight;
 
@@ -47,18 +49,19 @@ export function initializeSkillExpansions() {
 
 		// KEEP THE SEARCHABLE TEXT ATTACHED WHILE THE TERM MOVES BEHIND EITHER STICKY BAR
 		return () => {
-			const { top, bottom, height } = term.getBoundingClientRect();
+			const { top, bottom } = term.getBoundingClientRect();
 			const edge = header.getBoundingClientRect().bottom;
-			const outside = bottom <= edge || top >= footer.getBoundingClientRect().top;
-			const covered = !outside && title.getBoundingClientRect().top < edge;
-			next.style.top = covered ? `${term.offsetTop - Math.min(height, top - edge)}px` : "";
+			const outside = top >= footer.getBoundingClientRect().top || bottom <= edge;
+
+			next.style.top = !outside && title.getBoundingClientRect().top < edge ? `${term.offsetTop - Math.min(lineHeight, top - edge)}px` : "";
 			next.style.opacity = outside ? "0" : "";
 		};
 	}
 
 	function show(next?: HTMLElement, match?: HTMLElement): void {
 		cancel();
-		if (next === active) return;
+		if (active === next) return;
+		if (!next) keyboardTerm = undefined;
 		searchMatch = match;
 		animation?.finish();
 		if (active) swap(active, !next);
@@ -69,32 +72,34 @@ export function initializeSkillExpansions() {
 
 	const syncKeyboardAccess = () => {
 		show();
+		const enabled = desktop.matches;
 		for (const term of skills.querySelectorAll("abbr")) {
-			term.tabIndex = desktop.matches ? 0 : -1;
-			term.onpointerleave = (event) => {
-				cancel();
-				if (active === term && !searchMatch && !term.matches(":focus-visible") && !event.buttons && getSelection()?.isCollapsed) show();
-			};
+			term.tabIndex = enabled ? 0 : -1;
+			term.onpointerleave = cancel;
 			// CLOSING FIND CAN FOCUS THE SELECTED ACRONYM AND REOPEN ITS DEFINITION
 			term.onfocus = () => {
-				if (term.matches(":focus-visible") && desktop.matches && getSelection()?.isCollapsed) show(term);
+				if (term.matches(":focus-visible") && enabled && getSelection()?.isCollapsed) {
+					keyboardTerm = term;
+					show(term);
+				}
 			};
-			term.onblur = () => { if (active === term) show() };
+			term.onblur = () => {
+				keyboardTerm = undefined;
+				if (active === term) show();
+			};
 		}
 	};
 
 	function hover(event?: PointerEvent) {
 		if (!event) {
 			cancel();
-			return position?.();
+			position?.();
 		}
-		if (timer || !desktop.matches) return;
-		const term = (event.target as Element).closest<HTMLElement>("abbr");
-		if (!term || active === term) return;
-		timer = setTimeout(() => {
-			timer = undefined;
-			if (term.matches(":hover") && getSelection()?.isCollapsed) show(term);
-		}, 350);
+		if (timer || searchMatch || !desktop.matches || !getSelection()?.isCollapsed) return;
+		// INLINE EXPANSIONS CAN TRIGGER POINTERLEAVE WITHOUT A MOUSE MOVEMENT
+		const term = event && (event.target as Element).closest<HTMLElement>("abbr");
+		if (term !== active && !active?.matches(":active")) show(keyboardTerm);
+		if (term && term !== active) timer = setTimeout(() => show(term), 350);
 	}
 
 	skills.addEventListener("beforematch", (event) => {
