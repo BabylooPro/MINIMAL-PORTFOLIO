@@ -1,16 +1,25 @@
 import { createLocalizedExperiences, type LocalizedExperienceContent } from "@/src/features/landing/data/portfolio/shared/experiences";
 import { createLanguages } from "@/src/features/landing/data/portfolio/shared/languages";
-import { sharedPortfolioDetails } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
+import { createProfileTitles, experienceYears, freelance, publicLocation, sharedPortfolioDetails, specialization } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/features/landing/data/portfolio/shared/skill-groups";
 
 import type { Portfolio } from "@/src/types/portfolio";
 
+const developer = `Développeur ${specialization}`;
+const location = { ...publicLocation, country: "Suisse" };
+
 export const portfolioFr = {
 	...sharedPortfolioDetails,
-	role: "Ingénieur Logiciel FullStack | Athlète de montagne",
-	roleAliases: "Développeur FullStack",
-	location: "Moudon, Vaud, Suisse",
-	summary: "Un couteau suisse de l’informatique, avec +10 ans d’expérience.\nFreelance et entièrement autodidacte, sans diplôme.",
+	jobTitle: `Ingénieur Logiciel ${specialization}`,
+	sport: "Athlète de montagne",
+	roleAliases: developer,
+	location,
+	summary: `Un couteau suisse de l’informatique, avec +${experienceYears} ans d’expérience.\n${freelance} et entièrement autodidacte, sans diplôme.`,
+	meta: {
+		...createProfileTitles(developer, `en ${location.country}`),
+		description: `${developer} ${freelance.toLowerCase()} basé dans le canton de ${location.canton}, en ${location.country}. Plus de ${experienceYears} ans d’expérience en développement logiciel.`,
+		socialImageAlt: `Portrait de ${sharedPortfolioDetails.name} portant des lunettes de natation et faisant un pouce levé.`,
+	},
 	skillGroups: createSkillGroups(skillGroupLabels()),
 	languages: createLanguages({
 		french: { label: "Français", level: "Langue maternelle" },

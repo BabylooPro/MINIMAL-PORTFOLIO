@@ -1,16 +1,26 @@
 import { createLocalizedExperiences, type LocalizedExperienceContent } from "@/src/features/landing/data/portfolio/shared/experiences";
 import { createLanguages } from "@/src/features/landing/data/portfolio/shared/languages";
-import { sharedPortfolioDetails } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
+import { createProfileTitles, experienceYears, freelance, publicLocation, sharedPortfolioDetails, specialization } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/features/landing/data/portfolio/shared/skill-groups";
 
 import type { Portfolio } from "@/src/types/portfolio";
 
+const profession = "Developer";
+const developer = `${specialization} ${profession}`;
+const location = { ...publicLocation, country: "Switzerland" };
+
 export const portfolioEn = {
 	...sharedPortfolioDetails,
-	role: "FullStack Software Engineer | Mountain Athlete",
-	roleAliases: "FullStack Developer",
-	location: "Moudon, Vaud, Switzerland",
-	summary: "A Swiss Army knife in tech with 10+ years of experience.\nFreelance and entirely self-taught, with no formal degree.",
+	jobTitle: `${specialization} Software Engineer`,
+	sport: "Mountain Athlete",
+	roleAliases: developer,
+	location,
+	summary: `A Swiss Army knife in tech with ${experienceYears}+ years of experience.\n${freelance} and entirely self-taught, with no formal degree.`,
+	meta: {
+		...createProfileTitles(developer, `in ${location.country}`),
+		description: `${freelance} ${specialization} ${profession.toLowerCase()} based in ${location.canton}, ${location.country}. Over ${experienceYears} years of experience in software development.`,
+		socialImageAlt: `Portrait of ${sharedPortfolioDetails.name} wearing swim goggles and giving a thumbs-up.`,
+	},
 	skillGroups: createSkillGroups(skillGroupLabels()),
 	languages: createLanguages({
 		french: { label: "French", level: "Native" },

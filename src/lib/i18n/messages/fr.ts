@@ -1,12 +1,6 @@
 import type { Messages } from "@/src/lib/i18n/messages/types";
 
 export const frMessages = {
-	meta: {
-		title: "Max Remy - Développeur",
-		description: "Développeur autodidacte avec 10 ans d’expérience en freelance.",
-		ogDescription: "Développeur freelance autodidacte basé dans le canton de Vaud, en Suisse, avec 10 ans d’expérience.",
-		socialImageAlt: "Portrait de Max Remy portant des lunettes de natation et faisant un pouce levé.",
-	},
 	labels: {
 		email: "E-mail",
 		phone: "Téléphone",

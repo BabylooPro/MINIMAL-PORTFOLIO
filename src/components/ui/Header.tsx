@@ -12,7 +12,7 @@ type HeaderProps = {
 	currentLocale: Locale;
 	labels: Pick<Messages["labels"], "downloadCv" | "email" | "languageSwitcher" | "phone">;
 	page?: LegalPageId;
-	portfolio: Pick<Portfolio, "name" | "role" | "roleAliases" | "location" | "links">;
+	portfolio: Pick<Portfolio, "name" | "jobTitle" | "sport" | "roleAliases" | "location" | "links">;
 	usePageHeading?: boolean;
 };
 
@@ -42,7 +42,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 	}));
 	const cv = { href: getMediaUrl("/CV_Developer_Max_Remy.pdf"), icon: "cv" as const, label: labels.downloadCv };
 	const profileLinks = portfolio.links.filter((link) => isExternalHttpLink(link.href));
-	const [job, sport] = portfolio.role.split(" | ");
+	const { city, canton, country } = portfolio.location;
 
 	return (
 		<div
@@ -146,9 +146,9 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									data-mobile-role-rotator
 									data-header-morph="role"
 								>
-									<span data-role>{job}</span>
+									<span data-role>{portfolio.jobTitle}</span>
 									<span className="max-sm:hidden"> | </span>
-									<span data-role data-until-found="" ref={hideUntilFound}>{sport}</span>
+									<span data-role data-until-found="" ref={hideUntilFound}>{portfolio.sport}</span>
 								</p>
 							</div>
 
@@ -211,7 +211,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								data-header-scroll-content
 							>
 								<div className="col-span-full">
-									<p className="max-sm:pt-4">{portfolio.location}</p>
+									<p className="max-sm:pt-4">{city}, {canton}, {country}</p>
 								</div>
 								<div className="col-start-1">
 									<p className="flex flex-wrap gap-x-4 pt-4">

@@ -2,9 +2,9 @@ import { escapeHtml } from "@/scripts/prerender/html.mts";
 import { getLegalPageAbsoluteUrl, localeConfigs, locales } from "@/src/lib/i18n/config.ts";
 
 export function renderMetadata(page, siteName) {
-	const escapedTitle = escapeHtml(page.title);
+	const escapedSocialTitle = escapeHtml(page.socialTitle);
 	const escapedDescription = escapeHtml(page.description);
-	const escapedOgDescription = escapeHtml(page.ogDescription);
+	const escapedSocialDescription = escapeHtml(page.socialDescription);
 	const escapedCanonical = escapeHtml(page.canonical);
 	const escapedSocialImageUrl = escapeHtml(page.socialImage.url);
 	const escapedSocialImageAlt = escapeHtml(page.socialImage.alt);
@@ -16,10 +16,10 @@ export function renderMetadata(page, siteName) {
 		`<meta name="description" content="${escapedDescription}" />`,
 		`<link rel="canonical" href="${escapedCanonical}" />`,
 		`<meta property="og:type" content="${page.ogType}" />`,
-		`<meta property="og:title" content="${escapedTitle}" />`,
-		`<meta property="og:description" content="${escapedOgDescription}" />`,
+		`<meta property="og:title" content="${escapedSocialTitle}" />`,
+		`<meta property="og:description" content="${escapedSocialDescription}" />`,
 		`<meta property="og:url" content="${escapedCanonical}" />`,
-		`<meta property="og:site_name" content="${siteName}" />`,
+		`<meta property="og:site_name" content="${escapeHtml(siteName)}" />`,
 		`<meta property="og:locale" content="${page.ogLocale}" />`,
 		`<meta property="og:image" content="${escapedSocialImageUrl}" />`,
 		`<meta property="og:image:type" content="${page.socialImage.type}" />`,
@@ -27,8 +27,8 @@ export function renderMetadata(page, siteName) {
 		`<meta property="og:image:height" content="${page.socialImage.height}" />`,
 		`<meta property="og:image:alt" content="${escapedSocialImageAlt}" />`,
 		'<meta name="twitter:card" content="summary_large_image" />',
-		`<meta name="twitter:title" content="${escapedTitle}" />`,
-		`<meta name="twitter:description" content="${escapedOgDescription}" />`,
+		`<meta name="twitter:title" content="${escapedSocialTitle}" />`,
+		`<meta name="twitter:description" content="${escapedSocialDescription}" />`,
 		`<meta name="twitter:image" content="${escapedSocialImageUrl}" />`,
 		`<meta name="twitter:image:alt" content="${escapedSocialImageAlt}" />`,
 	].join("\n        ");

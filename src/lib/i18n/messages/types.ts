@@ -1,10 +1,4 @@
 export type Messages = {
-	meta: {
-		title: string;
-		description: string;
-		ogDescription: string;
-		socialImageAlt: string;
-	};
 	labels: {
 		email: string;
 		phone: string;

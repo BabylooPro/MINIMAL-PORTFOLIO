@@ -6,17 +6,101 @@ import "monocart-coverage-reports/register";
 import { build } from "vite";
 
 import { rootUrl } from "@/config/site.mts";
-import { getAttribute, getLinkElements, getScriptElements } from "@/scripts/prerender/html.mts";
+import { escapeHtml, getAttribute, getLinkElements, getMetaElements, getMetaPropertyElements, getScriptElements, isJsonLdScript } from "@/scripts/prerender/html.mts";
 import { getSiteControllerScript, validatePageHtml } from "@/scripts/prerender/page-validation.mts";
-import { getLanguageSwitcherLinks } from "@/scripts/prerender/seo.mts";
-import { localeConfigs } from "@/src/lib/i18n/config.ts";
+import { getStaticOutputPath, staticRoutes } from "@/scripts/prerender/routes.mts";
+import { getLanguageSwitcherLinks, renderMetadata } from "@/scripts/prerender/seo.mts";
+import { experienceYears, specialization } from "@/src/features/landing/data/portfolio/shared/portfolio-details.ts";
+import { defaultLocale, localeConfigs } from "@/src/lib/i18n/config.ts";
+import { getDictionary } from "@/src/lib/i18n/dictionaries.ts";
 import { mediaOrigin } from "@/src/lib/media-origin.ts";
 import config from "../../vite.config.ts";
 
-const { renderPage } = await import(new URL("../../dist/server/entry.js", import.meta.url).href);
+const { renderPage, siteName } = await import(new URL("../../dist/server/entry.js", import.meta.url).href);
 const utilities: [string, string][] = JSON.parse(await readFile("dist/.vite/utilities.json", "utf8"));
 await import("@/scripts/prerender.mts");
 const homepage = await readFile("dist/index.html", "utf8");
+
+function assertMetadata(tags: string[], expected: string, file: string) {
+	assert.deepEqual(tags.map((tag) => getAttribute(tag, "content")), [escapeHtml(expected)], file);
+}
+
+function assertSharing(html: string, title: string, description: string, file: string) {
+	assertMetadata(getMetaPropertyElements(html, "og:title"), title, file);
+	assertMetadata(getMetaElements(html, "twitter:title"), title, file);
+	assertMetadata(getMetaPropertyElements(html, "og:description"), description, file);
+	assertMetadata(getMetaElements(html, "twitter:description"), description, file);
+}
+
+test("synchronizes search, sharing and structured data in each static document", async () => {
+	for (const route of staticRoutes) {
+		const file = getStaticOutputPath(route);
+		const html = await readFile(`dist/${file}`, "utf8");
+		const locale = route.kind === "root" ? defaultLocale : route.locale;
+		const { messages, portfolio } = getDictionary(locale);
+		const { name, meta, location } = portfolio;
+		let secondary: { title: string; description: string } | undefined;
+		if (route.kind === "legal") secondary = messages.legalPages[route.page];
+		if (route.kind === "not-found") secondary = messages.notFound;
+		const title = secondary ? `${secondary.title} | ${name}` : meta.title;
+		const description = secondary?.description ?? meta.description;
+		assert.deepEqual(html.match(/<title\b[^>]*>.*?<\/title>/gs), [`<title>${escapeHtml(title)}</title>`], file);
+		assertMetadata(getMetaElements(html, "description"), description, file);
+		assertMetadata(getMetaPropertyElements(html, "og:site_name"), name, file);
+
+		const { socialImage, canonical } = renderPage(route);
+		assertMetadata(getMetaPropertyElements(html, "og:image"), socialImage.url, file);
+		assertMetadata(getMetaElements(html, "twitter:image"), socialImage.url, file);
+		const scripts = getScriptElements(html).filter(isJsonLdScript);
+		assert.equal(scripts.length, 1, file);
+		const data = JSON.parse(scripts[0].slice(scripts[0].indexOf(">") + 1, scripts[0].lastIndexOf("</script>")));
+		assert.equal(data.name, title, file);
+		assert.equal(data.description, description, file);
+		assert.equal(data.url, canonical, file);
+		assert.equal(data.inLanguage, localeConfigs[locale].htmlLang, file);
+
+		if (secondary) {
+			assertSharing(html, title, description, file);
+			assert.equal(data["@type"], "WebPage", file);
+			assert.equal(data.mainEntity, undefined, file);
+			continue;
+		}
+
+		const summary = portfolio.summary.split(/\s+/).filter(Boolean).join(" ");
+		assertSharing(html, meta.socialTitle, summary, file);
+		const prefix = `${name} - `;
+		assert.ok(meta.socialTitle.startsWith(prefix) && meta.socialTitle.includes("FullStack"), file);
+		assert.ok(portfolio.roleAliases.endsWith(meta.socialTitle.slice(prefix.length)), file);
+		assert.ok(title.startsWith(`${meta.socialTitle} `) && title.endsWith(location.country), file);
+		for (const fact of [specialization, location.canton, location.country, String(experienceYears)]) {
+			assert.ok(description.includes(fact), file);
+		}
+		assert.ok(summary.includes(String(experienceYears)), file);
+		assert.equal(data["@type"], "ProfilePage", file);
+		assert.equal(data.primaryImageOfPage.url, socialImage.url, file);
+		const person = data.mainEntity;
+		assert.equal(person["@type"], "Person", file);
+		assert.equal(person["@id"], `${rootUrl}#max-remy`, file);
+		assert.equal(person.url, canonical, file);
+		assert.equal(person.name, name, file);
+		assert.equal(person.jobTitle, portfolio.jobTitle, file);
+		assert.ok(!person.jobTitle.includes(portfolio.sport), file);
+		assert.deepEqual(person.sameAs, portfolio.links.map(({ href }) => href).filter((url) => url.startsWith("https://")), file);
+		assert.deepEqual(person.address, {
+			"@type": "PostalAddress", addressLocality: location.city, addressRegion: location.canton, addressCountry: location.countryCode,
+		}, file);
+	}
+});
+
+test("escapes social titles and descriptions exactly once", () => {
+	const page = renderPage({ kind: "root" });
+	const socialTitle = 'Développeur "web" & <mobile>';
+	const socialDescription = "Café &amp; thé > eau";
+	const html = renderMetadata({ ...page, socialTitle, socialDescription }, siteName);
+	assertSharing(html, socialTitle, socialDescription, "index.html");
+	assert.ok(html.includes("Développeur &quot;web&quot; &amp; &lt;mobile&gt;"));
+	assert.ok(html.includes("Café &amp;amp; thé &gt; eau"));
+});
 
 test("maps browser coverage to the same controller and compact CSS classes as production", async () => {
 	await build({ ...config, configFile: false, build: { ...config.build, sourcemap: "hidden", outDir: ".cache/client" } });
@@ -53,7 +137,7 @@ test("rejects broken metadata, scripts and navigation on a localized page", asyn
 	const options = {
 		route, indexHtml,
 		page: renderPage(route),
-		siteName: "Max Remy",
+		siteName,
 		siteControllerSrc: getSiteControllerScript(indexHtml).src,
 		pageAlternateLinks: [
 			...Object.values(localeConfigs).map(({ absoluteUrl, intlLocale }) => ({ hreflang: intlLocale, href: absoluteUrl })),
@@ -75,6 +159,10 @@ test("rejects broken metadata, scripts and navigation on a localized page", asyn
 		['lang="fr"', 'lang="en"', /document language/],
 		['rel="canonical"', 'rel="alternate"', /canonical URL/],
 		['name="description"', 'name="summary"', /description metadata/],
+		["<title>", "<title>extra</title><title>", /incorrect document title/],
+		['property="og:title"', 'property="og:description"', /og:title/],
+		['name="twitter:description"', 'name="twitter:title"', /Twitter title/],
+		['"name":', '"mismatch":', /inconsistent JSON-LD/],
 		['name="theme-color"', 'name="invalid"', /theme-color meta tag/],
 		['hreflang="x-default"', 'hreflang="en"', /missing hreflang/],
 		['type="application/ld+json">', 'type="application/ld+json">!', /invalid JSON-LD/],

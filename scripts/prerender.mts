@@ -39,7 +39,6 @@ const siteControllerEntry = "app/client/site-controller.ts";
 
 const pageTitlePattern = /<title data-page-title>.*?<\/title>/;
 
-const siteName = "Max Remy";
 
 const localizedAlternateLinks = [
 	...Object.values(localeConfigs).map(({ absoluteUrl, intlLocale }) => ({ hreflang: intlLocale, href: absoluteUrl })),
@@ -47,7 +46,7 @@ const localizedAlternateLinks = [
 ];
 
 const serverModuleUrl = pathToFileURL(serverEntryPath);
-const { renderPage } = await import(serverModuleUrl.href);
+const { renderPage, siteName } = await import(serverModuleUrl.href);
 if (typeof renderPage !== "function") throw new TypeError('The static entry must export a "renderPage" function.');
 
 let templateHtml: string;
@@ -92,13 +91,13 @@ const renderedPages = await Promise.all(
 		const routeTemplateHtml = route.kind === "root" ? staticTemplateHtml : localizedTemplateHtml;
 		const html = routeTemplateHtml
 			.replace('<html lang="en">', `<html lang="${page.lang}">`)
-			.replace(pageTitlePattern, `<title>${escapeHtml(page.title)}</title>`)
-			.replace(rootPattern, `<div id="root">${page.appHtml}</div>`)
+			.replace(pageTitlePattern, () => `<title>${escapeHtml(page.title)}</title>`)
+			.replace(rootPattern, () => `<div id="root">${page.appHtml}</div>`)
 			.replace(/ class="([^"]*)"/g, (_, value: string) =>
 				` class="${value.split(" ").map((name) => classNames.get(name) ?? name).join(" ")}"`)
-			.replace(pageMetadataMarker, renderMetadata(page, siteName))
+			.replace(pageMetadataMarker, () => renderMetadata(page, siteName))
 			.replace(alternateLinksMarker, renderAlternateLinks(pageAlternateLinks))
-			.replace(structuredDataMarker, `<script type="application/ld+json">${structuredDataJson}</script>`);
+			.replace(structuredDataMarker, () => `<script type="application/ld+json">${structuredDataJson}</script>`);
 
 		const outputPath = path.join(distDirectory, getStaticOutputPath(route));
 		await mkdir(path.dirname(outputPath), { recursive: true });

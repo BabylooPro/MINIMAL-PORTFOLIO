@@ -27,5 +27,5 @@ export function getRouteLocale(route: AppRoute): Locale {
 
 export function getRouteTitle(route: AppRoute, dictionary: Dictionary): string {
 	if (route.kind === "legal") return `${dictionary.messages.legalPages[route.page].title} | ${dictionary.portfolio.name}`;
-	return route.kind === "not-found" ? `${dictionary.messages.notFound.title} | ${dictionary.portfolio.name}` : dictionary.messages.meta.title;
+	return route.kind === "not-found" ? `${dictionary.messages.notFound.title} | ${dictionary.portfolio.name}` : dictionary.portfolio.meta.title;
 }

@@ -1,16 +1,26 @@
 import { createLocalizedExperiences, type LocalizedExperienceContent } from "@/src/features/landing/data/portfolio/shared/experiences";
 import { createLanguages } from "@/src/features/landing/data/portfolio/shared/languages";
-import { sharedPortfolioDetails } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
+import { createProfileTitles, experienceYears, publicLocation, sharedPortfolioDetails, specialization } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/features/landing/data/portfolio/shared/skill-groups";
 
 import type { Portfolio } from "@/src/types/portfolio";
 
+const freelance = { noun: "Freiberufler", adjective: "Freiberuflicher" };
+const developer = `${specialization}-Entwickler`;
+const location = { ...publicLocation, canton: "Waadt", country: "Schweiz" };
+
 export const portfolioDe = {
 	...sharedPortfolioDetails,
-	role: "FullStack-Softwareingenieur | Bergsportler",
-	roleAliases: "Softwareentwickler, FullStack-Entwickler",
-	location: "Moudon, Waadt, Schweiz",
-	summary: "Ein Schweizer Taschenmesser der IT mit über 10 Jahren Erfahrung.\nFreiberufler und Autodidakt, ohne formalen Abschluss.",
+	jobTitle: `${specialization}-Softwareingenieur`,
+	sport: "Bergsportler",
+	roleAliases: `Softwareentwickler, ${developer}`,
+	location,
+	summary: `Ein Schweizer Taschenmesser der IT mit über ${experienceYears} Jahren Erfahrung.\n${freelance.noun} und Autodidakt, ohne formalen Abschluss.`,
+	meta: {
+		...createProfileTitles(developer, `in der ${location.country}`),
+		description: `${freelance.adjective} ${developer} mit Sitz im Kanton ${location.canton}, ${location.country}. Über ${experienceYears} Jahre Erfahrung in der Softwareentwicklung.`,
+		socialImageAlt: `Porträt von ${sharedPortfolioDetails.name} mit Schwimmbrille und erhobenem Daumen.`,
+	},
 	skillGroups: createSkillGroups(skillGroupLabels()),
 	languages: createLanguages({
 		french: { label: "Französisch", level: "Muttersprache" },

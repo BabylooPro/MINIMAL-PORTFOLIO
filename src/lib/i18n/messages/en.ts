@@ -1,12 +1,6 @@
 import type { Messages } from "@/src/lib/i18n/messages/types";
 
 export const enMessages = {
-	meta: {
-		title: "Max Remy - Developer",
-		description: "Self-taught developer with 10 years of freelance experience.",
-		ogDescription: "Self-taught freelance developer based in Vaud, Switzerland, with 10 years of experience.",
-		socialImageAlt: "Portrait of Max Remy wearing swim goggles and giving a thumbs-up.",
-	},
 	labels: {
 		email: "Email",
 		phone: "Phone",

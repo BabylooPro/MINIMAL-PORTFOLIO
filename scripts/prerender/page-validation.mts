@@ -1,5 +1,5 @@
 import { rootUrl } from "@/config/site.mts";
-import { escapeHtml, getAnchorElements, getAttribute, getLinkElements,
+import { escapeHtml, getAnchorElements, getAttribute, getElements, getLinkElements,
 	getMetaElements, getMetaHttpEquivElements, getMetaPropertyElements,
 	getScriptElements, hasAttribute, isJsonLdScript, isModuleScript
 } from "@/scripts/prerender/html.mts";
@@ -47,8 +47,8 @@ const requiredContentSecurityPolicyDirectives = [
 	"form-action 'self'"
 ];
 
-function validatePageShell(indexHtml, route) {
-	if (!indexHtml.includes("Max Remy")) throw new Error(`The ${route.kind} page does not contain "Max Remy".`);
+function validatePageShell(indexHtml, route, siteName) {
+	if (!indexHtml.includes(escapeHtml(siteName))) throw new Error(`The ${route.kind} page does not contain "${siteName}".`);
 	if (!/<main\b/i.test(indexHtml)) throw new Error(`The ${route.kind} page does not contain a main element.`);
 	if (/\brel=["']modulepreload["']/i.test(indexHtml)) throw new Error(`A module preload is still present on the ${route.kind} page.`);
 	if (hasAttribute(indexHtml, "data-react-entry")) throw new Error(`The React development entry is still present on the ${route.kind} page.`);
@@ -119,20 +119,20 @@ function validateDocumentMetadata({ indexHtml, page, route, siteName }) {
 	if (!indexHtml.includes(`<html lang="${page.lang}">`)) throw new Error(`The ${route.kind} page has an incorrect document language.`);
 	if (!indexHtml.includes(`<link rel="canonical" href="${page.canonical}" />`)) throw new Error(`The ${route.kind} page has an incorrect canonical URL.`);
 	if (getLinkElements(indexHtml, "canonical").length !== 1) throw new Error(`The ${route.kind} page must contain exactly one canonical URL.`);
-	if (!indexHtml.includes(`<title>${escapeHtml(page.title)}</title>`)) throw new Error(`The ${route.kind} page has an incorrect document title.`);
+	if (getElements(indexHtml, "title").length !== 1 || !indexHtml.includes(`<title>${escapeHtml(page.title)}</title>`)) throw new Error(`The ${route.kind} page has an incorrect document title.`);
 
 	assertSingleMetadata(getMetaElements(indexHtml, "robots"), page.indexable ? "index,follow,max-image-preview:large" : "noindex,follow", "robots directive");
 	assertSingleMetadata(getMetaElements(indexHtml, "description"), page.description, "description metadata");
 	assertSingleMetadata(getMetaElements(indexHtml, "twitter:card"), "summary_large_image", "Twitter card metadata");
-	assertSingleMetadata(getMetaElements(indexHtml, "twitter:title"), page.title, "Twitter title metadata");
-	assertSingleMetadata(getMetaElements(indexHtml, "twitter:description"), page.ogDescription, "Twitter description metadata");
+	assertSingleMetadata(getMetaElements(indexHtml, "twitter:title"), page.socialTitle, "Twitter title metadata");
+	assertSingleMetadata(getMetaElements(indexHtml, "twitter:description"), page.socialDescription, "Twitter description metadata");
 	assertSingleMetadata(getMetaElements(indexHtml, "twitter:image"), page.socialImage.url, "Twitter image metadata");
 	assertSingleMetadata(getMetaElements(indexHtml, "twitter:image:alt"), page.socialImage.alt, "Twitter image alt metadata");
 
 	const expectedOpenGraphMetadata = [
 		["og:type", page.ogType],
-		["og:title", page.title],
-		["og:description", page.ogDescription],
+		["og:title", page.socialTitle],
+		["og:description", page.socialDescription],
 		["og:url", page.canonical],
 		["og:site_name", siteName],
 		["og:locale", page.ogLocale],
@@ -171,15 +171,18 @@ function validateAlternateLinks(indexHtml, route, pageAlternateLinks) {
 function validateStructuredData(indexHtml, page, route) {
 	const structuredData = parseStructuredData(indexHtml, route);
 	if (structuredData.inLanguage !== page.lang) throw new Error(`The ${route.kind} page has incorrect JSON-LD language data.`);
+	if (structuredData.name !== page.title || structuredData.description !== page.description || structuredData.url !== page.canonical) {
+		throw new Error(`The ${route.kind} page has inconsistent JSON-LD metadata.`);
+	}
 
 	if (
-		page.ogType === "profile" &&
+		(route.kind === "root" || route.kind === "locale") &&
 		(structuredData["@type"] !== "ProfilePage" ||
 			structuredData.primaryImageOfPage?.url !== page.socialImage.url ||
 			structuredData.primaryImageOfPage?.width !== page.socialImage.width ||
 			structuredData.primaryImageOfPage?.height !== page.socialImage.height ||
 			structuredData.mainEntity?.["@type"] !== "Person" ||
-		structuredData.mainEntity?.["@id"] !== `${rootUrl}#max-remy`)
+			structuredData.mainEntity?.["@id"] !== `${rootUrl}#max-remy`)
 	) {
 		throw new Error(`The ${route.kind} page has incomplete profile JSON-LD data.`);
 	}
@@ -206,7 +209,7 @@ function validateLanguageSwitcher(indexHtml, route, languageSwitcherLinks) {
 }
 
 export function validatePageHtml({ page, route, indexHtml, siteControllerSrc, pageAlternateLinks, languageSwitcherLinks, siteName, alternateLinksMarker, pageMetadataMarker, structuredDataMarker }) {
-	validatePageShell(indexHtml, route);
+	validatePageShell(indexHtml, route, siteName);
 	validateContentSecurityPolicy(indexHtml, route);
 
 	const controller = getSiteControllerScript(indexHtml);

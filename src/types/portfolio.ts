@@ -40,10 +40,17 @@ export type Language = {
 export type Portfolio = {
 	name: string;
 	company: string;
-	role: string;
+	jobTitle: string;
+	sport: string;
 	roleAliases: string;
-	location: string;
+	location: { city: string; canton: string; country: string; countryCode: string };
 	summary: string;
+	meta: {
+		title: string;
+		socialTitle: string;
+		description: string;
+		socialImageAlt: string;
+	};
 	links: readonly ExternalLink[];
 	skillGroups: readonly SkillGroup[];
 	languages: readonly Language[];
