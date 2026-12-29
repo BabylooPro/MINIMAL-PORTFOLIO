@@ -438,6 +438,67 @@ test("keeps long skill definitions clear of other rows when the heading is partl
 	}
 });
 
+test("repositions the focused skill while scrolling past both sticky bars and respects Escape", async ({ page }) => {
+	await page.setViewportSize({ width: 820, height: 1180 });
+	await page.goto("/fr/");
+	const term = page.locator('abbr[aria-describedby="MCP"]');
+	const definition = term.locator("#MCP");
+	const move = (anchor: string, offset: number) => page.locator(anchor).evaluate((el, gap) => {
+		const header = document.querySelector("header") as HTMLElement;
+		scrollBy({ top: el.getBoundingClientRect().top - header.getBoundingClientRect().bottom - gap, behavior: "instant" });
+	}, offset);
+	const placement = () => definition.evaluate((el) => {
+		const rect = el.getBoundingClientRect();
+		if (getComputedStyle(el).opacity === "0") return "masked";
+		if (!el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) return "covered";
+		const title = (document.querySelector("#skills-title") as HTMLElement).getBoundingClientRect();
+		if (rect.left > title.right) return "margin";
+		return rect.top === title.top ? "title" : "header";
+	});
+
+	await page.locator("#skills-title").evaluate((el) => el.scrollIntoView({ block: "center" }));
+	await page.locator('abbr[aria-describedby="CSS"]').focus();
+	await page.keyboard.press("Tab");
+	await expect(term).toBeFocused();
+	await expect.poll(placement).toBe("title");
+
+	for (const gap of [8, -1, -60]) {
+		await move("#skills-title", gap);
+		await expect.poll(placement).toBe(gap > 0 ? "title" : "header");
+	}
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await expect.poll(placement).toBe("margin");
+	await page.setViewportSize({ width: 820, height: 1180 });
+	await expect.poll(placement).toBe("header");
+	await move("abbr:has(#MCP)", -8);
+	await expect.poll(placement).toBe("header");
+	await move("#experience-title", 0);
+	await expect.poll(placement).toBe("masked");
+	await expect(definition).toHaveCSS("pointer-events", "none");
+	await expect(term).toBeFocused();
+
+	await move("#skills-title", -30);
+	await expect.poll(placement).toBe("header");
+	await move("#skills-title", 40);
+	await expect.poll(placement).toBe("title");
+	await page.setViewportSize({ width: 820, height: 720 });
+	await term.evaluate((el) => {
+		const footer = document.querySelector("footer") as HTMLElement;
+		scrollBy({ top: el.getBoundingClientRect().top - footer.getBoundingClientRect().top - 1, behavior: "instant" });
+	});
+	await expect.poll(placement).toBe("masked");
+	await move("#skills-title", 40);
+	await expect.poll(placement).toBe("title");
+	await expect(term).toBeFocused();
+
+	await page.keyboard.press("Escape");
+	for (const gap of [-30, 40]) {
+		await move("#skills-title", gap);
+		await expect(definition).toHaveAttribute("hidden", "until-found");
+		await expect(term).toBeFocused();
+	}
+});
+
 test("keeps the selected alternate spelling attached during an active skill expansion", async ({ page }) => {
 	await page.goto("/en/");
 	const term = page.locator('abbr[aria-describedby="STT"]');

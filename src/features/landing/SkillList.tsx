@@ -31,10 +31,10 @@ const definitionClass = [
 	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:bg-(--background-color)",
 	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:z-10",
 	// FREE SPACE IN THE COMPACT HEADER OR BESIDE THE LIST
-	"[[style]]:bottom-auto! [[style]]:w-max [[style]]:z-50!",
-	"max-[90rem]:[[style]]:fixed! max-[90rem]:[[style]]:inset-[env(safe-area-inset-top)_calc(50%-12rem)_auto_auto]!",
-	"max-[90rem]:[[style]]:max-w-80! max-[90rem]:[[style]]:h-9 max-[90rem]:[[style]]:content-end max-[90rem]:[[style]]:leading-[1.125]",
-	"min-[90rem]:[[style]]:left-[calc(100%+1rem)]",
+	"[[style*=opacity]]:pointer-events-none [[style*=top]]:bottom-auto! [[style*=top]]:w-max [[style*=top]]:z-50!",
+	"max-[90rem]:[[style*=top]]:fixed! max-[90rem]:[[style*=top]]:inset-[env(safe-area-inset-top)_calc(50%-12rem)_auto_auto]!",
+	"max-[90rem]:[[style*=top]]:max-w-80! max-[90rem]:[[style*=top]]:h-9 max-[90rem]:[[style*=top]]:content-end max-[90rem]:[[style*=top]]:leading-[1.125]",
+	"min-[90rem]:[[style*=top]]:left-[calc(100%+1rem)]",
 	// WIDTH AND TEXT WRAPPING
 	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:max-w-[calc(100%-10rem)]",
 	"sm:[@media(scripting:enabled)]:group-not-has-[:last-child[hidden]]/term:text-right",
