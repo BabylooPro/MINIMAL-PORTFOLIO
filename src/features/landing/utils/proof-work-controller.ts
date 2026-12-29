@@ -116,7 +116,7 @@ export function initializeProofWorkController(): void {
 
 	let start: Touch | undefined;
 	reel.ontouchstart = (event) => {
-		start = event.touches.length === 1 ? event.touches[0] : undefined;
+		start = event.touches[1] ? undefined : event.touches[0];
 		if (start && event.target === player && player.controls && start.clientY > player.getBoundingClientRect().bottom - 64) start = undefined;
 	};
 	reel.ontouchend = (event) => {

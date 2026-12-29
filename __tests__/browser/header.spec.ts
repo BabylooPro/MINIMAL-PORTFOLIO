@@ -17,6 +17,24 @@ test("returns focus to the header only for an unmodified back-to-top click", asy
 	await expect(page).toHaveURL(/\/en\/$/);
 });
 
+test("recalculates the contact rows across the desktop breakpoint while scrolling", async ({ page }) => {
+	await page.setViewportSize({ width: 639, height: 800 });
+	await page.goto("/fr/");
+	const details = page.locator("#contacts");
+	for (const width of [639, 640, 639]) {
+		await page.setViewportSize({ width, height: 800 });
+		await page.evaluate(() => scrollTo({ top: 250, behavior: "instant" }));
+		await expect(details).toHaveCSS("height", "0px");
+		await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+		await expect(details.locator("[hidden]")).toHaveCount(0);
+		await expect.poll(() => details.evaluate((element) => {
+			const row = element.lastElementChild as HTMLElement;
+			const contacts = element.children[1] as HTMLElement;
+			return row.getBoundingClientRect().top === contacts.getBoundingClientRect().top;
+		})).toBe(width >= 640);
+	}
+});
+
 test("restores the compact mobile header after printing", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/en/");
@@ -245,6 +263,21 @@ test("selects the system theme on load and follows changes until a manual overri
 	expect(await page.evaluate(() => localStorage.getItem("theme-preference"))).toBeNull();
 	await page.emulateMedia({ colorScheme: "dark" });
 	await expect(selected).toHaveAccessibleName("Dark");
+});
+
+test("ignores an invalid saved theme and persists the next explicit choice", async ({ page }) => {
+	await page.emulateMedia({ colorScheme: "light" });
+	await page.goto("/de/");
+	await page.evaluate(() => localStorage.setItem("theme-preference", "invalid"));
+	await page.reload();
+	const selected = page.locator("footer button[aria-pressed=true]");
+	await expect(page.locator("html")).toHaveAttribute("data-theme-preference", "system");
+	await expect(selected).toHaveAttribute("data-theme-preference", "light");
+	await page.locator('button[data-theme-preference="dark"]').click();
+	expect(await page.evaluate(() => localStorage.getItem("theme-preference"))).toBe("dark");
+	await page.goto("/fr/");
+	await expect(selected).toHaveAttribute("data-theme-preference", "dark");
+	await expect(page.locator("meta[data-theme-color]")).toHaveAttribute("content", "#000000");
 });
 
 test("allows a session-only theme and a return to the system setting when storage is blocked", async ({ page }) => {

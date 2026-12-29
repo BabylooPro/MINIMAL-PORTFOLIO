@@ -14,12 +14,11 @@ export function initializeOverlays(): void {
 			if (!dialog) return;
 			if (isDesktopGesture()) {
 				dialog.open = true;
-				const rect = trigger.getBoundingClientRect();
+				const { top, bottom } = trigger.getBoundingClientRect();
 				const space = dialog.offsetHeight + 12;
-				const above = rect.bottom + space > footer.getBoundingClientRect().top;
-				if (!above) dialog.dataset.side = "down";
-				else if (pinned && rect.top - space < header.getBoundingClientRect().bottom) dialog.open = false;
-				else dialog.dataset.side = rect.top >= space ? "up" : "";
+				if (bottom + space <= footer.getBoundingClientRect().top) dialog.dataset.side = "down";
+				else if (pinned && top - space < header.getBoundingClientRect().bottom) dialog.open = false;
+				else dialog.dataset.side = top >= space ? "up" : "";
 			}
 			if (dialog.open) return;
 			document.body.style.width = `${document.body.getBoundingClientRect().width}px`;
@@ -53,7 +52,6 @@ export function initializeOverlays(): void {
 			trigger.setAttribute(desktop ? "aria-describedby" : "aria-controls", panel.id);
 			trigger.removeAttribute(desktop ? "aria-controls" : "aria-describedby");
 		};
-		const show = () => toggle(true);
 		const leave = () => {
 			if (!isDesktopGesture()) return;
 			cancel();
@@ -66,10 +64,10 @@ export function initializeOverlays(): void {
 		trigger.onpointerenter = (event) => {
 			if (!isDesktopGesture() || panel.contains(event.relatedTarget as Node)) return;
 			cancel();
-			if (dialog) show();
-			else timer = setTimeout(show, 300);
+			if (dialog) toggle(true);
+			else timer = setTimeout(toggle, 300, true);
 		};
-		trigger.onfocus = () => { if (isDesktopGesture()) show() };
+		trigger.onfocus = () => { if (isDesktopGesture()) toggle(true) };
 		panel.onpointerenter = cancel;
 		root.onpointerleave = leave;
 		root.addEventListener("focusout", leave);

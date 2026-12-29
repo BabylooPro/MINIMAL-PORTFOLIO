@@ -7,7 +7,7 @@ export function initializeReadingHighlight(): void {
 	let block: Element | null = null;
 	let timer: number;
 	let touch: PointerEvent | undefined;
-	let touchStart = 0;
+	let touchStart: number;
 	let pointer: PointerEvent | undefined;
 	let scrollUntil = 0;
 
@@ -23,13 +23,13 @@ export function initializeReadingHighlight(): void {
 		if (getSelection()?.isCollapsed) block?.classList.add("reading");
 	}
 
-	function moved(start: PointerEvent, end: PointerEvent): boolean {
-		return Math.hypot(end.x - start.x, end.y - start.y) > 10;
+	function moved(event: PointerEvent) {
+		return touch && Math.hypot(event.x - touch.x, event.y - touch.y) > 10;
 	}
 
 	// WEBKIT CAN FIRE POINTERMOVE AFTER SCROLL OR REFLOW WITH A STATIONARY POINTER
 	addEventListener("pointermove", (event) => {
-		if (touch && moved(touch, event)) clear();
+		if (moved(event)) clear();
 		if (event.pointerType !== "mouse" || event.buttons) return;
 		if (pointer?.x === event.x && pointer.y === event.y) return;
 		pointer = event;
@@ -58,7 +58,7 @@ export function initializeReadingHighlight(): void {
 	});
 	addEventListener("pointerup", (event) => {
 		if (touch?.pointerId !== event.pointerId) return;
-		if (moved(touch, event) || event.timeStamp - touchStart > 350) return clear();
+		if (moved(event) || event.timeStamp - touchStart > 350) return clear();
 		touch = undefined;
 		activate();
 		timer = setTimeout(clear, 1300);

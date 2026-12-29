@@ -51,7 +51,7 @@ export function initializeSkillExpansions() {
 		return () => {
 			const { top, bottom } = term.getBoundingClientRect();
 			const edge = header.getBoundingClientRect().bottom;
-			const outside = top >= footer.getBoundingClientRect().top || bottom <= edge;
+			const outside = bottom <= edge || top >= footer.getBoundingClientRect().top;
 
 			next.style.top = !outside && title.getBoundingClientRect().top < edge ? `${term.offsetTop - Math.min(lineHeight, top - edge)}px` : "";
 			next.style.opacity = outside ? "0" : "";
@@ -95,11 +95,12 @@ export function initializeSkillExpansions() {
 			cancel();
 			position?.();
 		}
-		if (timer || searchMatch || !desktop.matches || !getSelection()?.isCollapsed) return;
+		if (timer || searchMatch || !desktop.matches) return;
 		// INLINE EXPANSIONS CAN TRIGGER POINTERLEAVE WITHOUT A MOUSE MOVEMENT
 		const term = event && (event.target as Element).closest<HTMLElement>("abbr");
-		if (term !== active && !active?.matches(":active")) show(keyboardTerm);
-		if (term && term !== active) timer = setTimeout(() => show(term), 350);
+		if (term === active || !getSelection()?.isCollapsed) return;
+		if (!active?.matches(":active")) show(keyboardTerm);
+		if (term && term !== active) timer = setTimeout(show, 350, term);
 	}
 
 	skills.addEventListener("beforematch", (event) => {

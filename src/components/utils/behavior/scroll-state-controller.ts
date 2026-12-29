@@ -42,8 +42,9 @@ export function initializeScrollStateController(): void {
 	const update = () => {
 		backToTop.hidden = scrollY <= threshold;
 		const progress = clamp(scrollY / distance);
+		if (progress === previous) return;
 		if (!desktop.matches && (progress === 0) !== (previous === 0)) synchronizeRole?.();
-		if (progress !== previous) render(progress);
+		render(progress);
 	};
 
 	const measure = () => {
@@ -69,7 +70,7 @@ export function initializeScrollStateController(): void {
 	};
 
 	backToTop.onclick = (event) => {
-		if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		event.preventDefault();
 		pageTop.focus({ preventScroll: true });
 		scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
