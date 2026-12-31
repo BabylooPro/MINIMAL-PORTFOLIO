@@ -2,6 +2,7 @@ import { footer, header } from "@/src/components/utils/behavior/header-scroll-st
 import { desktopPointer, isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
 export const initializeOverlays = (): void => {
+	const body = document.body;
 	for (const root of document.querySelectorAll<HTMLElement>("[data-tooltip],[data-popover]")) {
 		const trigger = root.firstElementChild as HTMLButtonElement;
 		const dialog = root.querySelector("dialog");
@@ -21,6 +22,7 @@ export const initializeOverlays = (): void => {
 				else dialog.dataset.side = top >= space ? "up" : "";
 			}
 			if (dialog.open) return;
+			body.style.width = `${body.getBoundingClientRect().width}px`;
 			dialog.showModal();
 		};
 		const cancel = () => clearTimeout(timer);
@@ -37,6 +39,7 @@ export const initializeOverlays = (): void => {
 				const restore = dialog.matches(":modal,:focus-within");
 				dialog.close();
 				if (restore) trigger.focus({ preventScroll: true });
+				body.style.width = "";
 			}
 			open = visible;
 			trigger.ariaExpanded = !dialog && desktopPointer.matches ? null : String(visible);
@@ -59,12 +62,12 @@ export const initializeOverlays = (): void => {
 		};
 		desktopPointer.addEventListener("change", reset);
 		reset();
-		panel.onpointerenter = cancel;
 		root.onpointerleave = leave;
 		root.addEventListener("focusout", leave);
-		trigger.onpointerenter = (event) => {
-			if (!isDesktopGesture() || panel.contains(event.relatedTarget as Node)) return;
+		root.onpointerenter = () => {
+			if (!isDesktopGesture()) return;
 			cancel();
+			if (open) return;
 			if (dialog) toggle(true);
 			else timer = setTimeout(toggle, 300, true);
 		};

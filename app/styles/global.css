@@ -18,7 +18,7 @@
 }
 
 :root {
-	@apply overscroll-y-none;
+	@apply overscroll-y-none has-[:modal]:overflow-hidden;
 	-webkit-tap-highlight-color: transparent;
 
 	--background-color: #ffffff;
@@ -35,17 +35,6 @@
 	color: var(--foreground-color);
 	background: var(--background-color);
 	color-scheme: light dark;
-}
-
-:root:has(:modal) {
-	@apply grid grid-cols-[minmax(0,1fr)_auto] overflow-hidden;
-
-	&::after {
-		@apply invisible aspect-square h-min overflow-scroll;
-		max-height: calc(sign(100% - 100vh) * 100vh);
-		content: "";
-		scrollbar-width: inherit;
-	}
 }
 
 @media (prefers-color-scheme: dark) {
