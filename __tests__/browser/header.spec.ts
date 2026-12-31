@@ -130,12 +130,46 @@ test("returns focus to the header only for an unmodified back-to-top click", asy
 	await expect(page).toHaveURL(/\/en\/$/);
 });
 
+test("keeps contacts clickable and the profile clear when text grows without a resize", async ({ page }) => {
+	for (const width of [390, 820]) {
+		await page.setViewportSize({ width, height: 915 });
+		await page.goto("/fr/");
+		await expect(page.locator("#contacts")).toHaveAttribute("style", /height/);
+		await expect(page.locator("#contacts [data-contact]")).toHaveCount(3);
+
+		for (const size of ["120%", "150%", "100%"]) {
+			await page.evaluate((value) => { document.documentElement.style.fontSize = value }, size);
+			await expect.poll(() => page.evaluate(() => {
+				const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("#contacts a"));
+				const boxes = links.map((link) => link.getBoundingClientRect());
+				const missed = links.filter((link, index) => {
+					const { x, y, width, height } = boxes[index] as DOMRect;
+					return [0.2, 0.5, 0.8].some((fraction) =>
+						document.elementFromPoint(x + width * fraction, y + height / 2)?.closest("a") !== link
+					);
+				});
+				const overlaps = boxes.some((box, index) => boxes.slice(index + 1).some((other) =>
+					box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top
+				));
+				const header = document.querySelector("header")?.getBoundingClientRect();
+				const title = document.querySelector("#profile-title")?.getBoundingClientRect();
+				return {
+					missed: missed.map((link) => link.href),
+					overlaps,
+					profileClear: header && title && header.bottom <= title.top,
+				};
+			}), { message: `${width}px at ${size} root font size` }).toEqual({ missed: [], overlaps: false, profileClear: true });
+		}
+	}
+});
+
 test("recalculates the contact rows across the desktop breakpoint while scrolling", async ({ page }) => {
 	await page.setViewportSize({ width: 639, height: 800 });
 	await page.goto("/fr/");
 	const details = page.locator("#contacts");
 	for (const width of [639, 640, 639]) {
 		await page.setViewportSize({ width, height: 800 });
+		await expect(page.locator("[data-mobile-role-rotator] [data-role]:not([hidden])")).toHaveCount(width >= 640 ? 2 : 1);
 		await page.evaluate(() => scrollTo({ top: 250, behavior: "instant" }));
 		await expect(details).toHaveCSS("height", "0px");
 		await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));

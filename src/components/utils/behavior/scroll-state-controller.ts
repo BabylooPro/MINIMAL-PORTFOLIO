@@ -42,7 +42,7 @@ export const initializeScrollStateController = (): void => {
 		backToTop.hidden = scrollY <= threshold;
 		const progress = clamp(scrollY / distance);
 		if (progress === previous) return;
-		if (!desktop.matches && (progress === 0 || previous === 0)) synchronizeRole?.();
+		if (!desktop.matches && (!progress || !previous)) synchronizeRole?.();
 		render(progress);
 	};
 
@@ -51,10 +51,8 @@ export const initializeScrollStateController = (): void => {
 		render(0);
 		heights = rows.map((row) => row.offsetHeight);
 		render(0);
-		const isDesktop = desktop.matches;
-		distance = details.offsetHeight + (isDesktop ? 56 : 0);
-		const profileGap = isDesktop ? 20 : 24;
-		threshold = profile ? distance + profileGap + profile.offsetHeight : 0;
+		distance = details.offsetHeight + (desktop.matches ? 56 : 0);
+		threshold = profile ? distance + profile.offsetHeight + (desktop.matches ? 20 : 24) : 0;
 		(pageTop.parentElement as HTMLElement).style.height = `${pageTop.offsetHeight}px`;
 		update();
 	};
@@ -91,8 +89,8 @@ export const initializeScrollStateController = (): void => {
 	};
 
 	addEventListener("scroll", update);
-	desktop.addEventListener("change", measure);
-	addEventListener("resize", measure);
+	// THE NAME BOX TRACKS TEXT ZOOM AND BREAKPOINTS BUT NOT SCROLL TRANSFORMS
+	new ResizeObserver(measure).observe(pageTop.querySelector("[data-header-morph=name]") as HTMLElement);
 	addEventListener("beforeprint", () => render(0));
 	addEventListener("afterprint", measure);
 	details.onbeforematch = () => scrollTo({ top: 0, behavior: "instant" });
