@@ -516,6 +516,34 @@ test("honours a Proof Work pause taken after switching clips", async ({ page }) 
 	await expect.poll(isPaused).toBe(true);
 });
 
+test("keeps the Proof Work spinner circular while the next video is loading", async ({ page }) => {
+	let release!: () => void;
+	const pending = new Promise<void>((resolve) => { release = resolve });
+	await page.route("**/videos/timelapse/2.mp4", async (route) => {
+		await pending;
+		await route.continue();
+	});
+	await page.goto("/en/");
+	const { player, settle } = proofWorkPlayer(page);
+	await settle();
+	const spinner = page.locator("[data-proof-work-transition-loader] span");
+	try {
+		await page.locator('[data-proof-work-direction="next"]').click();
+		await expect(spinner).toBeVisible();
+		await expect(spinner).toHaveCSS("animation-name", "spin");
+		await expect(spinner).toHaveCSS("border-width", "3px");
+		expect(await spinner.evaluate((el) => {
+			const radius = getComputedStyle(el).borderTopLeftRadius;
+			return el.clientWidth === el.clientHeight && (radius === "50%" || Number.parseFloat(radius) >= el.clientWidth / 2);
+		})).toBe(true);
+		await expect(player).toHaveCSS("border-radius", "0px");
+		await expect(page.locator(".reel picture").first()).toHaveCSS("border-radius", "0px");
+	} finally {
+		release();
+	}
+	await expect(spinner).toBeHidden({ timeout: 20_000 });
+});
+
 test("restores a visible Proof Work player when a clip fails to load", async ({ page }) => {
 	await page.route("**/videos/timelapse/2.mp4", (route) => route.abort());
 	await page.setViewportSize({ width: 1280, height: 800 });

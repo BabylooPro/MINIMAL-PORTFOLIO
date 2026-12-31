@@ -242,7 +242,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 						<span
 							className={[
 								// BASE
-								"size-20 animate-spin",
+								"size-20 animate-spin rounded-full",
 								// SPINNER BORDER
 								"border-[3px] border-white border-t-transparent",
 								// REDUCED MOTION
