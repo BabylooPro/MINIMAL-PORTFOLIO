@@ -1,4 +1,4 @@
-export const desktopPointer = matchMedia("(min-width: 40rem) and (hover: hover) and (pointer: fine)");
+export const desktopPointer = matchMedia("(min-width: 40rem) and (hover) and (pointer:fine)");
 
 let isTouchGesture = false;
 

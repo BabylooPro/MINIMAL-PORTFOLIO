@@ -4,7 +4,7 @@ import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile
 export const initializeScrollStateController = (): void => {
 	const backToTop = document.querySelector<HTMLAnchorElement>("#back");
 	const details = document.querySelector<HTMLElement>("#contacts");
-	if (!pageTop || !backToTop || !details) return;
+	if (!details || !backToTop || !pageTop) return;
 
 	const synchronizeRole = initializeMobileRoleRotator();
 	type ContactRow = [element: HTMLElement, links: NodeListOf<HTMLAnchorElement>, height: number];
@@ -26,15 +26,15 @@ export const initializeScrollStateController = (): void => {
 			const step = desktop.matches && index === 3 ? 1 : index;
 			const phase = (progress - step * 0.22) * 8;
 			const hidden = phase >= 1;
-			row.style.translate = `0 ${offsets[step]}px`;
+			row.hidden = hidden && "until-found";
 			offsets[index + 1] = (offsets[step] as number) + height * clamp(2 - phase);
 			row.style.opacity = String(1 - phase);
-			row.hidden = hidden && "until-found";
+			row.style.translate = `0 ${offsets[step]}px`;
 
 			links.forEach((link) => {
 				const icon = document.querySelector(`#${link.dataset.contact}`) as HTMLAnchorElement;
-				icon.inert = !hidden;
 				icon.style.opacity = String(phase - 1);
+				icon.inert = !hidden;
 				if (document.activeElement === (hidden ? link : icon)) (hidden ? icon : link).focus({ preventScroll: true });
 			});
 		});
@@ -79,7 +79,7 @@ export const initializeScrollStateController = (): void => {
 		}
 		if (!link.hreflang) return;
 		const anchors = Array.from(document.querySelectorAll<HTMLElement>("h2,.readable[id]"));
-		const end = innerHeight + scrollY >= document.body.offsetHeight - 1;
+		const end = scrollY + innerHeight + 1 >= document.body.offsetHeight;
 		const position = end ? innerHeight : Math.min(innerHeight * 0.3, 161);
 		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id ?? "" : "";
 	};
@@ -91,11 +91,11 @@ export const initializeScrollStateController = (): void => {
 		scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
 	};
 
-	addEventListener("scroll", update);
+	details.onbeforematch = () => scrollTo(0, 0);
 	// THE ROLE BOX TRACKS TEXT ZOOM AND BREAKPOINTS BUT NOT SCROLL TRANSFORMS
 	new ResizeObserver(measure).observe(document.querySelector("#role") as HTMLElement);
 	addEventListener("beforeprint", () => render(0));
 	addEventListener("afterprint", measure);
-	details.onbeforematch = () => scrollTo({ top: 0, behavior: "instant" });
+	addEventListener("scroll", update);
 	measure();
 };

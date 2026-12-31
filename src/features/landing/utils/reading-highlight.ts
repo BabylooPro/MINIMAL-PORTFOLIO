@@ -31,7 +31,7 @@ export const initializeReadingHighlight = (): void => {
 	addEventListener("pointermove", (event) => {
 		if (moved(event)) clear();
 		if (event.pointerType !== "mouse") return;
-		if (pointer?.x === event.x && pointer.y === event.y) return;
+		if (pointer?.y === event.y && pointer.x === event.x) return;
 		pointer = event;
 		if (event.timeStamp < scrollUntil) return;
 		const next = (event.target as Element).closest(".readable");
@@ -48,9 +48,8 @@ export const initializeReadingHighlight = (): void => {
 	addEventListener("pointerdown", (event) => {
 		if (event.pointerType === "mouse") return;
 		clear();
-		const target = event.target as Element;
-		if (event.pointerType === "touch" && event.isPrimary && !target.closest("a,button")) {
-			block = target.closest(".readable");
+		if (event.pointerType === "touch" && event.isPrimary && !(event.target as Element).closest("a,button")) {
+			block = (event.target as Element).closest(".readable");
 			if (block) {
 				touch = event;
 				timer = setTimeout(clear, 351);

@@ -141,10 +141,13 @@ test("blurs only the header details behind the touch Proof Work popover backdrop
 	await expect(headerBackdrop).toBeHidden();
 
 	await revealBelowStickyHeader(trigger);
+	const identity = page.locator("[data-header-identity]");
+	const initialBox = await identity.boundingBox();
 	await trigger.click();
 	await expect(page.locator("#proof-work")).toBeVisible();
 
 	await expect(headerBackdrop).toBeVisible();
+	expect(await identity.boundingBox()).toEqual(initialBox);
 	await expect(headerBackdrop).toHaveCSS("backdrop-filter", "blur(8px)");
 	await expect(page.locator("[data-popover-backdrop]")).toHaveCSS("backdrop-filter", "blur(8px)");
 	await expect(page.locator("[data-header-scroll-content]")).toHaveCSS("filter", "none");

@@ -339,7 +339,7 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 		const native = window.matchMedia.bind(window);
 		window.matchMedia = (query) => {
 			const real = native(query);
-			if (!query.includes("hover: hover")) return real;
+			if (!query.includes("hover: hover") && !query.includes("(hover)")) return real;
 
 			return {
 				media: query,
@@ -375,6 +375,7 @@ test("opens overlays by tap on a device that reports desktop pointer capabilitie
 	const tooltipTrigger = page.locator("[data-tooltip-trigger]").first();
 	const tooltipPanel = page.locator("[data-tooltip-panel]").first();
 
+	await expect(tooltipPanel).toHaveAttribute("role", "tooltip");
 	await tap(tooltipTrigger);
 	await expect(tooltipPanel).toHaveAttribute("data-open", "true");
 

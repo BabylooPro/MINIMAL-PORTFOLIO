@@ -157,14 +157,14 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 										// DESKTOP ROLE
 										"sm:mt-2 sm:leading-[1.42] sm:origin-top-left",
 										// COMPACT POSITION AND SCALE
-										"sm:[translate:min(3.25rem,var(--morph)*6.5rem)_min(0px,(0.5-var(--morph))*3.5rem)] sm:scale-[calc(1-var(--morph)/8)]",
+										"sm:transform-[translate(min(3.25rem,var(--morph)*6.5rem),min(0px,(0.5-var(--morph))*3.5rem))_scale(calc(1-var(--morph)/8))]",
 									].join(" ")}
 									id="role"
 									data-mobile-role-rotator
 									data-header-morph="role"
 								>
-									<span data-role className="max-sm:[grid-area:1/1] max-sm:[contain-intrinsic-block-size:auto_none]">{portfolio.jobTitle}</span>
-									<span className="max-sm:hidden"> | </span>
+									<span data-role className="max-sm:[grid-area:1/1] max-sm:[contain-intrinsic-block-size:auto_none] not-[[hidden]]:h-auto!">{portfolio.jobTitle}</span>
+									<span className="has-[+span:active]:select-none max-sm:hidden"> | </span>
 									<span data-role className="max-sm:[grid-area:1/1] max-sm:self-center" data-until-found="" ref={hideUntilFound}>{portfolio.sport}</span>
 								</p>
 							</div>

@@ -39,7 +39,7 @@ export const initializeSkillExpansions = () => {
 			const nextWidth = term.offsetWidth;
 			if (width !== nextWidth) {
 				const timing = { duration: 150, easing: "ease-out" };
-				animation = term.animate({ width: [`${width}px`, `${nextWidth}px`] }, timing);
+				animation = term.animate({ width: [width + "px", nextWidth + "px"] }, timing);
 			}
 			return;
 		}
@@ -95,9 +95,9 @@ export const initializeSkillExpansions = () => {
 			cancel();
 			position?.();
 		}
-		if (timer || searchMatch || !desktop.matches || !getSelection()?.isCollapsed) return;
+		if (!desktop.matches || timer || searchMatch || !getSelection()?.isCollapsed) return;
 		// INLINE EXPANSIONS CAN TRIGGER POINTERLEAVE WITHOUT A MOUSE MOVEMENT
-		const term = event && (event.target as Element).closest<HTMLElement>("abbr");
+		const term = (event as (PointerEvent & { target: Element }) | undefined)?.target.closest<HTMLElement>("abbr");
 		if (term === active) return;
 		if (!active?.matches(":active")) show(keyboardTerm);
 		if (term && term !== active) timer = setTimeout(show, 350, term);
@@ -105,7 +105,7 @@ export const initializeSkillExpansions = () => {
 
 	skills.addEventListener("beforematch", (event) => {
 		const match = event.target as HTMLElement;
-		if (desktop.matches) title.scrollIntoView({ behavior: "instant" });
+		if (desktop.matches) title.scrollIntoView();
 		const term = match.parentElement as HTMLElement;
 		if (term === active) show(undefined, match);
 		if (!match.id) return;

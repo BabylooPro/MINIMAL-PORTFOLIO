@@ -395,6 +395,91 @@ for (const [locale, profession, sport] of [
 		}
 		await expect(visible).toContainText(profession);
 	});
+
+	test(`keeps both header roles selected across viewport changes in ${locale}`, async ({ page, context, browserName }) => {
+		const errors: string[] = [];
+		page.on("pageerror", (error) => errors.push(error.message));
+		await page.clock.install({ time: 0 });
+		await page.clock.pauseAt(1_000);
+		await page.setViewportSize({ width: 1440, height: 844 });
+		await page.goto(`/${locale}/`);
+		const role = page.locator("#role");
+		const visible = role.locator("[data-role]:not([hidden])");
+		const resize = async (width: number) => {
+			await page.setViewportSize({ width, height: 844 });
+			await role.evaluate((element) => new Promise<void>((resolve) => {
+				const observer = new ResizeObserver(() => {
+					observer.disconnect();
+					resolve();
+				});
+				observer.observe(element);
+			}));
+		};
+		const geometry = () => page.evaluate(() => ["header", "#role", "#profile-title"].map((selector) => {
+			const box = (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+			return [box.x, box.y, box.width, box.height];
+		}));
+		const reference = new Map<number, number[][]>();
+		for (const width of [320, 390, 639, 640, 1440]) {
+			await resize(width);
+			reference.set(width, await geometry());
+		}
+
+		for (const [word, duration, next] of [[sport, 3_000, profession], [profession, 8_000, sport]] as const) {
+			await resize(1440);
+			const target = visible.filter({ hasText: word });
+			const box = await target.boundingBox();
+			if (!box) throw new Error(word);
+			const y = box.y + box.height / 2;
+			const start = box.x + 1;
+			const end = box.x + box.width - 1;
+			await page.mouse.move(word === sport ? end : start, y);
+			await page.mouse.down();
+			await page.mouse.move(word === sport ? start : end, y, { steps: 6 });
+			await page.mouse.up();
+			const title = await target.textContent();
+			const selection = () => page.evaluate(() => {
+				const current = getSelection();
+				return [current?.toString(), current?.anchorOffset, current?.focusOffset, current?.direction];
+			});
+			const original = await selection();
+			expect(original[0]).toBe(title);
+			for (const width of [390, 320, 390, 1440, 639, 640, 639]) {
+				await resize(width);
+				await page.clock.fastForward(12_000);
+				await expect(visible).toHaveCount(width < 640 ? 1 : 2);
+				expect(await selection()).toEqual(original);
+				await expect(target).toBeInViewport({ ratio: 1 });
+				await expect(role).toHaveCSS("opacity", "1");
+				expect(await target.evaluate((element) => {
+					const current = getSelection();
+					if (!current || current.isCollapsed || !element.contains(current.anchorNode) || !element.contains(current.focusNode)) return false;
+					const lines = [...current.getRangeAt(0).getClientRects()].filter((line) => line.width > 0);
+					return lines.length > 0 && lines.every((line) => document.elementFromPoint(line.x + line.width / 2, line.y + line.height / 2) === element);
+				})).toBe(true);
+				expect(await geometry()).toEqual(reference.get(width));
+				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+				await expect(page.locator("header [hreflang]")).toHaveCount(3);
+			}
+			if (browserName === "chromium") {
+				await context.grantPermissions(["clipboard-read"]);
+				await page.keyboard.press("ControlOrMeta+c");
+				expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(title);
+			}
+			await Promise.all([
+				page.evaluate(() => new Promise<void>((resolve) => {
+					document.addEventListener("selectionchange", () => resolve(), { once: true });
+				})),
+				page.mouse.click(2, 2),
+			]);
+			await page.clock.runFor(duration + 150);
+			await expect(visible).toContainText(next);
+		}
+		await resize(1440);
+		await page.keyboard.press("ControlOrMeta+a");
+		expect(await page.evaluate(() => getSelection()?.toString())).toContain((await visible.allTextContents()).join(" | "));
+		expect(errors).toEqual([]);
+	});
 }
 
 test("keeps successive mobile role matches attached and searchable in forward order", async ({ page }) => {

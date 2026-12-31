@@ -2,7 +2,6 @@ import { footer, header } from "@/src/components/utils/behavior/header-scroll-st
 import { desktopPointer, isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
 export const initializeOverlays = (): void => {
-	const body = document.body;
 	for (const root of document.querySelectorAll<HTMLElement>("[data-tooltip],[data-popover]")) {
 		const trigger = root.firstElementChild as HTMLButtonElement;
 		const dialog = root.querySelector("dialog");
@@ -22,14 +21,13 @@ export const initializeOverlays = (): void => {
 				else dialog.dataset.side = top >= space ? "up" : "";
 			}
 			if (dialog.open) return;
-			body.style.width = `${body.getBoundingClientRect().width}px`;
 			dialog.showModal();
 		};
 		const cancel = () => clearTimeout(timer);
 		const toggle = (visible = false) => {
 			cancel();
 			pinned = visible && pinned;
-			if (dialog && visible === open && !pinned) return;
+			if (visible === open && !pinned && dialog) return;
 			if (!dialog) {
 				panel.dataset.open = String(visible);
 				panel.ariaHidden = desktopPointer.matches ? null : String(!visible);
@@ -37,7 +35,6 @@ export const initializeOverlays = (): void => {
 				openDialog();
 			} else {
 				const restore = dialog.matches(":modal,:focus-within");
-				body.style.width = "";
 				dialog.close();
 				if (restore) trigger.focus({ preventScroll: true });
 			}
@@ -60,8 +57,11 @@ export const initializeOverlays = (): void => {
 				if (!pinned && !root.matches(":hover,:has(:focus-visible)")) toggle();
 			}, 150);
 		};
-		reset();
 		desktopPointer.addEventListener("change", reset);
+		reset();
+		panel.onpointerenter = cancel;
+		root.onpointerleave = leave;
+		root.addEventListener("focusout", leave);
 		trigger.onpointerenter = (event) => {
 			if (!isDesktopGesture() || panel.contains(event.relatedTarget as Node)) return;
 			cancel();
@@ -69,9 +69,6 @@ export const initializeOverlays = (): void => {
 			else timer = setTimeout(toggle, 300, true);
 		};
 		trigger.onfocus = () => { if (isDesktopGesture()) toggle(true) };
-		panel.onpointerenter = cancel;
-		root.onpointerleave = leave;
-		root.addEventListener("focusout", leave);
 		trigger.onclick = () => {
 			if (dialog) {
 				pinned = !pinned;
@@ -82,16 +79,16 @@ export const initializeOverlays = (): void => {
 			addEventListener("resize", reset);
 			addEventListener("scroll", () => { if (open && !dialog.matches(":modal")) toggle() });
 			const close = dialog.firstElementChild as HTMLButtonElement;
-			close.onclick = reset;
 			dialog.onclick = (event) => {
 				if (event.target === dialog) toggle();
 			};
 			dialog.onkeydown = (event) => {
-				if (event.key === "Tab" && dialog.matches(":modal")) {
+				if (dialog.matches(":modal") && event.key === "Tab") {
 					event.preventDefault();
 					(event.target === close ? dialog.querySelector("a") : close)?.focus();
 				}
 			};
+			close.onclick = reset;
 		}
 		document.addEventListener("pointerdown", (event) => {
 			if (open && !root.contains(event.target as Node)) toggle();
