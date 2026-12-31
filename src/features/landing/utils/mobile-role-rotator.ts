@@ -8,39 +8,43 @@ export const initializeMobileRoleRotator = () => {
 
 	let timer: number;
 	const show = (current: HTMLElement) => {
-		clearTimeout(timer);
 		delete element.dataset.roleFading;
-		const other = current === job ? sport : job;
+		clearTimeout(timer);
+		const other = current === sport ? job : sport;
 		// KEEP THE NEXT FIND TARGET AFTER THE MATCH WITHOUT DETACHING THE SELECTED TEXT
 		if (!current.nextElementSibling) {
-			if (desktop.matches) element.prepend(job, separator);
-			else element.append(separator, other);
+			if (desktop.matches) element.prepend(job);
+			else if (current === sport) element.append(job);
+			else element.append(separator, sport);
 		}
-		other.hidden = !desktop.matches && "until-found";
+		job.hidden = false;
+		job.style.height = current === sport ? job.offsetHeight + "px" : "";
 		current.hidden = false;
-		if (scrollY || document.hidden || desktop.matches || reducedMotion.matches || !getSelection()?.isCollapsed) return;
+		other.hidden = separator.hidden && "until-found";
+		if (reducedMotion.matches || desktop.matches || scrollY || document.hidden || !getSelection()?.isCollapsed) return;
 
 		timer = setTimeout(() => {
 			if (!document.hasFocus()) return;
 			element.dataset.roleFading = "";
 			timer = setTimeout(show, 100, other);
-		}, current === job ? 8_000 : 3_000);
+		}, current === sport ? 3_000 : 8_000);
 	};
 	const synchronize = () => {
-		const selected = !desktop.matches && sport.contains(getSelection()?.anchorNode as Node | null);
-		job.hidden = false;
-		job.style.height = selected ? `${job.offsetHeight}px` : "";
-		show(selected ? sport : job);
+		separator.hidden = !desktop.matches && (
+			getSelection()?.isCollapsed || separator.hidden || !getSelection()?.containsNode(separator.childNodes[0] as Text, true)
+		);
+		show(!separator.hidden || (
+			(!job.hidden || reducedMotion.matches || scrollY) && (sport.hidden || !getSelection()?.containsNode(sport, true))
+		) ? job : sport);
 	};
-	const resume = () => show(element.firstElementChild as HTMLElement);
 
 	element.addEventListener("beforematch", (event) => show(event.target as HTMLElement));
-	document.addEventListener("selectionchange", resume);
-	reducedMotion.onchange = synchronize;
+	document.addEventListener("selectionchange", synchronize);
+	reducedMotion.addEventListener("change", synchronize);
 	addEventListener("pointerdown", () => {
 		aliases.hidden = "until-found";
 	});
-	document.addEventListener("visibilitychange", resume);
-	addEventListener("focus", resume);
+	document.addEventListener("visibilitychange", synchronize);
+	addEventListener("focus", synchronize);
 	return synchronize;
 };

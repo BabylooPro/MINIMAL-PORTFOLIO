@@ -148,7 +148,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								<p
 									className={[
 										// MOBILE ROLE
-										"font-semibold max-sm:grid items-start max-sm:text-sm max-sm:wrap-anywhere",
+										"font-semibold group max-sm:has-[[hidden]]:grid items-start max-sm:text-sm max-sm:wrap-anywhere",
 										"[&>[data-role][hidden=until-found]]:pointer-events-none",
 										// FADE STATE
 										"data-role-fading:opacity-0 data-role-fading:-translate-y-0.5",
@@ -164,7 +164,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									data-header-morph="role"
 								>
 									<span data-role className="max-sm:[grid-area:1/1] max-sm:[contain-intrinsic-block-size:auto_none] not-[[hidden]]:h-auto!">{portfolio.jobTitle}</span>
-									<span className="has-[+span:active]:select-none max-sm:hidden"> | </span>
+									<span className="has-[+span:active]:select-none max-sm:whitespace-pre-wrap max-sm:group-has-[[hidden]]:hidden"> | </span>
 									<span data-role className="max-sm:[grid-area:1/1] max-sm:self-center" data-until-found="" ref={hideUntilFound}>{portfolio.sport}</span>
 								</p>
 							</div>

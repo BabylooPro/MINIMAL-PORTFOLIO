@@ -6,21 +6,17 @@ export const initializeScrollStateController = (): void => {
 	const details = document.querySelector<HTMLElement>("#contacts");
 	if (!details || !backToTop || !pageTop) return;
 
-	const synchronizeRole = initializeMobileRoleRotator();
 	type ContactRow = [element: HTMLElement, links: NodeListOf<HTMLAnchorElement>, height: number];
-	const rows = Array.from(details.children as HTMLCollectionOf<HTMLElement>, (row): ContactRow => [
-		row,
-		row.querySelectorAll<HTMLAnchorElement>("[data-contact]"),
-		0,
-	]);
-	const offsets = [0];
-	let distance: number;
+	let rows: ContactRow[];
 	let threshold: number;
+	let distance: number;
 	let previous: number;
 
+	const synchronizeRole = initializeMobileRoleRotator();
+
+	const offsets = [0];
 	const render = (progress: number) => {
-		previous = progress;
-		pageTop.style.setProperty("--scroll", String(progress));
+		pageTop.style.cssText = `--scroll:${progress}`;
 
 		rows.forEach(([row, links, height], index) => {
 			const step = desktop.matches && index === 3 ? 1 : index;
@@ -38,21 +34,24 @@ export const initializeScrollStateController = (): void => {
 				if (document.activeElement === (hidden ? link : icon)) (hidden ? icon : link).focus({ preventScroll: true });
 			});
 		});
+		previous = progress;
 		details.style.height = `${offsets[desktop.matches ? 3 : 4]}px`;
 	};
 
 	const update = () => {
-		backToTop.hidden = scrollY <= threshold;
+		backToTop.hidden = threshold >= scrollY;
 		const progress = clamp(scrollY / distance);
-		if (progress === previous) return;
-		if ((!progress || !previous) && getSelection()?.isCollapsed) synchronizeRole?.();
+		if (previous === progress) return;
+		if (!previous || !progress) synchronizeRole?.();
 		render(progress);
 	};
 
 	const measure = () => {
 		synchronizeRole?.();
-		render(0);
-		rows.forEach((row) => { row[2] = row[0].offsetHeight });
+		rows = Array.from(details.children as HTMLCollectionOf<HTMLElement>, (row) => {
+			row.hidden = false;
+			return [row, row.querySelectorAll<HTMLAnchorElement>("[data-contact]"), row.offsetHeight];
+		});
 		render(0);
 		distance = details.offsetHeight + (desktop.matches ? 56 : 0);
 		threshold = profile ? distance + profile.offsetHeight + (desktop.matches ? 20 : 24) : 0;
@@ -79,9 +78,9 @@ export const initializeScrollStateController = (): void => {
 		}
 		if (!link.hreflang) return;
 		const anchors = Array.from(document.querySelectorAll<HTMLElement>("h2,.readable[id]"));
-		const end = scrollY + innerHeight + 1 >= document.body.offsetHeight;
+		const end = document.body.offsetHeight <= scrollY + innerHeight + 1;
 		const position = end ? innerHeight : Math.min(innerHeight * 0.3, 161);
-		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id ?? "" : "";
+		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id || "" : "";
 	};
 
 	backToTop.onclick = (event) => {

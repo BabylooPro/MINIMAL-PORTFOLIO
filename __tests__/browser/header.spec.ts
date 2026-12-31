@@ -203,7 +203,7 @@ test("restores fresh mobile header geometry after resizing and repeated scroll c
 		await page.setViewportSize(viewport);
 		await expect.poll(measure).toEqual(fresh);
 		await page.setViewportSize({ ...viewport, width: 320 });
-		const sport = page.locator("[data-mobile-role-rotator] [hidden]");
+		const sport = page.locator('[data-mobile-role-rotator] [data-role][hidden="until-found"]');
 		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 		await sport.dispatchEvent("beforematch", { bubbles: true });
 		await expect(page.locator("span[data-role]:not([hidden])")).toHaveText("Athlète de montagne");
@@ -448,6 +448,7 @@ for (const [locale, profession, sport] of [
 				await resize(width);
 				await page.clock.fastForward(12_000);
 				await expect(visible).toHaveCount(width < 640 ? 1 : 2);
+				if (width < 640) await expect(role.locator("[data-role]").first()).toContainText(word);
 				expect(await selection()).toEqual(original);
 				await expect(target).toBeInViewport({ ratio: 1 });
 				await expect(role).toHaveCSS("opacity", "1");
