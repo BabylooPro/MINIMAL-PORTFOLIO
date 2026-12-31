@@ -4,6 +4,7 @@ export type Messages = {
 		phone: string;
 		languageSwitcher: string;
 		downloadCv: string;
+		copied: string;
 		close: string;
 		since: string;
 		selfTaught: string;

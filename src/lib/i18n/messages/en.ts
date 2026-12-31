@@ -6,6 +6,7 @@ export const enMessages = {
 		phone: "Phone",
 		languageSwitcher: "Language",
 		downloadCv: "Download CV",
+		copied: "Copied",
 		close: "Close",
 		since: "Since",
 		selfTaught: "Self-Taught Beginnings",

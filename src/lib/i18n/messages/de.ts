@@ -6,6 +6,7 @@ export const deMessages = {
 		phone: "Telefon",
 		languageSwitcher: "Sprache",
 		downloadCv: "Lebenslauf herunterladen",
+		copied: "Kopiert",
 		close: "Schliessen",
 		since: "Seit",
 		selfTaught: "Erste Schritte als Autodidakt",

@@ -6,6 +6,7 @@ export const frMessages = {
 		phone: "Téléphone",
 		languageSwitcher: "Langue",
 		downloadCv: "Télécharger le CV",
+		copied: "Copié",
 		close: "Fermer",
 		since: "Depuis",
 		selfTaught: "Débuts en autodidacte",

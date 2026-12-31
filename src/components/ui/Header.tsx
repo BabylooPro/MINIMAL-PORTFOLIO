@@ -10,7 +10,7 @@ import { isExternalHttpLink } from "@/src/utils/isExternalHttpLink";
 
 type HeaderProps = {
 	currentLocale: Locale;
-	labels: Pick<Messages["labels"], "downloadCv" | "email" | "languageSwitcher" | "phone">;
+	labels: Pick<Messages["labels"], "copied" | "downloadCv" | "email" | "languageSwitcher" | "phone">;
 	page?: LegalPageId;
 	portfolio: Pick<Portfolio, "name" | "jobTitle" | "sport" | "roleAliases" | "location" | "links">;
 	usePageHeading?: boolean;
@@ -28,9 +28,23 @@ const icons = {
 
 function ContactIcon({ icon }: Readonly<{ icon: keyof typeof icons }>) {
 	return (
-		<svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 24 24">
+		<svg aria-hidden="true" className="pointer-events-none size-4" fill="none" viewBox="0 0 24 24">
 			<path d={icons[icon]} stroke="currentColor" strokeWidth="1.75" />
 		</svg>
+	);
+}
+
+function CopyFeedback({ compact = false }: Readonly<{ compact?: boolean }>) {
+	return (
+		<output
+			className={[
+				// PLACEMENT
+				"pointer-events-none absolute z-50 w-max print:hidden",
+				compact ? "top-full right-0 mt-1" : "bottom-full left-1/2 mb-1 -translate-x-1/2",
+				// CONFIRMATION
+				"bg-(--foreground-color) text-(--background-color) text-sm font-normal not-empty:px-2 not-empty:py-1",
+			].join(" ")}
+		/>
 	);
 }
 
@@ -68,6 +82,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 				data-page-top
 				data-page-header-shell
 				data-page-header
+				data-copied={labels.copied}
 				tabIndex={-1}
 			>
 				<Container>
@@ -180,6 +195,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 											inert
 										>
 											<ContactIcon icon={icon} />
+											{icon !== "cv" && <CopyFeedback compact />}
 										</a>
 									))}
 								</div>
@@ -216,7 +232,9 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								<div className="col-start-1">
 									<p className="flex flex-wrap gap-x-4 pt-4">
 										{contactLinks.map(({ href, label, icon }) => (
-											<a key={href} data-contact={icon} aria-label={`${labels[icon]}: ${label}`} href={href}>{label}</a>
+											<a key={href} data-contact={icon} aria-label={`${labels[icon]}: ${label}`} className="relative" href={href}>
+												{label}<CopyFeedback />
+											</a>
 										))}
 									</p>
 								</div>

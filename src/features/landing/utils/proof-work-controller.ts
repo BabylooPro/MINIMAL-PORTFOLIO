@@ -9,7 +9,7 @@ type VideoDefinition = {
 	description: string;
 };
 
-export function initializeProofWorkController(): void {
+export const initializeProofWorkController = (): void => {
 	const carousel = document.querySelector<HTMLElement>("[data-videos]");
 	if (!carousel) return;
 
@@ -33,14 +33,14 @@ export function initializeProofWorkController(): void {
 	let pausedByController = true;
 	let pending = 0;
 
-	function stop(): void {
+	const stop = (): void => {
 		if (!player.paused) pausedByController = true;
 		player.pause();
-	}
+	};
 
-	function reveal(): void {
+	const reveal = (): void => {
 		loader.hidden = true;
-	}
+	};
 
 	const syncPlayback = (): void => {
 		if (card.dataset.proofWorkPreview || ((!visible || document.hidden) && document.pictureInPictureElement !== player)) {
@@ -60,7 +60,7 @@ export function initializeProofWorkController(): void {
 		});
 	};
 
-	function load(): void {
+	const load = (): void => {
 		delete card.dataset.proofWorkPreview;
 		if (pending) {
 			switchVideo(0);
@@ -76,7 +76,7 @@ export function initializeProofWorkController(): void {
 		player.load();
 		pausedByController = true;
 		syncPlayback();
-	}
+	};
 
 	const switchVideo = (step: number): void => {
 		pending += step;
@@ -157,4 +157,4 @@ export function initializeProofWorkController(): void {
 		observer.observe(player);
 	});
 	for (const bar of [header, footer]) resize.observe(bar, { box: "border-box" });
-}
+};

@@ -1,7 +1,7 @@
 import { clamp, desktop, header as pageTop, profile, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile-role-rotator";
 
-export function initializeScrollStateController(): void {
+export const initializeScrollStateController = (): void => {
 	const backToTop = document.querySelector<HTMLAnchorElement>("#back");
 	const details = document.querySelector<HTMLElement>("#contacts");
 	if (!pageTop || !backToTop || !details) return;
@@ -42,7 +42,7 @@ export function initializeScrollStateController(): void {
 		backToTop.hidden = scrollY <= threshold;
 		const progress = clamp(scrollY / distance);
 		if (progress === previous) return;
-		if (!desktop.matches && (progress === 0) !== (previous === 0)) synchronizeRole?.();
+		if (!desktop.matches && !progress !== !previous) synchronizeRole?.();
 		render(progress);
 	};
 
@@ -59,10 +59,25 @@ export function initializeScrollStateController(): void {
 		update();
 	};
 
+	let timeout: number;
+	let dismiss: (() => void) | undefined;
 	pageTop.onclick = (event) => {
 		const link = event.target as HTMLAnchorElement;
+		if (!link.href || event.button) return;
+		const feedback = link.querySelector("output");
+		if (feedback && getSelection()?.isCollapsed) {
+			clearTimeout(timeout);
+			dismiss?.();
+			const hide = () => { feedback.textContent = "" };
+			dismiss = hide;
+			void navigator.clipboard?.writeText?.(link.pathname).then(() => {
+				if (dismiss !== hide) return;
+				feedback.textContent = pageTop.dataset.copied as string;
+				timeout = setTimeout(hide, 1500);
+			}, () => {});
+		}
 		if (!link.hreflang) return;
-		const anchors = Array.from(document.querySelectorAll<HTMLElement>("main h2[id],main .readable[id]"));
+		const anchors = Array.from(document.querySelectorAll<HTMLElement>("main h2,main .readable[id]"));
 		const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
 		const position = end ? innerHeight : Math.min(innerHeight * 0.3, 161);
 		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id ?? "" : "";
@@ -82,4 +97,4 @@ export function initializeScrollStateController(): void {
 	addEventListener("afterprint", measure);
 	details.onbeforematch = () => scrollTo({ top: 0, behavior: "instant" });
 	measure();
-}
+};

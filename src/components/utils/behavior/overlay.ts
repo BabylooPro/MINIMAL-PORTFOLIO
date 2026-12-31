@@ -1,7 +1,8 @@
 import { footer, header } from "@/src/components/utils/behavior/header-scroll-state";
 import { desktopPointer, isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
-export function initializeOverlays(): void {
+export const initializeOverlays = (): void => {
+	const body = document.body;
 	for (const root of document.querySelectorAll<HTMLElement>("[data-tooltip],[data-popover]")) {
 		const trigger = root.firstElementChild as HTMLButtonElement;
 		const dialog = root.querySelector("dialog");
@@ -21,7 +22,7 @@ export function initializeOverlays(): void {
 				else dialog.dataset.side = top >= space ? "up" : "";
 			}
 			if (dialog.open) return;
-			document.body.style.width = `${document.body.getBoundingClientRect().width}px`;
+			body.style.width = `${body.getBoundingClientRect().width}px`;
 			dialog.showModal();
 		};
 		const cancel = () => clearTimeout(timer);
@@ -36,7 +37,7 @@ export function initializeOverlays(): void {
 				openDialog();
 			} else {
 				const restore = dialog.matches(":modal,:focus-within");
-				document.body.style.width = "";
+				body.style.width = "";
 				dialog.close();
 				if (restore) trigger.focus({ preventScroll: true });
 			}
@@ -101,4 +102,4 @@ export function initializeOverlays(): void {
 			toggle();
 		});
 	}
-}
+};

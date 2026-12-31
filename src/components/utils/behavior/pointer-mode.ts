@@ -5,6 +5,6 @@ let isTouchGesture = false;
 addEventListener("pointerover", (event) => { isTouchGesture = event.pointerType === "touch" }, true);
 addEventListener("keydown", () => { isTouchGesture = false }, true);
 
-export function isDesktopGesture(): boolean {
+export const isDesktopGesture = (): boolean => {
 	return desktopPointer.matches && !isTouchGesture;
-}
+};

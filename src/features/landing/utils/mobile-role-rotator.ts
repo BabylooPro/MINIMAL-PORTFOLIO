@@ -1,6 +1,6 @@
 import { desktop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 
-export function initializeMobileRoleRotator() {
+export const initializeMobileRoleRotator = () => {
 	const [job, sport, aliases] = document.querySelectorAll<HTMLElement>("[data-role]");
 	if (!job || !sport || !aliases) return;
 	const element = job.parentElement as HTMLElement;
@@ -31,4 +31,4 @@ export function initializeMobileRoleRotator() {
 		aliases.hidden = "until-found";
 	});
 	return synchronize;
-}
+};

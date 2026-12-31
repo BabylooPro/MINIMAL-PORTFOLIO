@@ -1,19 +1,118 @@
 import { expect } from "@playwright/test";
 import { test } from "./coverage";
 
-for (const [language, cv] of [
-	["fr", "Télécharger le CV"],
-	["en", "Download CV"],
-	["de", "Lebenslauf herunterladen"],
-] as const) {
-	test(`keeps the CV icon only in the compact header in ${language}`, async ({ page }) => {
-		await page.goto(`/${language}/`);
-		await expect(page.locator('[data-contact="cv"] svg')).toHaveCount(0);
-		await expect(page.locator('[data-contact="cv"]')).toHaveText(cv);
-		await page.evaluate(() => scrollTo(0, 420));
-		await expect(page.locator("#cv svg")).toBeVisible();
+test.describe("contact tooltips", () => {
+	test.use({ viewport: { width: 320, height: 568 } });
+
+	test.beforeEach(async ({ page }) => {
+		await page.addInitScript(() => {
+			// INSPECT THE NATIVE ACTION AFTER THE HEADER HANDLER, THEN KEEP EXTERNAL APPS CLOSED IN CI
+			window.addEventListener("click", (event) => {
+				const link = (event.target as Element).closest("a");
+				if (!link?.querySelector("output")) return;
+				if (!event.defaultPrevented) link.dataset.activation = link.href;
+				event.preventDefault();
+			});
+		});
 	});
-}
+
+	for (const [language, cv, copied] of [
+		["fr", "Télécharger le CV", "Copié"],
+		["en", "Download CV", "Copied"],
+		["de", "Lebenslauf herunterladen", "Kopiert"],
+	] as const) {
+		test(`copies both contact formats on click and Enter in ${language}`, async ({ page }) => {
+			await page.goto(`/${language}/`);
+			const writes: string[] = [];
+			await page.exposeFunction("recordCopy", (value: string) => writes.push(value));
+			await page.evaluate(() => {
+				Object.defineProperty(navigator, "clipboard", { value: { writeText: Reflect.get(window, "recordCopy") } });
+			});
+			await expect(page.locator('[data-contact="cv"] svg')).toHaveCount(0);
+			await expect(page.locator('[data-contact="cv"]')).toHaveText(cv);
+			const expected: string[] = [];
+			for (const compact of [false, true]) {
+				if (compact) {
+					await page.evaluate(() => scrollTo(0, 420));
+					await expect(page.locator("#cv svg")).toBeVisible();
+				}
+				for (const [id, href] of [["email", "mailto:maxremy.dev@gmail.com"], ["phone", "tel:+41798730605"]] as const) {
+					const link = page.locator(compact ? `#${id}` : `[data-contact="${id}"]`);
+					await expect(link).toHaveAttribute("href", href);
+					if (id === "phone") {
+						await link.press("Enter");
+						await expect(link).toBeFocused();
+					} else await link.click();
+					await expect(link).toHaveAttribute("data-activation", href);
+					const feedback = link.getByRole("status");
+					await expect(feedback).toHaveText(copied);
+					await expect(feedback).toBeInViewport({ ratio: 1 });
+					await expect(feedback).toHaveCSS("pointer-events", "none");
+					await expect(page.locator("header output:not(:empty)")).toHaveCount(1);
+					expected.push(new URL(href).pathname);
+					expect(writes).toEqual(expected);
+				}
+			}
+		});
+	}
+
+	test("ignores secondary clicks, link drags and native selections", async ({ page }) => {
+		await page.goto("/en/");
+		await page.evaluate(() => {
+			Object.defineProperty(navigator, "clipboard", { value: {
+				async writeText() { document.body.dataset.copied = "true" },
+			} });
+		});
+		const email = page.locator('[data-contact="email"]');
+		const title = page.locator("h1");
+		await email.click({ button: "right" });
+		await email.dragTo(title);
+		await title.dblclick();
+		const selected = await page.evaluate(() => getSelection()?.toString());
+		expect(selected?.trim()).toBeTruthy();
+		await email.dispatchEvent("click");
+		expect(await page.evaluate(() => getSelection()?.toString())).toBe(selected);
+		await expect(page.locator("body")).not.toHaveAttribute("data-copied");
+		await expect(email.locator("output")).toBeEmpty();
+	});
+
+	test("confirms only successful copies and restarts the confirmation delay", async ({ page }) => {
+		await page.goto("/fr/");
+		await page.clock.install({ time: 0 });
+		await page.clock.pauseAt(1000);
+		const email = page.locator('[data-contact="email"]');
+		const phone = page.locator('[data-contact="phone"]');
+		const visible = page.locator("header output:not(:empty)");
+		await page.evaluate(() => {
+			Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+		});
+		await email.click();
+		await expect(email).toHaveAttribute("data-activation", /^mailto:/);
+		await expect(visible).toHaveCount(0);
+		await page.evaluate(() => {
+			let denied = true;
+			Object.defineProperty(navigator, "clipboard", { value: {
+				async writeText() {
+					if (!denied) return;
+					denied = false;
+					throw new DOMException("Denied", "NotAllowedError");
+				},
+			} });
+		});
+		await phone.click();
+		await expect(phone).toHaveAttribute("data-activation", /^tel:/);
+		await expect(visible).toHaveCount(0);
+		await email.click();
+		await page.clock.runFor(1000);
+		await expect(email.locator("output")).toHaveText("Copié");
+		await phone.click();
+		await page.clock.runFor(1499);
+		await expect(visible).toHaveText("Copié");
+		await expect(email.locator("output")).toBeEmpty();
+		await page.clock.runFor(1);
+		await expect(visible).toHaveCount(0);
+	});
+});
 
 test("returns focus to the header only for an unmodified back-to-top click", async ({ page }) => {
 	await page.goto("/en/");
