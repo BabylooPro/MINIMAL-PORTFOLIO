@@ -1,6 +1,20 @@
 import { expect } from "@playwright/test";
 import { test } from "./coverage";
 
+for (const [language, cv] of [
+	["fr", "Télécharger le CV"],
+	["en", "Download CV"],
+	["de", "Lebenslauf herunterladen"],
+] as const) {
+	test(`keeps the CV icon only in the compact header in ${language}`, async ({ page }) => {
+		await page.goto(`/${language}/`);
+		await expect(page.locator('[data-contact="cv"] svg')).toHaveCount(0);
+		await expect(page.locator('[data-contact="cv"]')).toHaveText(cv);
+		await page.evaluate(() => scrollTo(0, 420));
+		await expect(page.locator("#cv svg")).toBeVisible();
+	});
+}
+
 test("returns focus to the header only for an unmodified back-to-top click", async ({ page }) => {
 	await page.goto("/en/");
 	const link = page.locator("[data-back-to-top]");

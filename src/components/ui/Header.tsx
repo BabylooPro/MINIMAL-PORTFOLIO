@@ -229,8 +229,8 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								</div>
 								<div className="sm:col-start-2 sm:row-start-2">
 									<p className="pt-1 sm:pt-4">
-										<a data-contact="cv" className="flex w-fit items-center gap-1.5 font-semibold" href={cv.href}>
-											<ContactIcon icon="cv" />{cv.label}
+										<a data-contact="cv" className="font-semibold" href={cv.href}>
+											{cv.label}
 										</a>
 									</p>
 								</div>
