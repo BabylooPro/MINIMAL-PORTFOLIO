@@ -7,10 +7,13 @@ export const initializeScrollStateController = (): void => {
 	if (!pageTop || !backToTop || !details) return;
 
 	const synchronizeRole = initializeMobileRoleRotator();
-	const rows = Array.from(details.children) as HTMLElement[];
-	const contacts = rows.map((row) => row.querySelectorAll<HTMLAnchorElement>("[data-contact]"));
+	type ContactRow = [element: HTMLElement, links: NodeListOf<HTMLAnchorElement>, height: number];
+	const rows = Array.from(details.children as HTMLCollectionOf<HTMLElement>, (row): ContactRow => [
+		row,
+		row.querySelectorAll<HTMLAnchorElement>("[data-contact]"),
+		0,
+	]);
 	const offsets = [0];
-	let heights: number[] = [];
 	let distance: number;
 	let threshold: number;
 	let previous: number;
@@ -19,16 +22,16 @@ export const initializeScrollStateController = (): void => {
 		previous = progress;
 		pageTop.style.setProperty("--scroll", String(progress));
 
-		rows.forEach((row, index) => {
+		rows.forEach(([row, links, height], index) => {
 			const step = index === 3 && desktop.matches ? 1 : index;
 			const phase = (progress - step * 0.22) * 8;
 			const hidden = phase >= 1;
 			row.style.translate = `0 ${offsets[step]}px`;
-			offsets[index + 1] = (offsets[step] as number) + (heights[index] ?? 0) * clamp(2 - phase);
+			offsets[index + 1] = (offsets[step] as number) + height * clamp(2 - phase);
 			row.style.opacity = String(1 - phase);
 			row.hidden = hidden && "until-found";
 
-			contacts[index]?.forEach((link) => {
+			links.forEach((link) => {
 				const icon = document.querySelector(`#${link.dataset.contact}`) as HTMLAnchorElement;
 				icon.inert = !hidden;
 				icon.style.opacity = String(phase - 1);
@@ -49,7 +52,7 @@ export const initializeScrollStateController = (): void => {
 	const measure = () => {
 		synchronizeRole?.();
 		render(0);
-		heights = rows.map((row) => row.offsetHeight);
+		rows.forEach((row) => { row[2] = row[0].offsetHeight });
 		render(0);
 		distance = details.offsetHeight + (desktop.matches ? 56 : 0);
 		threshold = profile ? distance + profile.offsetHeight + (desktop.matches ? 20 : 24) : 0;
