@@ -180,6 +180,29 @@ test("paints a contrasting keyboard focus inside the current language", async ({
 	}
 });
 
+test("inverts the not-found link instantly without losing contrast", async ({ page }) => {
+	await page.goto("/fr/404.html");
+	const link = page.locator("main a");
+	const colors = () => link.evaluate((element) => {
+		for (const animation of element.getAnimations()) {
+			animation.pause();
+			animation.currentTime = 52.5;
+		}
+		const { color, backgroundColor } = getComputedStyle(element);
+		return [color, backgroundColor];
+	});
+
+	for (const colorScheme of ["light", "dark"] as const) {
+		await page.emulateMedia({ colorScheme });
+		const initial = await colors();
+		expect(initial[0]).not.toBe(initial[1]);
+		await link.hover();
+		expect(await colors()).toEqual(initial.toReversed());
+		await page.mouse.move(0, 0);
+		expect(await colors()).toEqual(initial);
+	}
+});
+
 test("renders the static not-found page", async ({ page }) => {
 	await page.emulateMedia({ colorScheme: "light" });
 	await page.goto("/404.html");

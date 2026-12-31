@@ -31,7 +31,7 @@ export function NotFoundPage({ dictionary, locale }: Readonly<NotFoundPageProps>
 							// TYPOGRAPHY
 							"text-sm font-medium text-(--foreground-color)",
 							// EFFECTS
-							"transition-[background-color,color,transform] hover:bg-(--foreground-color) hover:text-(--background-color) active:translate-y-px",
+							"transition-[transform] hover:bg-(--foreground-color) hover:text-(--background-color) active:translate-y-px",
 							// FOCUS
 							"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 						].join(" ")}
