@@ -130,15 +130,23 @@ test("returns focus to the header only for an unmodified back-to-top click", asy
 	await expect(page).toHaveURL(/\/en\/$/);
 });
 
-test("keeps contacts clickable and the profile clear when text grows without a resize", async ({ page }) => {
-	for (const width of [390, 820]) {
+test("keeps contacts clickable and the profile clear when text grows without a resize", async ({ page, browserName }) => {
+	const session = browserName === "chromium" ? await page.context().newCDPSession(page) : undefined;
+	for (const width of [390, 820, 640]) {
 		await page.setViewportSize({ width, height: 915 });
 		await page.goto("/fr/");
 		await expect(page.locator("#contacts")).toHaveAttribute("style", /height/);
 		await expect(page.locator("#contacts [data-contact]")).toHaveCount(3);
 
-		for (const size of ["120%", "150%", "100%"]) {
-			await page.evaluate((value) => { document.documentElement.style.fontSize = value }, size);
+		for (const size of width === 640 && session ? [200, 100] : [120, 150, 100]) {
+			if (width === 640 && session) {
+				// CHANGING THE BROWSER DEFAULT ALSO SCALES REM MEDIA QUERIES
+				const standard = 16 * size / 100;
+				await session.send("Page.setFontSizes", { fontSizes: { standard } });
+				await expect(page.locator("html")).toHaveCSS("font-size", `${standard}px`);
+			} else {
+				await page.evaluate((value) => { document.documentElement.style.fontSize = `${value}%` }, size);
+			}
 			await expect.poll(() => page.evaluate(() => {
 				const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("#contacts a"));
 				const boxes = links.map((link) => link.getBoundingClientRect());
@@ -158,9 +166,50 @@ test("keeps contacts clickable and the profile clear when text grows without a r
 					overlaps,
 					profileClear: header && title && header.bottom <= title.top,
 				};
-			}), { message: `${width}px at ${size} root font size` }).toEqual({ missed: [], overlaps: false, profileClear: true });
+			}), { message: `${width}px at ${size}% root font size` }).toEqual({ missed: [], overlaps: false, profileClear: true });
 		}
 	}
+});
+
+test("restores fresh mobile header geometry after resizing and repeated scroll cycles", async ({ page }) => {
+	const errors: string[] = [];
+	page.on("pageerror", (error) => errors.push(error.message));
+	const measure = () => page.evaluate(() => {
+		const box = (element: Element) => {
+			const { x, y, width, height } = element.getBoundingClientRect();
+			return [x, y, width, height];
+		};
+		const header = document.querySelector("header") as HTMLElement;
+		const title = document.querySelector("#profile-title") as HTMLElement;
+		const role = document.querySelector("[data-mobile-role-rotator]") as HTMLElement;
+		return {
+			header: box(header),
+			reserved: box(header.parentElement as HTMLElement),
+			role: box(role),
+			contacts: Array.from(header.querySelectorAll("#contacts p, #contacts a"), box),
+			profile: box(title),
+			gap: title.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
+		};
+	});
+	for (const width of [375, 390]) {
+		const viewport = { width, height: 812 };
+		await page.setViewportSize(viewport);
+		await page.goto("/fr/");
+		await expect(page.locator("#contacts")).toHaveAttribute("style", /height/);
+		const fresh = await measure();
+		expect(fresh.gap).toBe(24);
+		await page.setViewportSize({ ...viewport, width: 320 });
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+		await page.setViewportSize(viewport);
+		await expect.poll(measure).toEqual(fresh);
+		for (let cycle = 0; cycle < 3; cycle++) {
+			await page.evaluate(() => scrollTo({ top: 420, behavior: "instant" }));
+			await expect(page.locator("#contacts")).toHaveCSS("height", "0px");
+			await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+			await expect.poll(measure).toEqual(fresh);
+		}
+	}
+	expect(errors).toEqual([]);
 });
 
 test("recalculates the contact rows across the desktop breakpoint while scrolling", async ({ page }) => {

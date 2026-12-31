@@ -148,7 +148,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								<p
 									className={[
 										// MOBILE ROLE
-										"font-semibold max-sm:grid max-sm:text-sm max-sm:wrap-anywhere",
+										"font-semibold max-sm:grid items-start max-sm:text-sm max-sm:wrap-anywhere",
 										// FADE STATE
 										"data-role-fading:opacity-0 data-role-fading:-translate-y-0.5",
 										// FADE TRANSITION
