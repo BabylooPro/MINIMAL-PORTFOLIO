@@ -154,6 +154,32 @@ test("keeps runtime resources on first-party origins", async ({ browser }) => {
 	await closePage(page);
 });
 
+test("paints a contrasting keyboard focus inside the current language", async ({ page }) => {
+	for (const locale of locales) {
+		await page.goto(getLocalePath(locale));
+		const current = page.locator('header a[aria-current="page"]');
+		await page.locator("header a").first().focus();
+		for (let index = 0; index <= locales.indexOf(locale); index++) await page.keyboard.press("Tab");
+		await expect(current).toBeFocused();
+
+		for (const colorScheme of ["light", "dark"] as const) {
+			await page.emulateMedia({ colorScheme });
+			const image = await current.screenshot({ scale: "css" });
+			const pixels = await page.evaluate(async (bytes) => {
+				const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+				const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+				if (!context) throw new Error("Missing canvas context");
+				context.drawImage(bitmap, 0, 0);
+				const sample = (y: number) => Array.from(context.getImageData(bitmap.width / 2, y, 1, 1).data);
+				return [sample(0), sample(1), sample(2)];
+			}, Array.from(image));
+			const black = [0, 0, 0, 255];
+			const white = [255, 255, 255, 255];
+			expect(pixels).toEqual(colorScheme === "light" ? [white, white, black] : [black, black, white]);
+		}
+	}
+});
+
 test("renders the static not-found page", async ({ page }) => {
 	await page.emulateMedia({ colorScheme: "light" });
 	await page.goto("/404.html");

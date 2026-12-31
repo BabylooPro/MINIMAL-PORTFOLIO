@@ -59,7 +59,7 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 						"after:absolute after:-inset-x-1.25 after:-top-3 after:-bottom-0.5",
 						// SELECTION AND HOVER
 						isSelected
-							? "bg-(--foreground-color) font-medium text-(--background-color)! no-underline"
+							? "bg-(--foreground-color) font-medium text-(--background-color)! no-underline focus-visible:-outline-offset-2!"
 							: "hover:bg-(--inactive-hover-color)"
 					].join(" ")}
 				>
