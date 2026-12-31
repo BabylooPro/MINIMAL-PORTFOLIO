@@ -90,7 +90,7 @@ test.describe("reading highlights", () => {
 		await expect(page.locator(active)).toHaveCount(0);
 	});
 
-	test("keeps acronym timing independent and suspends highlighting for selected text", async ({ page }) => {
+	test("keeps acronym timing independent and highlights the hovered row during selection", async ({ page }) => {
 		await page.goto("/en/");
 		const term = page.locator('abbr[aria-describedby="MCP"]');
 		await center(term);
@@ -109,8 +109,38 @@ test.describe("reading highlights", () => {
 		expect(word).toBe("Programming");
 		await term.hover();
 		await page.clock.runFor(450);
-		await expect(page.locator(active)).toHaveCount(0);
+		await expect(page.locator(active)).toHaveCount(1);
+		await expect(page.locator(active)).toContainText("MCP");
+		await expect(term.locator("#MCP")).toBeHidden();
 		expect(await page.evaluate(() => String(getSelection()).trim())).toBe(word);
+	});
+
+	test("preserves a native drag selection across two highlighted blocks in both themes", async ({ page }) => {
+		await page.goto("/fr/");
+		const jobs = page.locator("#experience-title + ol article");
+		const first = jobs.first();
+		const second = jobs.nth(1);
+		const start = await center(first.locator(":scope > p").nth(1));
+		const end = await second.locator("strong").boundingBox();
+		if (!end) throw new Error("Missing second experience");
+		await page.mouse.move(start.x + 1, start.y);
+		await expect(first).toHaveCSS("background-color", lightSurface);
+		await page.mouse.down();
+		await page.mouse.move(start.x + 120, start.y, { steps: 5 });
+		await expect(first).toHaveClass(/\breading\b/);
+		await page.mouse.move(end.x + end.width, end.y + 8, { steps: 8 });
+		await expect(second).toHaveClass(/\breading\b/);
+		await page.mouse.up();
+		const selected = () => page.evaluate(() => String(getSelection()));
+		const text = await selected();
+		expect(text).toContain("MUUM");
+		await expect(page.locator(active)).toHaveCount(1);
+		await page.mouse.move(2, start.y);
+		await expect(page.locator(active)).toHaveCount(0);
+		await page.emulateMedia({ colorScheme: "dark" });
+		await page.mouse.move(start.x + 1, start.y);
+		await expect(first).toHaveCSS("background-color", darkSurface);
+		expect(await selected()).toBe(text);
 	});
 
 	test("extends narrow project link targets without covering adjacent text or dividers", async ({ page, browserName }) => {

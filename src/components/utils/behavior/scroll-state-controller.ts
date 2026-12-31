@@ -1,8 +1,7 @@
-import { clamp, desktop, header as pageTop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
+import { clamp, desktop, header as pageTop, profile, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile-role-rotator";
 
 export function initializeScrollStateController(): void {
-	const profile = document.querySelector<HTMLElement>("#profile");
 	const backToTop = document.querySelector<HTMLAnchorElement>("#back");
 	const details = document.querySelector<HTMLElement>("#contacts");
 	if (!pageTop || !backToTop || !details) return;

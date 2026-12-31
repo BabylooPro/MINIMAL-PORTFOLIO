@@ -103,6 +103,12 @@
 	.reading:not(:has(.skill-term)) {
 		--body-color: var(--background-color);
 	}
+
+	.reading::selection,
+	.reading *::selection {
+		background: var(--background-color);
+		color: var(--active-hover-color);
+	}
 }
 
 /* Override Preflight's important hidden rule in the same layer for static motion alternatives. */

@@ -1,6 +1,6 @@
 import { desktop, footer, header, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 
-export function initializeSkillExpansions() {
+export const initializeSkillExpansions = () => {
 	const title = document.querySelector("#skills-title") as HTMLElement;
 	if (!title) return;
 	const skills = title.nextElementSibling as HTMLElement;
@@ -13,13 +13,13 @@ export function initializeSkillExpansions() {
 	let searchMatch: HTMLElement | undefined;
 	let position: (() => void) | undefined;
 
-	function cancel(): void {
+	const cancel = (): void => {
 		clearTimeout(timer);
 		timer = undefined;
-	}
+	};
 
 	// KEEP THE HIDDEN FORM LAST WITHOUT DETACHING THE NODE SELECTED BY NATIVE FIND
-	function swap(term: HTMLElement, animate: boolean) {
+	const swap = (term: HTMLElement, animate: boolean) => {
 		const next = term.lastElementChild as HTMLElement;
 		const current = term.firstElementChild as HTMLElement;
 		const width = term.offsetWidth;
@@ -31,7 +31,7 @@ export function initializeSkillExpansions() {
 		const sibling = next.previousElementSibling;
 		if (sibling === searchMatch) term.prepend(next);
 		else if (sibling) current.before(sibling);
-		if (current.id.endsWith("-alias")) next.after(current);
+		if (current.dataset.alias) next.after(current);
 		current.removeAttribute("style");
 
 		if (current.id || (term.matches("abbr") && (term.closest("ul") as HTMLElement).offsetHeight <= lineHeight)) {
@@ -56,9 +56,9 @@ export function initializeSkillExpansions() {
 			next.style.top = !outside && title.getBoundingClientRect().top < edge ? `${term.offsetTop - Math.min(lineHeight, top - edge)}px` : "";
 			next.style.opacity = outside ? "0" : "";
 		};
-	}
+	};
 
-	function show(next?: HTMLElement, match?: HTMLElement): void {
+	const show = (next?: HTMLElement, match?: HTMLElement): void => {
 		cancel();
 		if (active === next) return;
 		if (!next) keyboardTerm = undefined;
@@ -68,14 +68,14 @@ export function initializeSkillExpansions() {
 		position = next && swap(next, true);
 		active = next;
 		position?.();
-	}
+	};
 
 	const syncKeyboardAccess = () => {
 		show();
 		const enabled = desktop.matches;
 		for (const term of skills.querySelectorAll("abbr")) {
 			term.tabIndex = enabled ? 0 : -1;
-			term.onpointerleave = cancel;
+			term.onpointerleave = term.onpointerdown = cancel;
 			// CLOSING FIND CAN FOCUS THE SELECTED ACRONYM AND REOPEN ITS DEFINITION
 			term.onfocus = () => {
 				if (term.matches(":focus-visible") && enabled && getSelection()?.isCollapsed) {
@@ -90,18 +90,18 @@ export function initializeSkillExpansions() {
 		}
 	};
 
-	function hover(event?: PointerEvent) {
+	const hover = (event?: PointerEvent) => {
 		if (!event) {
 			cancel();
 			position?.();
 		}
-		if (timer || searchMatch || !desktop.matches) return;
+		if (timer || searchMatch || !desktop.matches || !getSelection()?.isCollapsed) return;
 		// INLINE EXPANSIONS CAN TRIGGER POINTERLEAVE WITHOUT A MOUSE MOVEMENT
 		const term = event && (event.target as Element).closest<HTMLElement>("abbr");
-		if (term === active || !getSelection()?.isCollapsed) return;
+		if (term === active) return;
 		if (!active?.matches(":active")) show(keyboardTerm);
 		if (term && term !== active) timer = setTimeout(show, 350, term);
-	}
+	};
 
 	skills.addEventListener("beforematch", (event) => {
 		const match = event.target as HTMLElement;
@@ -118,4 +118,4 @@ export function initializeSkillExpansions() {
 	syncKeyboardAccess();
 	addEventListener("keydown", (event) => { if (event.key === "Escape") show() });
 	return hover;
-}
+};
