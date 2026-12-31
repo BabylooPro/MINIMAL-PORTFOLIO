@@ -137,10 +137,9 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 	return (
 		<Section
 			className={[
-				// AVAILABLE SPACE
-				"@container [--available:calc(100svh-env(safe-area-inset-top)-env(safe-area-inset-bottom))]",
+				"@container print:hidden",
 				// PLAYER AND COUNTER SPACING
-				"[--spacing-y:clamp(0.25rem,50svh-25.75rem,0.75rem)] sm:[--spacing-y:clamp(0.25rem,50svh-25.875rem,0.75rem)] print:hidden",
+				"[--spacing-y:clamp(0.25rem,50svh-25.75rem,0.75rem)] sm:[--spacing-y:clamp(0.25rem,50svh-25.875rem,0.75rem)]",
 			].join(" ")}
 			data-proof-work-carousel
 			data-videos={JSON.stringify(clips)}
@@ -159,15 +158,11 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 			<div
 				className={[
 					// LAYOUT AND TOUCH GESTURES
-					"reel mx-auto mt-(--spacing-y) grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
-					// RESPONSIVE CARD SIZE
-					"[--preferred:min(56vw,17rem,max(7rem,var(--available)-10.5rem))] [--scale:.75]",
-					// RESERVE THE INTRO UNTIL THE PLAYER WOULD SHRINK BELOW 200PX, THEN FAVOR SCROLLING
-					"sm:[--compact:min(16rem,max(54rem-var(--available),var(--available)-29rem))]",
-					// ALLOW FOR THE EXPANDING INTRO SPACING AND THE STICKY BARS IN LANDSCAPE
-					"sm:[--preferred:clamp(7rem,min(max(var(--compact),var(--available)-29.25rem),max(21.5rem,var(--available)-30.25rem),var(--available)-10rem),22rem)] sm:[--scale:.682]",
+					"reel mt-(--spacing-y) grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
+					// THE 38REM DESKTOP COLUMN FITS A 22REM PLAYER AND A 16REM PREVIEW
+					"[--scale:.75] sm:[--scale:calc(16/22)]",
 					// TWO EXPOSED HALF-PREVIEWS SHARE THE WIDTH OF ONE SIDE CARD
-					"[--size:min(var(--preferred),round(down,100cqw/(1+var(--scale)),1px))] [--side:calc(var(--size)*var(--scale))] w-[calc(var(--size)+var(--side))]",
+					"[--size:calc(100cqw/(1+var(--scale)))] [--side:calc(100cqw-var(--size))]",
 					// TRANSITION
 					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
 					// SIDE PREVIEW BORDER

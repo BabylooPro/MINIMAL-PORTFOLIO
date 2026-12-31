@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { closePage, openPage, test } from "./coverage";
 import { mediaOrigin, proofWorkPlayer, scrollProofWorkPlayerOutOfView } from "./helpers";
 
@@ -93,39 +93,36 @@ test("keeps Proof Work playback synchronized across rapid scrolling and tab visi
 	await expect.poll(() => player.evaluate((el) => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
 });
 
-test("leaves the Proof Work counter clear of the footer at initial scroll position", async ({ page }) => {
+async function revealCounter(page: Page) {
+	const counter = page.locator("[data-proof-work-counter]");
+	await counter.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+	await expect.poll(() => counter.evaluate((element) => {
+		const text = element.getBoundingClientRect();
+		const footer = document.querySelector("footer") as HTMLElement;
+		return text.bottom < footer.getBoundingClientRect().top &&
+			document.elementFromPoint(text.x + text.width / 2, text.y + text.height / 2) === element;
+	})).toBe(true);
+}
+
+test("keeps the initial scroll position and lets visitors scroll to the Proof Work counter", async ({ page }) => {
 	for (const [width, height] of [[1280, 665], [1280, 680], [1280, 700], [1280, 720], [1180, 820], [1180, 836], [1440, 850], [1440, 900]] as const) {
 		await page.setViewportSize({ width, height });
 		await page.goto("/fr/");
-		const initial = await page.locator("[data-proof-work-counter]").evaluate((counter) => {
-			const bounds = (selector: string) => (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
-			const footer = bounds("footer").top;
-			const text = counter.getBoundingClientRect();
-			return {
-				scrollY,
-				videoGap: footer - bounds("video").bottom,
-				counterGap: footer - bounds(".reel + p").bottom,
-				visible: document.elementFromPoint(text.x + text.width / 2, text.y + text.height / 2) === counter,
-			};
-		});
-		expect(initial.scrollY).toBe(0);
-		expect(initial.videoGap).toBeGreaterThanOrEqual(28);
-		expect(initial.counterGap).toBeGreaterThanOrEqual(4);
-		expect(initial.visible).toBe(true);
+		expect(await page.evaluate(() => scrollY)).toBe(0);
+		await expect(page.locator("[data-proof-work-counter]")).toHaveText("01/06");
+		await revealCounter(page);
 	}
 });
 
-test("fits the Proof Work controls and counter between sticky bars after scrolling", async ({ page }) => {
-	for (const [width, height] of [[568, 320], [667, 375], [932, 430]] as const) {
+test("keeps the Proof Work controls and counter reachable by scrolling past sticky bars", async ({ page }) => {
+	for (const [width, height] of [[568, 320], [667, 375], [932, 430], [1440, 400]] as const) {
 		await page.setViewportSize({ width, height });
 		await page.goto("/de/");
 		const video = page.locator("video");
 		await video.evaluate((element) => element.scrollIntoView({ block: "center" }));
 		await expect(page.locator("[data-page-header]")).toHaveCSS("--scroll", "1");
-		await video.evaluate((element) => {
-			const header = (document.querySelector("header") as HTMLElement).getBoundingClientRect().bottom;
-			scrollBy(0, element.getBoundingClientRect().top - header - 4);
-		});
+		for (const direction of ["previous", "next"]) await page.locator(`[data-proof-work-direction="${direction}"]`).click({ trial: true });
+		await revealCounter(page);
 		await video.evaluate((element) => element.focus({ preventScroll: true }));
 		await expect(video).toHaveJSProperty("controls", true);
 		const result = await video.evaluate((element) => {
@@ -133,16 +130,15 @@ test("fits the Proof Work controls and counter between sticky bars after scrolli
 			const box = element.getBoundingClientRect();
 			return {
 				size: box.height,
-				topGap: box.top - bounds("header").bottom,
+				controlsGap: box.bottom - 64 - bounds("header").bottom,
 				bottomGap: bounds("footer").top - bounds(".reel + p").bottom,
-				playerHit: document.elementFromPoint(box.x + box.width / 2, box.bottom - 12) === element,
+				playerHit: [12, box.width / 2, box.width - 12].every((x) => document.elementFromPoint(box.x + x, box.bottom - 12) === element),
 			};
 		});
-		if (width === 568) expect(result.size).toBe(152);
-		expect(result.topGap).toBeGreaterThanOrEqual(0);
+		expect(result.size).toBeCloseTo(width === 568 ? (width - 32) / 1.75 : 352, 1);
+		expect(result.controlsGap).toBeGreaterThanOrEqual(0);
 		expect(result.bottomGap).toBeGreaterThanOrEqual(4);
 		expect(result.playerHit).toBe(true);
-		for (const direction of ["previous", "next"]) await page.locator(`[data-proof-work-direction="${direction}"]`).click({ trial: true });
 	}
 });
 
@@ -368,7 +364,7 @@ test("keeps a Proof Work clip paused when the visitor uses the native pause cont
 	await closePage(page);
 });
 
-test("keeps the Proof Work card within the header and footer band on a landscape phone", async ({ page }) => {
+test("applies the Proof Work visibility threshold when the player exceeds the landscape viewing area", async ({ page }) => {
 	await page.setViewportSize({ width: 812, height: 375 });
 	await page.goto("/en/");
 
@@ -385,7 +381,15 @@ test("keeps the Proof Work card within the header and footer band on a landscape
 		return { card: activeCard.height, band: (footer ? footer.top : innerHeight) - header.bottom };
 	});
 
-	expect(card).toBeLessThanOrEqual(band);
+	expect(card).toBeGreaterThan(band);
+	const { player, isPaused } = proofWorkPlayer(page);
+	for (const visible of [card / 4 - 1, card / 4, card / 4 - 1, card / 4 + 1]) {
+		await player.evaluate((element, pixels) => {
+			const header = document.querySelector("header") as HTMLElement;
+			scrollBy({ top: element.getBoundingClientRect().bottom - header.getBoundingClientRect().bottom - pixels, behavior: "instant" });
+		}, visible);
+		await expect.poll(isPaused).toBe(visible < card / 4);
+	}
 });
 
 test("does not resume a Proof Work clip the visitor paused", async ({ page }) => {
@@ -693,7 +697,7 @@ test("keeps the Proof Work border above native controls without intercepting cli
 	expect(frame.layer).toBeGreaterThan(0);
 });
 
-test("keeps the Proof Work player and counter above the laptop footer without a width drop at 640px", async ({ page }) => {
+test("keeps Proof Work at its target width across the 640px breakpoint and on laptops", async ({ page }) => {
 	for (const [width, height] of [[1366, 768], [1280, 720], [1024, 768], [639, 768], [640, 768], [667, 768]] as const) {
 		await page.setViewportSize({ width, height });
 		await page.goto("/fr/");
@@ -702,10 +706,11 @@ test("keeps the Proof Work player and counter above the laptop footer without a 
 			return {
 				width: bounds("main").width,
 				available: document.documentElement.clientWidth,
-				gap: bounds("footer").top - bounds(".reel + p").bottom,
+				player: bounds("video").width,
 			};
 		});
 		expect(dimensions.width).toBe(Math.min(608, dimensions.available - 32));
-		expect(dimensions.gap).toBeGreaterThanOrEqual(0);
+		expect(dimensions.player).toBeCloseTo(width < 640 ? dimensions.width / 1.75 : 352, 1);
+		await revealCounter(page);
 	}
 });

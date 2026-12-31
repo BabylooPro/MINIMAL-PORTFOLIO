@@ -32,6 +32,7 @@ function measureCarousel() {
 		);
 		return {
 			width: preview.width,
+			edgeError: Math.abs(outer - (left ? section.left : section.right)),
 			overlap,
 			overlapError: Math.abs(overlap - preview.width / 2),
 			verticalError: Math.abs(preview.top + preview.height / 2 - y),
@@ -69,8 +70,9 @@ async function checkGeometry(page: Page) {
 	expect(result.squareError).toBeLessThanOrEqual(1);
 	expect(result.overflow).toBe(0);
 	expect(Math.abs(result.previous.overlap - result.next.overlap)).toBeLessThanOrEqual(1);
-	const ratio = await page.evaluate(() => matchMedia("(min-width: 40rem)").matches ? 0.682 : 0.75);
+	const ratio = await page.evaluate(() => matchMedia("(min-width: 40rem)").matches ? 256 / 352 : 0.75);
 	for (const side of [result.previous, result.next]) {
+		expect(side.edgeError).toBeLessThan(0.1);
 		expect(Math.abs(side.width - result.player * ratio)).toBeLessThanOrEqual(1);
 		expect(Math.abs(result.width - result.player - side.width)).toBeLessThanOrEqual(1);
 		expect(side.overlapError).toBeLessThanOrEqual(1);
@@ -81,12 +83,30 @@ async function checkGeometry(page: Page) {
 		expect(side.stroke).toBe(true);
 		expect(side.hit, JSON.stringify({ viewport: page.viewportSize(), side })).toBe(true);
 	}
+	return result;
 }
+
+test("keeps Proof Work dimensions independent of viewport height", async ({ page }) => {
+	await page.route("**/*.mp4", (route) => route.abort());
+	await page.goto("/en/");
+	for (const [width, target] of [[1440, 352], [568, 536 / 1.75]] as const) {
+		await page.setViewportSize({ width, height: 1000 });
+		const initial = await checkGeometry(page);
+		expect(initial.player).toBeCloseTo(target, 1);
+		for (const height of [900, 800, 700, 600, 500, 400, 320]) {
+			await page.setViewportSize({ width, height });
+			const current = await checkGeometry(page);
+			expect(Math.abs(current.player - initial.player)).toBeLessThanOrEqual(1);
+			expect(Math.abs(current.previous.width - initial.previous.width)).toBeLessThanOrEqual(1);
+			expect(Math.abs(current.next.width - initial.next.width)).toBeLessThanOrEqual(1);
+		}
+	}
+});
 
 test("keeps half of each Proof Work preview behind the player on resize and circular navigation", async ({ page }) => {
 	await page.route("**/*.mp4", (route) => route.abort());
 	await page.goto("/fr/");
-	for (const [width, height] of [[1440, 900], [1280, 680], [854, 480], [820, 1180], [641, 360], [640, 960], [639, 360], [390, 844], [320, 568]] as const) {
+	for (const [width, height] of [[1440, 900], [1280, 680], [854, 480], [820, 1180], [641, 360], [640, 960], [639, 360], [602, 472], [390, 844], [320, 568]] as const) {
 		await page.setViewportSize({ width, height });
 		await checkGeometry(page);
 	}
