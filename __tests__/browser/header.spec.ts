@@ -341,6 +341,62 @@ test("cycles mobile roles without changing height and cancels a fade for reduced
 	await expect(current).toHaveText("FullStack Software Engineer");
 });
 
+for (const [locale, profession, sport] of [
+	["fr", "Ingénieur", "Athlète"],
+	["en", "FullStack", "Mountain"],
+	["de", "FullStack", "Bergsportler"],
+] as const) {
+	test(`selects the visible mobile role through the reserved grid area in ${locale}`, async ({ page }) => {
+		await page.clock.install({ time: 0 });
+		await page.clock.pauseAt(1_000);
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(`/${locale}/`);
+		const rotator = page.locator("[data-mobile-role-rotator]");
+		const visible = rotator.locator("[data-role]:not([hidden])");
+		const height = await rotator.evaluate((element) => element.getBoundingClientRect().height);
+		const selection = () => page.evaluate(() => getSelection()?.toString().trim());
+
+		for (const [word, duration] of [[profession, 8_000], [sport, 3_000]] as const) {
+			await expect(visible).toContainText(word);
+			const line = await visible.evaluate((element) => {
+				const text = document.createRange();
+				text.selectNodeContents(element);
+				const [rect, ...rest] = text.getClientRects();
+				if (!rect) throw new Error("The visible role has no text");
+				const last = rest.at(-1) ?? rect;
+				const hits = [0.15, 0.5, 0.85].flatMap((x) =>
+					[0.25, 0.5, 0.75].map((y) => document.elementFromPoint(rect.left + x * rect.width, rect.top + y * rect.height) === element)
+				);
+				return { x: rect.left, y: rect.top + rect.height / 2, endX: last.right, endY: last.top + last.height / 2, hits, title: element.textContent };
+			});
+			expect.soft(line.hits.filter(Boolean)).toHaveLength(9);
+			await page.mouse.dblclick(line.x + 5, line.y);
+			expect.soft(await selection()).toBe(word);
+			await page.mouse.click(2, 2);
+			await page.clock.runFor(50);
+			expect(await selection()).toBe("");
+			await page.mouse.move(line.x + 1, line.y);
+			await page.mouse.down();
+			await page.mouse.move(line.endX - 1, line.endY, { steps: 8 });
+			await page.mouse.up();
+			expect(await selection()).toBe(line.title);
+			await page.clock.runFor(50);
+			await page.clock.fastForward(duration + 150);
+			await expect(visible).toContainText(word);
+			expect(await selection()).toBe(line.title);
+			expect(await rotator.evaluate((element) => element.getBoundingClientRect().height)).toBe(height);
+			await Promise.all([
+				page.evaluate(() => new Promise<void>((resolve) => {
+					document.addEventListener("selectionchange", () => resolve(), { once: true });
+				})),
+				page.mouse.click(2, 2),
+			]);
+			await page.clock.runFor(duration + 150);
+		}
+		await expect(visible).toContainText(profession);
+	});
+}
+
 test("keeps successive mobile role matches attached and searchable in forward order", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/fr/");
