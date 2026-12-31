@@ -49,19 +49,15 @@ const cardClass = [
 	// CARD SIZE
 	"relative aspect-square w-(--size)",
 	// SLIDE POSITION
-	"[--slide:0] [--x:calc((100cqw-var(--side))*var(--slide)/2)]",
+	"[--slide:0] [--x:calc(var(--size)*var(--slide)/2)]",
 ].join(" ");
 
 const transformClass = "transform-[translateX(var(--x))_scale(calc(1-abs(var(--slide))*(1-var(--scale))))]";
 
 const previewBorderClass = [
-	// BORDER POSITION
-	"after:absolute after:inset-y-0 after:inset-x-[calc((var(--size)-100cqw)/2)] after:border-transparent",
-	// SCALED OFFSETS
-	"after:[--y:calc((var(--size)-var(--side))*abs(var(--slide))/2)] after:[--gap:calc((100cqw-var(--size))/2+var(--y))]",
-	// PIXEL ALIGNMENT
-	"after:[border-width:round(var(--y),1px)_round(var(--gap)-var(--x),1px)_round(var(--y),1px)_round(var(--gap)+var(--x),1px)]",
-	// ONE-PIXEL STROKE
+	// TRANSLATE FROM A FIXED ORIGIN TO AVOID LAYOUT SHIFTS WITHOUT SCALING THE STROKE
+	"after:absolute after:inset-0 after:[--y:calc((var(--size)-var(--side))*abs(var(--slide))/2)]",
+	"after:size-[calc(var(--size)-2*var(--y))] after:transform-[translate(calc(var(--y)+var(--x)),var(--y))]",
 	"after:[box-shadow:inset_0_0_0_1px]",
 ].join(" ");
 
@@ -109,7 +105,7 @@ function VideoPreviewButton({ direction, label }: Readonly<{ direction: "previou
 			aria-label={label}
 			className={[
 				// BUTTON HIT AREA
-				"z-11 flex h-(--side) w-[min(var(--side),(100%-var(--size))/2)] items-center p-1",
+				"z-11 flex h-(--side) w-[calc(var(--side)/2)] items-center p-1",
 				// ARROW ALIGNMENT
 				direction === "next" ? "justify-self-end justify-end" : "justify-self-start",
 			].join(" ")}
@@ -163,13 +159,15 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 			<div
 				className={[
 					// LAYOUT AND TOUCH GESTURES
-					"reel @container mt-(--spacing-y) grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
+					"reel mx-auto mt-(--spacing-y) grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
 					// RESPONSIVE CARD SIZE
-					"[--size:min(56vw,17rem,max(7rem,var(--available)-10.5rem))] [--scale:.75]",
+					"[--preferred:min(56vw,17rem,max(7rem,var(--available)-10.5rem))] [--scale:.75]",
 					// RESERVE THE INTRO UNTIL THE PLAYER WOULD SHRINK BELOW 200PX, THEN FAVOR SCROLLING
 					"sm:[--compact:min(16rem,max(54rem-var(--available),var(--available)-29rem))]",
 					// ALLOW FOR THE EXPANDING INTRO SPACING AND THE STICKY BARS IN LANDSCAPE
-					"sm:[--size:clamp(7rem,min(max(var(--compact),var(--available)-29.25rem),max(21.5rem,var(--available)-30.25rem),var(--available)-10rem),22rem)] sm:[--scale:.682]",
+					"sm:[--preferred:clamp(7rem,min(max(var(--compact),var(--available)-29.25rem),max(21.5rem,var(--available)-30.25rem),var(--available)-10rem),22rem)] sm:[--scale:.682]",
+					// TWO EXPOSED HALF-PREVIEWS SHARE THE WIDTH OF ONE SIDE CARD
+					"[--size:min(var(--preferred),round(down,100cqw/(1+var(--scale)),1px))] [--side:calc(var(--size)*var(--scale))] w-[calc(var(--size)+var(--side))]",
 					// TRANSITION
 					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
 					// SIDE PREVIEW BORDER
@@ -177,8 +175,6 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 					// SIDE PREVIEW HOVER
 					"hover:[&:has(>button:first-child:hover)_img[data-proof-work-preview=previous]]:filter-[grayscale(.75)_brightness(.94)]",
 					"hover:[&:has(>button:last-child:hover)_img[data-proof-work-preview=next]]:filter-[grayscale(.75)_brightness(.94)]",
-					// SIDE PREVIEW SIZE
-					"[--side:calc(var(--size)*var(--scale))]",
 					// FOCUS
 					"**:focus-visible:[outline:2px_solid_white] **:focus-visible:-outline-offset-3",
 				].join(" ")}
