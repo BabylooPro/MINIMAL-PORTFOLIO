@@ -163,6 +163,8 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 					"[--scale:.75] sm:[--scale:calc(16/22)]",
 					// TWO EXPOSED HALF-PREVIEWS SHARE THE WIDTH OF ONE SIDE CARD
 					"[--size:calc(100cqw/(1+var(--scale)))] [--side:calc(100cqw-var(--size))]",
+					// KEEP FRACTIONAL MOBILE CARD SIZES FROM SHIFTING THE STICKY FOOTER AT THE END OF THE PAGE
+					"max-sm:min-h-[round(up,var(--size),1px)]",
 					// TRANSITION
 					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
 					// SIDE PREVIEW BORDER
