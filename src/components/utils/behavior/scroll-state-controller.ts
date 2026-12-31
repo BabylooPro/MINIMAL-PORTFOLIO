@@ -42,7 +42,7 @@ export const initializeScrollStateController = (): void => {
 		backToTop.hidden = scrollY <= threshold;
 		const progress = clamp(scrollY / distance);
 		if (progress === previous) return;
-		if (!desktop.matches && !progress !== !previous) synchronizeRole?.();
+		if (!desktop.matches && (progress === 0 || previous === 0)) synchronizeRole?.();
 		render(progress);
 	};
 
