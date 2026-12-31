@@ -202,6 +202,13 @@ test("restores fresh mobile header geometry after resizing and repeated scroll c
 		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 		await page.setViewportSize(viewport);
 		await expect.poll(measure).toEqual(fresh);
+		await page.setViewportSize({ ...viewport, width: 320 });
+		const sport = page.locator("[data-mobile-role-rotator] [hidden]");
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+		await sport.dispatchEvent("beforematch", { bubbles: true });
+		await expect(page.locator("span[data-role]:not([hidden])")).toHaveText("Athlète de montagne");
+		await page.setViewportSize(viewport);
+		await expect.poll(measure).toEqual(fresh);
 		for (let cycle = 0; cycle < 3; cycle++) {
 			await page.evaluate(() => scrollTo({ top: 420, behavior: "instant" }));
 			await expect(page.locator("#contacts")).toHaveCSS("height", "0px");
@@ -332,6 +339,60 @@ test("cycles mobile roles without changing height and cancels a fade for reduced
 	await expect(rotator).not.toHaveAttribute("data-role-fading");
 	await page.clock.fastForward(12_000);
 	await expect(current).toHaveText("FullStack Software Engineer");
+});
+
+test("keeps successive mobile role matches attached and searchable in forward order", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/fr/");
+	const rotator = page.locator("[data-mobile-role-rotator]");
+	const roles = rotator.locator("[data-role]");
+	const height = await rotator.evaluate((element) => element.getBoundingClientRect().height);
+	for (const title of ["Athlète de montagne", "Ingénieur Logiciel FullStack", "Athlète de montagne"]) {
+		const match = roles.filter({ hasText: title });
+		await expect(match).toHaveAttribute("hidden", "until-found");
+		const attached = await match.evaluate((element) => {
+			const parent = element.parentElement as HTMLElement;
+			const observer = new MutationObserver(() => {});
+			observer.observe(parent, { childList: true });
+			element.dispatchEvent(new Event("beforematch", { bubbles: true }));
+			const removed = observer.takeRecords().some((record) => [...record.removedNodes].includes(element));
+			observer.disconnect();
+			return !removed;
+		});
+		expect(attached).toBe(true);
+		await expect(roles.first()).toHaveText(title);
+		await expect(roles.first()).not.toHaveAttribute("hidden");
+		await expect(roles.last()).toHaveAttribute("hidden", "until-found");
+		await expect(roles.last()).toHaveCSS("content-visibility", "hidden");
+		expect(await rotator.evaluate((element) => element.getBoundingClientRect().height)).toBe(height);
+	}
+	await page.setViewportSize({ width: 640, height: 844 });
+	await expect(rotator).toHaveText("Ingénieur Logiciel FullStack | Athlète de montagne", { useInnerText: true });
+});
+
+test("holds a selected mobile role past its deadline and resumes after deselection", async ({ page }) => {
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/en/");
+	const rotator = page.locator("[data-mobile-role-rotator]");
+	const visible = rotator.locator("[data-role]:not([hidden])");
+	const selectionChange = () => page.evaluate(() => new Promise<void>((resolve) => {
+		document.addEventListener("selectionchange", () => resolve(), { once: true });
+	}));
+	for (const [title, duration] of [["FullStack Software Engineer", 8_000], ["Mountain Athlete", 3_000]] as const) {
+		await expect(visible).toHaveText(title);
+		await Promise.all([selectionChange(), visible.selectText()]);
+		await page.clock.fastForward(duration);
+		await expect(rotator).not.toHaveAttribute("data-role-fading");
+		await page.clock.fastForward(100);
+		await expect(visible).toHaveText(title);
+		expect(await page.evaluate(() => getSelection()?.toString())).toBe(title);
+		await Promise.all([selectionChange(), page.mouse.click(2, 2)]);
+		expect(await page.evaluate(() => getSelection()?.isCollapsed)).toBe(true);
+		await page.clock.runFor(duration + 150);
+	}
+	await expect(visible).toHaveText("FullStack Software Engineer");
 });
 
 test("keeps the mobile profession static and the other role searchable with reduced motion", async ({ page }) => {

@@ -23,7 +23,7 @@ export const initializeScrollStateController = (): void => {
 		pageTop.style.setProperty("--scroll", String(progress));
 
 		rows.forEach(([row, links, height], index) => {
-			const step = index === 3 && desktop.matches ? 1 : index;
+			const step = desktop.matches && index === 3 ? 1 : index;
 			const phase = (progress - step * 0.22) * 8;
 			const hidden = phase >= 1;
 			row.style.translate = `0 ${offsets[step]}px`;
@@ -45,7 +45,7 @@ export const initializeScrollStateController = (): void => {
 		backToTop.hidden = scrollY <= threshold;
 		const progress = clamp(scrollY / distance);
 		if (progress === previous) return;
-		if (!desktop.matches && (!progress || !previous)) synchronizeRole?.();
+		if ((!progress || !previous) && getSelection()?.isCollapsed) synchronizeRole?.();
 		render(progress);
 	};
 
@@ -78,8 +78,8 @@ export const initializeScrollStateController = (): void => {
 			}, () => {});
 		}
 		if (!link.hreflang) return;
-		const anchors = Array.from(document.querySelectorAll<HTMLElement>("main h2,main .readable[id]"));
-		const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+		const anchors = Array.from(document.querySelectorAll<HTMLElement>("h2,.readable[id]"));
+		const end = innerHeight + scrollY >= document.body.offsetHeight - 1;
 		const position = end ? innerHeight : Math.min(innerHeight * 0.3, 161);
 		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id ?? "" : "";
 	};
@@ -92,8 +92,8 @@ export const initializeScrollStateController = (): void => {
 	};
 
 	addEventListener("scroll", update);
-	// THE NAME BOX TRACKS TEXT ZOOM AND BREAKPOINTS BUT NOT SCROLL TRANSFORMS
-	new ResizeObserver(measure).observe(pageTop.querySelector("[data-header-morph=name]") as HTMLElement);
+	// THE ROLE BOX TRACKS TEXT ZOOM AND BREAKPOINTS BUT NOT SCROLL TRANSFORMS
+	new ResizeObserver(measure).observe(document.querySelector("#role") as HTMLElement);
 	addEventListener("beforeprint", () => render(0));
 	addEventListener("afterprint", measure);
 	details.onbeforematch = () => scrollTo({ top: 0, behavior: "instant" });
