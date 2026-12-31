@@ -163,6 +163,43 @@ test("restores the compact mobile header after printing", async ({ page }) => {
 	await expect(details.locator('[hidden="until-found"]')).toHaveCount(4);
 });
 
+test("matches the compact header separator to section headings in both themes", async ({ page }) => {
+	await page.goto("/fr/");
+	const header = page.locator("[data-page-header]");
+	for (const colorScheme of ["light", "dark"] as const) {
+		await page.emulateMedia({ colorScheme });
+		await page.evaluate(() => scrollTo(0, 0));
+		await expect(header).toHaveCSS("--scroll", "0");
+		const sample = () => page.evaluate(() => {
+			const line = document.querySelector("[data-page-header] > div > div");
+			const heading = document.querySelector("#skills-title");
+			const context = document.createElement("canvas").getContext("2d");
+			if (!line || !heading || !context) throw new Error("Missing separator or color context");
+			const border = (element: Element) => {
+				const { left, right } = element.getBoundingClientRect();
+				const style = getComputedStyle(element);
+				context.clearRect(0, 0, 1, 1);
+				context.fillStyle = style.borderBottomColor;
+				context.fillRect(0, 0, 1, 1);
+				return { left, right, width: style.borderBottomWidth, rgba: Array.from(context.getImageData(0, 0, 1, 1).data) };
+			};
+			return { header: border(line), section: border(heading) };
+		});
+		expect((await sample()).header.rgba[3]).toBe(0);
+		await page.evaluate(() => scrollTo(0, 48));
+		await expect(header).not.toHaveCSS("--scroll", "0");
+		const fading = await sample();
+		expect(fading.header.rgba[3]).toBeGreaterThan(0);
+		expect(fading.header.rgba[3]).toBeLessThan(255);
+		await page.evaluate(() => scrollTo(0, 480));
+		await expect(header).toHaveCSS("--scroll", "1");
+		const compact = await sample();
+		expect(compact.header).toEqual(compact.section);
+		expect(compact.header.width).toBe("1px");
+		expect(compact.header.rgba[3]).toBe(255);
+	}
+});
+
 test("keeps the content anchored while the sticky header collapses and expands", async ({ page }) => {
 	for (const width of [320, 390, 1_280]) {
 		await page.setViewportSize({ width, height: 800 });

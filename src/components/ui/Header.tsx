@@ -89,7 +89,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 					<div
 						className={[
 							// SCROLL BORDER
-							"border-b border-[color-mix(in_srgb,var(--border-color)_calc(var(--scroll)*100%),transparent)]",
+							"border-b border-[color-mix(in_srgb,var(--muted-color)_calc(var(--scroll)*100%),transparent)]",
 							// INITIAL SCROLL STATE
 							"[--morph:var(--scroll)] motion-reduce:[--morph:round(var(--scroll),1)]",
 							// COLLAPSIBLE PADDING
