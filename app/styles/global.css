@@ -4,8 +4,14 @@
 @source "../**/*.tsx";
 @source "../../src/**/*.tsx";
 
-/* One numeric position keeps the image and its border in sync while scaling. */
+/* The image and its 1px border share both transitions, including mid-zoom navigation. */
 @property --slide {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --preview-zoom {
 	syntax: "<number>";
 	inherits: true;
 	initial-value: 0;

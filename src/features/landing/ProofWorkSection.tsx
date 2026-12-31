@@ -48,15 +48,17 @@ const videos = [
 const cardClass = [
 	// CARD SIZE
 	"relative aspect-square w-(--size)",
-	// SLIDE POSITION
-	"[--slide:0] [--x:calc(var(--size)*var(--slide)/2)]",
+	// MOVE THE CENTER INWARD BY HALF THE EXTRA WIDTH TO KEEP THE OUTER EDGE FIXED
+	"[--slide:0] [--growth:calc(var(--scale)*var(--preview-zoom)*.1)]",
+	"[--x:calc(var(--size)*var(--slide)*(1-var(--growth))/2)]",
+	"[--shrink:calc(abs(var(--slide))*(1-var(--scale)-var(--growth)))]",
 ].join(" ");
 
-const transformClass = "transform-[translateX(var(--x))_scale(calc(1-abs(var(--slide))*(1-var(--scale))))]";
+const transformClass = "transform-[translateX(var(--x))_scale(calc(1-var(--shrink)))]";
 
 const previewBorderClass = [
 	// TRANSLATE FROM A FIXED ORIGIN TO AVOID LAYOUT SHIFTS WITHOUT SCALING THE STROKE
-	"after:absolute after:inset-0 after:[--y:calc((var(--size)-var(--side))*abs(var(--slide))/2)]",
+	"after:absolute after:inset-0 after:[--y:calc(var(--size)*var(--shrink)/2)]",
 	"after:size-[calc(var(--size)-2*var(--y))] after:transform-[translate(calc(var(--y)+var(--x)),var(--y))]",
 	"after:[box-shadow:inset_0_0_0_1px]",
 ].join(" ");
@@ -72,9 +74,10 @@ function VideoPreview({ position, src }: Readonly<{ position: "previous" | "cent
 				previewBorderClass,
 				// SIDE PREVIEWS
 				"has-data-[proof-work-preview=previous]:[--slide:-1] has-data-[proof-work-preview=next]:[--slide:1]",
+				"has-data-[proof-work-preview=previous]:[--highlight:var(--previous,0)] has-data-[proof-work-preview=next]:[--highlight:var(--next,0)]",
 				"has-[[data-proof-work-preview=previous],[data-proof-work-preview=next]]:text-(--edge-color)",
 				// TRANSITION
-				"motion-safe:[transition:var(--motion)]",
+				"motion-safe:[--preview-zoom:var(--highlight,0)] motion-safe:[transition:var(--motion),--preview-zoom_.2s_ease-out]",
 				// POINTER EVENTS AND LAYERING
 				"pointer-events-none text-(--border-color) has-data-[proof-work-preview=center]:z-1 has-data-[proof-work-preview='']:opacity-0",
 			].join(" ")}
@@ -89,7 +92,7 @@ function VideoPreview({ position, src }: Readonly<{ position: "previous" | "cent
 					// FILTER TRANSITION
 					"motion-safe:[transition:filter_.27s]",
 					// SIDE PREVIEW FILTER
-					"data-[proof-work-preview=previous]:filter-[grayscale(1)_brightness(.8)] data-[proof-work-preview=next]:filter-[grayscale(1)_brightness(.8)]",
+					"[[data-proof-work-preview=previous],[data-proof-work-preview=next]]:filter-[grayscale(calc(1-var(--highlight)*.25))_brightness(calc(.8+var(--highlight)*.14))]",
 				].join(" ")}
 				data-proof-work-preview={position}
 				loading="lazy"
@@ -169,9 +172,10 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
 					// SIDE PREVIEW BORDER
 					"[--edge-color:color-mix(in_srgb,var(--border-color)_55%,var(--background-color))]",
-					// SIDE PREVIEW HOVER
-					"hover:[&:has(>button:first-child:hover)_img[data-proof-work-preview=previous]]:filter-[grayscale(.75)_brightness(.94)]",
-					"hover:[&:has(>button:last-child:hover)_img[data-proof-work-preview=next]]:filter-[grayscale(.75)_brightness(.94)]",
+					// SIDE PREVIEW HOVER AND KEYBOARD FOCUS
+					"hover:has-[>button:first-child:hover]:[--previous:1] hover:has-[>button:first-child:hover]:[--next:0]",
+					"hover:has-[>button:last-child:hover]:[--next:1] hover:has-[>button:last-child:hover]:[--previous:0]",
+					"has-[>button:first-child:focus-visible]:[--previous:1] has-[>button:last-child:focus-visible]:[--next:1]",
 					// FOCUS
 					"**:focus-visible:[outline:2px_solid_white] **:focus-visible:-outline-offset-3",
 				].join(" ")}
