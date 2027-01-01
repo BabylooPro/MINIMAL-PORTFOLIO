@@ -512,6 +512,57 @@ test("keeps successive mobile role matches attached and searchable in forward or
 	await expect(rotator).toHaveText("Ingénieur Logiciel FullStack | Athlète de montagne", { useInnerText: true });
 });
 
+for (const order of ["focus first", "selection first"] as const) {
+	test(`keeps a scrolled mobile role match attached on search return with ${order}`, async ({ page }) => {
+		await page.clock.install({ time: 0 });
+		await page.clock.pauseAt(1_000);
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/de/");
+		await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+		await page.clock.runFor(100);
+		const sport = page.locator("#role [data-role]").filter({ hasText: "Bergsportler" });
+		await sport.dispatchEvent("beforematch", { bubbles: true });
+		if (order === "selection first") await sport.selectText();
+		await page.evaluate(() => window.dispatchEvent(new FocusEvent("focus")));
+		await page.clock.runFor(16);
+		await expect(sport).not.toHaveAttribute("hidden");
+		if (order === "focus first") await sport.selectText();
+		await page.clock.runFor(3_100);
+		expect(await sport.evaluate((role) => {
+			const selection = getSelection();
+			return [scrollY > 0, role.hasAttribute("hidden"), role.contains(selection?.anchorNode ?? null), selection?.toString()];
+		})).toEqual([true, false, true, "Bergsportler"]);
+		await page.mouse.click(2, 2);
+		await expect(sport).toHaveAttribute("hidden", "until-found");
+	});
+}
+
+test("releases an unselected mobile role after search cancellation or replacement", async ({ page }) => {
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/en/");
+	const roles = page.locator("#role [data-role]");
+	const sport = roles.filter({ hasText: "Mountain Athlete" });
+	const job = roles.filter({ hasText: "FullStack" });
+	const reveal = async () => {
+		await sport.dispatchEvent("beforematch", { bubbles: true });
+		await page.evaluate(() => window.dispatchEvent(new FocusEvent("focus")));
+		await page.clock.runFor(16);
+		await expect(sport).not.toHaveAttribute("hidden");
+	};
+	await reveal();
+	await page.clock.runFor(3_000);
+	await expect(sport).toHaveAttribute("hidden", "until-found");
+	await reveal();
+	await job.dispatchEvent("beforematch", { bubbles: true });
+	await job.selectText();
+	await page.clock.runFor(3_100);
+	expect(await page.evaluate(() => getSelection()?.toString())).toBe("FullStack Software Engineer");
+	await expect(job).not.toHaveAttribute("hidden");
+});
+
 test("holds a selected mobile role past its deadline and resumes after deselection", async ({ page }) => {
 	await page.clock.install({ time: 0 });
 	await page.clock.pauseAt(1_000);

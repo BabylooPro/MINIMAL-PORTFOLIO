@@ -21,7 +21,7 @@ export const initializeMobileRoleRotator = () => {
 		job.style.height = current === sport ? job.offsetHeight + "px" : "";
 		current.hidden = false;
 		other.hidden = separator.hidden && "until-found";
-		if (reducedMotion.matches || desktop.matches || scrollY || document.hidden || !getSelection()?.isCollapsed) return;
+		if (reducedMotion.matches || scrollY || desktop.matches || document.hidden || !getSelection()?.isCollapsed) return;
 
 		timer = setTimeout(() => {
 			if (!document.hasFocus()) return;
@@ -45,6 +45,9 @@ export const initializeMobileRoleRotator = () => {
 		aliases.hidden = "until-found";
 	});
 	document.addEventListener("visibilitychange", synchronize);
-	addEventListener("focus", synchronize);
+	addEventListener("focus", () => {
+		clearTimeout(timer);
+		timer = setTimeout(synchronize, reducedMotion.matches || scrollY ? 3_000 : 0);
+	});
 	return synchronize;
 };
