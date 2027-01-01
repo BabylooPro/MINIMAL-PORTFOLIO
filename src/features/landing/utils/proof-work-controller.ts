@@ -55,7 +55,8 @@ export const initializeProofWorkController = (): void => {
 			reveal();
 			play.hidden = false;
 			if (player.muted) {
-				for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, syncPlayback, { once: true });
+				document.addEventListener("pointerdown", syncPlayback, { once: true });
+				document.addEventListener("keydown", syncPlayback, { once: true });
 			}
 		});
 	};
@@ -105,7 +106,7 @@ export const initializeProofWorkController = (): void => {
 	};
 
 	previous.onclick = () => switchVideo(-1);
-	next.onclick = () => switchVideo(1);
+	player.onended = next.onclick = () => switchVideo(1);
 	reel.onkeydown = (event) => {
 		if (event.target === player || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -116,8 +117,9 @@ export const initializeProofWorkController = (): void => {
 
 	let start: Touch | undefined;
 	reel.ontouchstart = (event) => {
-		start = event.touches[1] ? undefined : event.touches[0];
-		if (start && event.target === player && player.controls && start.clientY > player.getBoundingClientRect().bottom - 64) start = undefined;
+		const touch = event.touches[0];
+		const ignore = event.touches[1] || (touch && event.target === player && player.controls && touch.clientY > player.getBoundingClientRect().bottom - 64);
+		start = ignore ? undefined : touch;
 	};
 	reel.ontouchend = (event) => {
 		const end = event.changedTouches[0];
@@ -132,7 +134,6 @@ export const initializeProofWorkController = (): void => {
 	player.controls = reducedMotion.matches;
 	player.onpointerenter = () => { if (isDesktopGesture()) player.controls = true };
 	player.onpointerup = player.onfocus = () => { player.controls = true };
-	player.onended = () => switchVideo(1);
 	play.onclick = syncPlayback;
 	player.onplay = () => {
 		play.hidden = true;
@@ -156,5 +157,6 @@ export const initializeProofWorkController = (): void => {
 		});
 		observer.observe(player);
 	});
-	for (const bar of [header, footer]) resize.observe(bar, { box: "border-box" });
+	resize.observe(header, { box: "border-box" });
+	resize.observe(footer, { box: "border-box" });
 };

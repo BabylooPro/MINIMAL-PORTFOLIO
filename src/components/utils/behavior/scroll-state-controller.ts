@@ -16,7 +16,7 @@ export const initializeScrollStateController = (): void => {
 
 	const offsets = [0];
 	const render = (progress: number) => {
-		pageTop.style.cssText = `--scroll:${progress}`;
+		pageTop.style.setProperty("--scroll", String(progress));
 
 		rows.forEach(([row, links, height], index) => {
 			const step = desktop.matches && index === 3 ? 1 : index;
