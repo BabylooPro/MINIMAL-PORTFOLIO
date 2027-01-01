@@ -62,8 +62,8 @@ export const initializeOverlays = (): void => {
 		};
 		desktopPointer.addEventListener("change", reset);
 		reset();
-		root.onpointerleave = leave;
 		root.addEventListener("focusout", leave);
+		root.onpointerleave = leave;
 		root.onpointerenter = () => {
 			if (!isDesktopGesture()) return;
 			cancel();
@@ -82,6 +82,7 @@ export const initializeOverlays = (): void => {
 			addEventListener("resize", reset);
 			addEventListener("scroll", () => { if (open && !dialog.matches(":modal")) toggle() });
 			const close = dialog.firstElementChild as HTMLButtonElement;
+			close.onclick = reset;
 			dialog.onclick = (event) => {
 				if (event.target === dialog) toggle();
 			};
@@ -91,7 +92,6 @@ export const initializeOverlays = (): void => {
 					(event.target === close ? dialog.querySelector("a") : close)?.focus();
 				}
 			};
-			close.onclick = reset;
 		}
 		document.addEventListener("pointerdown", (event) => {
 			if (open && !root.contains(event.target as Node)) toggle();

@@ -63,20 +63,19 @@ export const initializeProofWorkController = (): void => {
 
 	const load = (): void => {
 		delete card.dataset.proofWorkPreview;
-		if (pending) {
-			switchVideo(0);
-			return;
+		if (pending) switchVideo(0);
+		else {
+			const video = videos[index] as VideoDefinition;
+			counter.textContent = video.counter;
+			(counter.nextElementSibling as HTMLElement).textContent = video.description;
+			player.ariaLabel = video.label;
+			player.poster = video.preview;
+			loader.hidden = !visible;
+			source.src = video.source;
+			player.load();
+			pausedByController = true;
+			syncPlayback();
 		}
-		const video = videos[index] as VideoDefinition;
-		counter.textContent = video.counter;
-		(counter.nextElementSibling as HTMLElement).textContent = video.description;
-		player.ariaLabel = video.label;
-		player.poster = video.preview;
-		loader.hidden = !visible;
-		source.src = video.source;
-		player.load();
-		pausedByController = true;
-		syncPlayback();
 	};
 
 	const switchVideo = (step: number): void => {
@@ -124,10 +123,10 @@ export const initializeProofWorkController = (): void => {
 	reel.ontouchend = (event) => {
 		const end = event.changedTouches[0];
 		if (!start || !end) return;
-		const delta = start.clientX - end.clientX;
+		const delta = end.clientX - start.clientX;
 		if (Math.abs(delta) > Math.max(40, Math.abs(start.clientY - end.clientY) * 1.5)) {
 			event.preventDefault();
-			switchVideo(Math.sign(delta));
+			switchVideo(delta > 0 ? -1 : 1);
 		}
 	};
 

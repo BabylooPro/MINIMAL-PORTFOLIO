@@ -58,7 +58,10 @@ export const initializeReadingHighlight = (): void => {
 	});
 	addEventListener("pointerup", (event) => {
 		if (touch?.pointerId !== event.pointerId) return;
-		if (moved(event) || !getSelection()?.isCollapsed) return clear();
+		if (moved(event) || !getSelection()?.isCollapsed) {
+			clear();
+			return;
+		}
 		clearTimeout(timer);
 		touch = undefined;
 		activate();
