@@ -40,7 +40,7 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 						// GRID
 						"grid grid-cols-[auto_1fr_auto] items-center max-[23rem]:grid-cols-[1fr_auto] max-[23rem]:grid-rows-[minmax(2.5rem,auto)_minmax(2.75rem,auto)]",
 						// BORDER AND SPACING
-						"border-t border-(--border-color) py-3 max-[23rem]:py-0",
+						"border-t border-(--muted-color) py-3 max-[23rem]:py-0",
 						// DESKTOP SPACING
 						"sm:grid-rows-[minmax(2.25rem,auto)] sm:py-1.5",
 					].join(" ")}

@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { test } from "./coverage";
 
 test.describe("contact tooltips", () => {
@@ -253,42 +253,77 @@ test("restores the compact mobile header after printing", async ({ page }) => {
 	await expect(details.locator('[hidden="until-found"]')).toHaveCount(4);
 });
 
-test("matches the compact header separator to section headings in both themes", async ({ page }) => {
-	await page.goto("/fr/");
+function measureSeparators() {
+	const header = document.querySelector("[data-page-header] > div > div");
+	const footer = document.querySelector("[data-page-footer] > div > div");
+	const context = document.createElement("canvas").getContext("2d");
+	if (!header || !footer || !context) throw new Error("Missing separator or color context");
+
+	const border = (element: Element, edge: "Top" | "Bottom" = "Bottom") => {
+		const { left, right } = element.getBoundingClientRect();
+		const style = getComputedStyle(element);
+		let opacity = 1;
+		for (let node: Element | null = element; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
+		context.clearRect(0, 0, 1, 1);
+		context.fillStyle = style[`border${edge}Color`];
+		context.fillRect(0, 0, 1, 1);
+		return {
+			left, right, opacity,
+			width: style[`border${edge}Width`],
+			style: style[`border${edge}Style`],
+			rgba: Array.from(context.getImageData(0, 0, 1, 1).data),
+		};
+	};
+	const sections = Array.from(document.querySelectorAll("main > section"), (section) => {
+		const heading = section.querySelector("h2");
+		if (!heading?.parentElement) throw new Error("Missing section heading");
+		return { id: heading.id, line: border(heading.parentElement === section ? heading : heading.parentElement) };
+	});
+	const progress = Number(getComputedStyle(header).getPropertyValue("--scroll"));
+	return { header: border(header), footer: border(footer, "Top"), sections, progress };
+}
+
+async function expectSeparators(page: Page, tone: number, top: number, phase: "expanded" | "fading" | "compact") {
 	const header = page.locator("[data-page-header]");
-	for (const colorScheme of ["light", "dark"] as const) {
-		await page.emulateMedia({ colorScheme });
-		await page.evaluate(() => scrollTo(0, 0));
-		await expect(header).toHaveCSS("--scroll", "0");
-		const sample = () => page.evaluate(() => {
-			const line = document.querySelector("[data-page-header] > div > div");
-			const heading = document.querySelector("#skills-title");
-			const context = document.createElement("canvas").getContext("2d");
-			if (!line || !heading || !context) throw new Error("Missing separator or color context");
-			const border = (element: Element) => {
-				const { left, right } = element.getBoundingClientRect();
-				const style = getComputedStyle(element);
-				context.clearRect(0, 0, 1, 1);
-				context.fillStyle = style.borderBottomColor;
-				context.fillRect(0, 0, 1, 1);
-				return { left, right, width: style.borderBottomWidth, rgba: Array.from(context.getImageData(0, 0, 1, 1).data) };
-			};
-			return { header: border(line), section: border(heading) };
-		});
-		expect((await sample()).header.rgba[3]).toBe(0);
-		await page.evaluate(() => scrollTo(0, 48));
-		await expect(header).not.toHaveCSS("--scroll", "0");
-		const fading = await sample();
-		expect(fading.header.rgba[3]).toBeGreaterThan(0);
-		expect(fading.header.rgba[3]).toBeLessThan(255);
-		await page.evaluate(() => scrollTo(0, 480));
-		await expect(header).toHaveCSS("--scroll", "1");
-		const compact = await sample();
-		expect(compact.header).toEqual(compact.section);
-		expect(compact.header.width).toBe("1px");
-		expect(compact.header.rgba[3]).toBe(255);
+	await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top);
+	if (phase === "fading") await expect(header).not.toHaveCSS("--scroll", "0");
+	else await expect(header).toHaveCSS("--scroll", phase === "expanded" ? "0" : "1");
+
+	const lines = await page.evaluate(measureSeparators);
+	const { left, right } = lines.header;
+	const geometry = { left, right, width: "1px", style: "solid", opacity: 1 };
+	const expected = { ...geometry, rgba: [tone, tone, tone, 255] };
+	expect(lines.sections).toHaveLength(6);
+	for (const { id, line } of lines.sections) expect(line, id).toEqual(expected);
+	expect(lines.footer, "footer").toEqual(expected);
+	expect(lines.header).toMatchObject(geometry);
+
+	const alpha = Number(lines.header.rgba[3]);
+	if (phase === "expanded") expect(alpha).toBe(0);
+	else if (phase === "compact") expect(lines.header).toEqual(expected);
+	else {
+		expect(alpha).toBeGreaterThan(0);
+		expect(alpha).toBeLessThan(255);
+		expect(alpha / 255).toBeCloseTo(lines.progress, 2);
 	}
-});
+}
+
+for (const locale of ["fr", "en", "de"]) {
+	for (const colorScheme of ["light", "dark"] as const) {
+		test(`matches header and footer separators to all section headings including Proof Work in ${locale} (${colorScheme})`, async ({ page }) => {
+			const tone = colorScheme === "dark" ? 163 : 115;
+			await page.emulateMedia({ colorScheme });
+			await page.goto(`/${locale}/`);
+			for (const width of [320, 768, 1_280]) {
+				await page.setViewportSize({ width, height: 844 });
+				await expectSeparators(page, tone, 0, "expanded");
+				await expectSeparators(page, tone, 48, "fading");
+				await expectSeparators(page, tone, 480, "compact");
+				await expectSeparators(page, tone, 0, "expanded");
+			}
+		});
+	}
+}
 
 test("keeps the content anchored while the sticky header collapses and expands", async ({ page }) => {
 	for (const width of [320, 390, 1_280]) {
