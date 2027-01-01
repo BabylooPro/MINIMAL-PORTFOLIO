@@ -280,7 +280,15 @@ function measureSeparators() {
 		return { id: heading.id, line: border(heading.parentElement === section ? heading : heading.parentElement) };
 	});
 	const progress = Number(getComputedStyle(header).getPropertyValue("--scroll"));
-	return { header: border(header), footer: border(footer, "Top"), sections, progress };
+	const lines = { header: border(header), footer: border(footer, "Top"), sections, progress };
+	const probe = document.createElement("div");
+	probe.style.cssText = "position: fixed; top: 0; left: 0; visibility: hidden; border-top: 1px solid";
+	document.body.append(probe);
+	try {
+		return { ...lines, onePixel: getComputedStyle(probe).borderTopWidth };
+	} finally {
+		probe.remove();
+	}
 }
 
 async function expectSeparators(page: Page, tone: number, top: number, phase: "expanded" | "fading" | "compact") {
@@ -290,10 +298,14 @@ async function expectSeparators(page: Page, tone: number, top: number, phase: "e
 	else await expect(header).toHaveCSS("--scroll", phase === "expanded" ? "0" : "1");
 
 	const lines = await page.evaluate(measureSeparators);
-	const { left, right } = lines.header;
-	const geometry = { left, right, width: "1px", style: "solid", opacity: 1 };
-	const expected = { ...geometry, rgba: [tone, tone, tone, 255] };
 	expect(lines.sections).toHaveLength(6);
+	const profile = lines.sections.find(({ id }) => id === "profile-title");
+	if (!profile) throw new Error("Missing profile separator");
+	const { left, right, width } = profile.line;
+	expect(Number.parseFloat(width)).toBeGreaterThan(0);
+	expect(width, "profile separator width").toBe(lines.onePixel);
+	const geometry = { left, right, width, style: "solid", opacity: 1 };
+	const expected = { ...geometry, rgba: [tone, tone, tone, 255] };
 	for (const { id, line } of lines.sections) expect(line, id).toEqual(expected);
 	expect(lines.footer, "footer").toEqual(expected);
 	expect(lines.header).toMatchObject(geometry);
