@@ -16,7 +16,8 @@ try {
 
 	const messages = await Promise.all(taskPaths.map(async (taskPath) => {
 		const task = await import(pathToFileURL(taskPath).href);
-		if (typeof task.label !== "string" || typeof task.refresh !== "function") throw new TypeError(`Refresh task ${path.basename(taskPath)} must export a label and refresh function.`);
+		if (typeof task.label !== "string" || typeof task.refresh !== "function")
+			throw new TypeError(`Refresh task ${path.basename(taskPath)} must export a label and refresh function.`);
 
 		const result = await task.refresh({ projectDirectory });
 		const source = result && typeof result === "object" && "source" in result && typeof result.source === "string" ? ` from ${result.source}` : "";

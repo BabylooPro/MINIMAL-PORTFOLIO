@@ -1,46 +1,66 @@
-export function initializeMobileRoleRotator(): void {
-	const mobileViewport = matchMedia("(max-width: 39.999rem)");
-	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+import { desktop, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 
-	const roleRotators = Array.from(document.querySelectorAll<HTMLElement>("[data-mobile-role-rotator]")).flatMap((element) => {
-		const roles = Array.from(element.querySelectorAll<HTMLElement>("[data-mobile-role]"));
+export const initializeMobileRoleRotator = () => {
+	const [job, sport, aliases] = document.querySelectorAll<HTMLElement>("[data-role]");
+	if (!aliases || !sport || !job) return;
 
-		if (roles.length < 2) return [];
+	const element = job.parentElement as HTMLElement;
+	const separator = job.nextElementSibling as HTMLElement;
 
-		let activeIndex = Math.max(roles.findIndex((role) => !role.hidden), 0);
-		let timeout: number | undefined;
+	let timer: number;
 
-		function queueRoleChange(): void {
-			const fadeDuration = reducedMotion.matches ? 0 : 500;
+	const show = (current: HTMLElement) => {
+		delete element.dataset.roleFading;
+		clearTimeout(timer);
 
-			timeout = setTimeout(() => {
-				element.dataset.roleFading = "";
+		const other = current === sport ? job : sport;
 
-				timeout = setTimeout(() => {
-					roles[activeIndex]?.setAttribute("hidden", "");
-					activeIndex = (activeIndex + 1) % roles.length;
-					roles[activeIndex]?.removeAttribute("hidden");
-					delete element.dataset.roleFading;
-					queueRoleChange();
-				}, fadeDuration);
-			}, 5000 - fadeDuration);
+		if (!current.nextElementSibling) {
+			if (desktop.matches) element.prepend(job);
+			else if (current === sport) element.append(job);
+			else element.append(separator, sport);
 		}
 
-		return [() => {
-			clearTimeout(timeout);
-			timeout = undefined;
+		job.hidden = false;
+		job.style.height = current === sport ? job.offsetHeight + "px" : "";
+		current.hidden = false;
+		other.hidden = separator.hidden && "until-found";
 
-			delete element.dataset.roleFading;
+		if (reducedMotion.matches || scrollY || desktop.matches || document.hidden || !getSelection()?.isCollapsed) return;
 
-			if (mobileViewport.matches && !document.hidden && !reducedMotion.matches) queueRoleChange();
-		}];
+		timer = setTimeout(() => {
+			if (!document.hasFocus()) return;
+
+			element.dataset.roleFading = "";
+			timer = setTimeout(show, 100, other);
+		}, current === sport ? 3_000 : 8_000);
+	};
+
+	const synchronize = () => {
+		separator.hidden = !desktop.matches && (
+			getSelection()?.isCollapsed || separator.hidden || !getSelection()?.containsNode(separator.childNodes[0] as Text, true)
+		);
+
+		show(!separator.hidden || (
+			(!job.hidden || reducedMotion.matches || scrollY) &&
+			(sport.hidden || !getSelection()?.containsNode(sport, true))
+		) ? job : sport);
+	};
+
+	element.addEventListener("beforematch", (event) => show(event.target as HTMLElement));
+	document.addEventListener("selectionchange", synchronize);
+	reducedMotion.addEventListener("change", synchronize);
+
+	addEventListener("pointerdown", () => {
+		aliases.hidden = "until-found";
 	});
 
-	for (const synchronizeRoleRotator of roleRotators) {
-		synchronizeRoleRotator();
+	document.addEventListener("visibilitychange", synchronize);
 
-		mobileViewport.addEventListener("change", synchronizeRoleRotator);
-		reducedMotion.addEventListener("change", synchronizeRoleRotator);
-		document.addEventListener("visibilitychange", synchronizeRoleRotator);
-	}
-}
+	addEventListener("focus", () => {
+		clearTimeout(timer);
+		timer = setTimeout(synchronize, reducedMotion.matches || scrollY ? 3_000 : 0);
+	});
+
+	return synchronize;
+};

@@ -1,171 +1,182 @@
+import { footer, header, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 import { isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
 type VideoDefinition = {
 	source: string;
 	preview: string;
+	label: string;
+	counter: string;
+	description: string;
 };
 
-function formatCounter(template: string, current: number, total: number): string {
-	return template.replace("{current}", String(current)).replace("{total}", String(total));
-}
+export const initializeProofWorkController = (): void => {
+	const carousel = document.querySelector<HTMLElement>("[data-videos]");
+	if (!carousel) return;
 
-function initializeCarousel(carousel: HTMLElement): void {
-	let parsedVideos: unknown;
-	try {
-		parsedVideos = JSON.parse(carousel.dataset.videos ?? "[]");
-	} catch {
-		return;
-	}
+	const videos: VideoDefinition[] = JSON.parse(carousel.dataset.videos as string);
+	const total = videos.length;
 
-	if (!Array.isArray(parsedVideos) || parsedVideos.length === 0) return;
+	const reel = carousel.querySelector(".reel") as HTMLElement;
+	const player = reel.querySelector("video") as HTMLVideoElement;
+	const source = player.firstElementChild as HTMLSourceElement;
+	const card = player.parentElement as HTMLElement;
+	const loader = player.nextElementSibling as HTMLElement;
+	const [previous, play, next] = reel.querySelectorAll("button");
+	if (!previous || !play || !next) return;
 
-	const videos = parsedVideos as VideoDefinition[];
+	const previews = reel.querySelectorAll("img");
+	const positions = Array.from(previews, (poster) => poster.dataset.proofWorkPreview);
+	const counter = reel.nextElementSibling?.firstElementChild as HTMLElement;
 
-	const counterTextTemplate = carousel.dataset.counterTemplate as string;
-	const playerLabel = carousel.dataset.videoLabel as string;
+	let index = 0;
+	let first = 0;
+	let visible = false;
+	let pausedByController = true;
+	let pending = 0;
 
-	const previousControl = carousel.querySelector('[data-proof-work-direction="previous"]') as HTMLButtonElement;
-	const nextControl = carousel.querySelector('[data-proof-work-direction="next"]') as HTMLButtonElement;
-	const previousPreviewImage = carousel.querySelector('[data-proof-work-preview="previous"]') as HTMLImageElement;
-	const nextPreviewImage = carousel.querySelector('[data-proof-work-preview="next"]') as HTMLImageElement;
+	const stop = (): void => {
+		if (!player.paused) pausedByController = true;
+		player.pause();
+	};
 
-	const transitionPreviewImage = carousel.querySelector('[data-proof-work-transition-preview]') as HTMLImageElement;
-	const transitionLoaderElement = carousel.querySelector('[data-proof-work-transition-loader]') as HTMLElement;
+	const reveal = (): void => {
+		loader.hidden = true;
+	};
 
-	const videoPlayer = carousel.querySelector("[data-proof-work-player]") as HTMLVideoElement;
-	const videoSource = videoPlayer?.querySelector("source") as HTMLSourceElement;
-	const counterElement = carousel.querySelector("[data-proof-work-counter]") as HTMLElement;
-
-	let activeIndex = 0;
-	let isPlayerVisible = false;
-	let transitionSource: string | null = null;
-	let controllerPaused = true;
-
-	const forceControls = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-	function isUserPaused(): boolean {
-		return videoPlayer.paused && !controllerPaused;
-	}
-
-	function resetPlayerControls(): void {
-		if (!forceControls && !isUserPaused()) videoPlayer.controls = false;
-	}
-
-	function videoAt(index: number): VideoDefinition {
-		return videos[(index + videos.length) % videos.length] as VideoDefinition;
-	}
-
-	function setPreview(preview: HTMLImageElement, video: VideoDefinition): void {
-		preview.src = video.preview;
-	}
-
-	function showTransitionPreview(video: VideoDefinition): void {
-		setPreview(transitionPreviewImage, video);
-		transitionPreviewImage.hidden = false;
-		transitionLoaderElement.hidden = false;
-		videoPlayer.dataset.loading = "true";
-		transitionSource = video.source;
-	}
-
-	function isCurrentTransition(): boolean {
-		return transitionSource === videoPlayer.currentSrc;
-	}
-
-	function hideTransitionPreview(): void {
-		if (!isCurrentTransition()) return;
-
-		transitionPreviewImage.hidden = true;
-		transitionLoaderElement.hidden = true;
-		delete videoPlayer.dataset.loading;
-		transitionSource = null;
-	}
-
-	function shouldPlay(): boolean {
-		return (
-			(isPlayerVisible && !document.hidden) ||
-			document.pictureInPictureElement === videoPlayer
-		) && !isUserPaused();
-	}
-
-	function stopPlayback(): void {
-		if (!videoPlayer.paused) controllerPaused = true;
-		videoPlayer.pause();
-	}
-
-	function syncPlayback(): void {
-		if (!shouldPlay()) { stopPlayback(); return; }
-		if (!videoPlayer.paused) return;
-		if (!videoPlayer.controls) videoPlayer.muted = true;
-		controllerPaused = false;
-
-		void videoPlayer.play().then(() => {
-			if (!shouldPlay()) stopPlayback();
-		}, (error: DOMException) => {
-			if (error.name !== "NotAllowedError") return;
-			controllerPaused = true;
-			if (!videoPlayer.muted) return;
-			for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, syncPlayback, { once: true });
-		});
-	}
-
-	function renderActiveVideo(shouldReload: boolean): void {
-		const activeVideo = videoAt(activeIndex);
-
-		videoPlayer.setAttribute("aria-label", `${playerLabel} ${activeIndex + 1}`);
-		videoPlayer.poster = activeVideo.preview;
-
-		if (shouldReload) {
-			videoSource.src = activeVideo.source;
-			videoPlayer.load();
+	const syncPlayback = (): void => {
+		if (card.dataset.proofWorkPreview || ((!visible || document.hidden) && document.pictureInPictureElement !== player)) {
+			stop();
+			return;
 		}
 
-		setPreview(previousPreviewImage, videoAt(activeIndex - 1));
-		setPreview(nextPreviewImage, videoAt(activeIndex + 1));
-		counterElement.textContent = formatCounter(counterTextTemplate, activeIndex + 1, videos.length);
+		if (!player.paused || !pausedByController) return;
 
-		syncPlayback();
-	}
+		pausedByController = false;
 
-	function switchVideo(offset: number): void {
-		activeIndex = (activeIndex + offset + videos.length) % videos.length;
-		controllerPaused = true;
-		resetPlayerControls();
-		if (shouldPlay()) showTransitionPreview(videoAt(activeIndex));
-		renderActiveVideo(true);
-	}
+		void player.play().catch((error: DOMException) => {
+			if (error.name !== "NotAllowedError" || card.dataset.proofWorkPreview) return;
 
-	function enablePlayerControls(): void {
-		if (!videoPlayer.controls) videoPlayer.controls = true;
-	}
+			pausedByController = true;
+			reveal();
+			play.hidden = false;
 
-	const observer = new IntersectionObserver(([entry]) => {
-		isPlayerVisible = (entry?.intersectionRatio ?? 0) >= 0.25;
-		if (!isPlayerVisible) resetPlayerControls();
-		syncPlayback();
-	}, { threshold: 0.25 });
+			if (player.muted) {
+				document.addEventListener("pointerdown", syncPlayback, { once: true });
+				document.addEventListener("keydown", syncPlayback, { once: true });
+			}
+		});
+	};
 
-	previousControl.addEventListener("click", () => switchVideo(-1));
-	nextControl.addEventListener("click", () => switchVideo(1));
+	const load = (): void => {
+		delete card.dataset.proofWorkPreview;
 
-	videoPlayer.addEventListener("pointerenter", () => { if (isDesktopGesture()) enablePlayerControls() });
-	videoPlayer.addEventListener("pointerup", enablePlayerControls);
-	videoPlayer.addEventListener("focus", enablePlayerControls);
+		if (pending) switchVideo(0);
+		else {
+			const video = videos[index] as VideoDefinition;
+			counter.textContent = video.counter;
+			(counter.nextElementSibling as HTMLElement).textContent = video.description;
+			player.ariaLabel = video.label;
 
-	videoPlayer.addEventListener("ended", () => switchVideo(1));
-	videoPlayer.addEventListener("playing", hideTransitionPreview);
+			player.poster = video.preview;
+			loader.hidden = !visible;
+			source.src = video.source;
+			player.load();
 
-	videoPlayer.addEventListener("loadeddata", hideTransitionPreview);
-	videoSource?.addEventListener("error", hideTransitionPreview);
-	videoPlayer.addEventListener("error", hideTransitionPreview);
+			pausedByController = true;
+			syncPlayback();
+		}
+	};
 
+	const switchVideo = (step: number): void => {
+		pending += step;
+		if (card.dataset.proofWorkPreview) return;
+
+		const direction = Math.sign(pending);
+		pending -= direction;
+		index = (index + direction + total) % total;
+
+		stop();
+		player.controls = reducedMotion.matches;
+		play.hidden = true;
+
+		first = (first + direction + 4) % 4;
+
+		previews.forEach((poster, slot) => {
+			const position = (slot - first + 4) % 4;
+			if (position === direction + 1) poster.src = (videos[(index + direction + total) % total] as VideoDefinition).preview;
+			poster.dataset.proofWorkPreview = positions[position];
+		});
+
+		if (reducedMotion.matches || !visible || document.fullscreenElement === player) load();
+		else {
+			card.dataset.proofWorkPreview = positions[1 - direction];
+			setTimeout(load, 270);
+		}
+	};
+
+	previous.onclick = () => switchVideo(-1);
+	player.onended = next.onclick = () => switchVideo(1);
+
+	reel.onkeydown = (event) => {
+		if (event.target === player || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+		event.preventDefault();
+		switchVideo(event.key === "ArrowLeft" ? -1 : 1);
+	};
+
+	let start: Touch | undefined;
+
+	reel.ontouchstart = (event) => {
+		const touch = event.touches[0];
+		const ignore = event.touches[1] || (touch && event.target === player && player.controls && touch.clientY > player.getBoundingClientRect().bottom - 64);
+		start = ignore ? undefined : touch;
+	};
+
+	reel.ontouchend = (event) => {
+		const end = event.changedTouches[0];
+		if (!start || !end) return;
+
+		const delta = end.clientX - start.clientX;
+
+		if (Math.abs(delta) > Math.max(40, Math.abs(start.clientY - end.clientY) * 1.5)) {
+			event.preventDefault();
+			switchVideo(delta > 0 ? -1 : 1);
+		}
+	};
+
+	player.controls = reducedMotion.matches;
+	player.onpointerenter = () => { if (isDesktopGesture()) player.controls = true };
+	player.onpointerup = player.onfocus = () => { player.controls = true };
+	play.onclick = syncPlayback;
+
+	player.onplay = () => {
+		play.hidden = true;
+		pausedByController = false;
+	};
+
+	player.onplaying = player.onloadeddata = player.onerror = source.onerror = reveal;
 	document.addEventListener("visibilitychange", syncPlayback);
-	observer.observe(videoPlayer);
-	if (forceControls) videoPlayer.controls = true;
-	renderActiveVideo(false);
-}
 
-export function initializeProofWorkController(): void {
-	for (const carousel of document.querySelectorAll<HTMLElement>("[data-proof-work-carousel]")) {
-		initializeCarousel(carousel);
-	}
-}
+	let observer: IntersectionObserver;
+
+	const resize = new ResizeObserver(() => {
+		observer?.disconnect();
+
+		observer = new IntersectionObserver(([entry], current) => {
+			if (!entry || current !== observer) return;
+
+			visible = entry.intersectionRatio >= 0.25;
+			if (!visible && !reducedMotion.matches && (!player.paused || pausedByController)) player.controls = false;
+			syncPlayback();
+		}, {
+			threshold: 0.25,
+			rootMargin: `-${header.offsetHeight}px 0px -${footer.offsetHeight}px`,
+		});
+
+		observer.observe(player);
+	});
+
+	resize.observe(header, { box: "border-box" });
+	resize.observe(footer, { box: "border-box" });
+};

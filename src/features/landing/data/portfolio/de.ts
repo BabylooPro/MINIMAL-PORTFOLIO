@@ -1,93 +1,106 @@
 import { createLocalizedExperiences, type LocalizedExperienceContent } from "@/src/features/landing/data/portfolio/shared/experiences";
-import { sharedPortfolioDetails } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
+import { createLanguages } from "@/src/features/landing/data/portfolio/shared/languages";
+import {
+	createProfileTitles, experienceYears, publicLocation,
+	sharedPortfolioDetails, specialization,
+} from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/features/landing/data/portfolio/shared/skill-groups";
 
 import type { Portfolio } from "@/src/types/portfolio";
 
-const experienceContent = {
-	"muum-software-engineer": {
-		role: "Softwareentwickler",
-		employmentType: "Freiberuflich",
-		location: "Remote, vor Ort",
-		description: "Entwicklung einer Atemtrainings-App in Swift/SwiftUI für iOS und watchOS mit Apple Watch, Garmin, HealthKit sowie HR/HRV-Biofeedback in Echtzeit.",
-	},
-	"confidential-client-software-engineer": {
-		company: "Vertraulicher Kunde",
-		role: "Softwareentwickler",
-		employmentType: "Freiberuflich",
-		location: "Vollständig remote",
-		description: "Konzeption und Entwicklung einer verteilten Plattform für Kryptowährungsarbitrage mit C#, ASP.NET Core, MAUI, Docker, Grafana und Prometheus.",
-	},
-	"new-tells-studio-frontend-developer": {
-		role: "Frontend-Entwickler",
-		employmentType: "Freiberuflich",
-		location: "Vollständig remote",
-		description: "Entwicklung eines responsiven Next.js-Portfolios nach Figma mit Rive-Animationen für ein Motion-Design-Unternehmen.",
-	},
-	"max-remy-dev-founder": {
-		role: "Gründer",
-		location: "Schweiz - Vollständig remote",
-		description: "Führung eines Einzelunternehmens für freiberufliche IT-Dienstleistungen.",
-	},
-	"various-clients-freelance-developer": {
-		company: "Direktkunden und Agenturmandate",
-		role: "Selbstständiger Entwickler, Payrolling",
-		location: "Schweiz - Remote, vor Ort",
-		description: "Aufträge in Backend, Automatisierung, Web, Mobile und Spieleentwicklung für lokale Kunden und über eine Agentur vermittelte Mandate.",
-	},
-	"self-taught-junior-developer": {
-		company: "Eigene Projekte",
-		role: "Junior-Entwickler",
-		location: "Schweiz",
-		description: "Autodidaktischer Einstieg in die Informatik: Modding bestehender Spiele und Entwicklung eigener Spiele, Verstehen von PCs und Software, Entwicklung von Software und Beiträge zu Projekten.",
-	},
-	"self-taught-computing-beginnings": {
-		company: "Eigenes Lernen",
-		role: "Erste Schritte in der Informatik",
-		location: "Schweiz",
-		description: "Einstieg in die Informatik ab dem Alter von 8 Jahren: Erkundung von Windows, Hardware, Software und Spielen sowie erste technische Experimente, noch vor dem Programmieren.",
-	},
-} satisfies LocalizedExperienceContent;
-
-const skillGroupLabels = {
-	"programming-languages": "Programmiersprachen",
-	backend: "Backend",
-	frontend: "Frontend",
-	databases: "Datenbanken",
-	"devops-cloud": "DevOps & Cloud",
-	practices: "Praktiken",
-	platform: "Plattformen",
-} satisfies LocalizedSkillGroupLabels;
+const freelance = { noun: "Freiberufler", adjective: "Freiberuflicher" };
+const developer = `${specialization}-Entwickler`;
+const location = { ...publicLocation, canton: "Waadt", country: "Schweiz" };
 
 export const portfolioDe = {
 	...sharedPortfolioDetails,
-	role: "Softwareentwickler | Full-Stack-Entwickler | Bergsportler",
-	location: "Moudon, Waadt, Schweiz",
-	summary: "Ein Schweizer Taschenmesser-Entwickler mit 10 Jahren Erfahrung als Freiberufler.\nVollständig autodidaktisch, ohne formalen Abschluss.",
-	languages: [
-		{
-			label: "Französisch - Muttersprache (C2)",
-			capabilities: {
-				listening: "Hörverständnis",
-				speaking: "Fliessendes Sprechen",
-				writing: "Schreiben",
-			},
-		},
-		{
-			label: "Englisch - Mittelstufe (B1+)",
-			capabilities: {
-				listening: "Hörverständnis",
-				speaking: "Sprechen auf Mittelstufenniveau",
-				writing: "Schreiben",
-			},
-		},
-		{
-			label: "Deutsch - Anfänger (A1)",
-			capabilities: {
-				listening: "Hörverständnis",
-			},
-		},
-	],
-	experiences: createLocalizedExperiences(experienceContent),
-	skillGroups: createSkillGroups(skillGroupLabels),
+	jobTitle: `${specialization}-Softwareingenieur`,
+	sport: "Bergsportler",
+	roleAliases: `Softwareentwickler, ${developer}`,
+	location,
+	summary: `Ein Schweizer Taschenmesser der IT mit über ${experienceYears} Jahren Erfahrung.\n${freelance.noun} und Autodidakt, ohne formalen Abschluss.`,
+	meta: {
+		...createProfileTitles(developer, `in der ${location.country}`),
+		description: `${freelance.adjective} ${developer} mit Sitz im Kanton ${location.canton}, ${location.country}. Über ${experienceYears} Jahre Erfahrung in der Softwareentwicklung.`,
+		socialImageAlt: `Porträt von ${sharedPortfolioDetails.name} mit Schwimmbrille und erhobenem Daumen.`,
+	},
+	skillGroups: createSkillGroups(skillGroupLabels()),
+	languages: createLanguages({
+		french: { label: "Französisch", level: "Muttersprache" },
+		english: { label: "Englisch", level: "Mittelstufe" },
+		german: { label: "Deutsch", level: "Anfänger" },
+		capabilities: { listening: "Hören", reading: "Lesen", speaking: "Sprechen", writing: "Schreiben" },
+	}),
+	experiences: createLocalizedExperiences(experienceContent()),
 } satisfies Portfolio;
+
+function skillGroupLabels() {
+	return {
+		"programming-languages": "Sprachen",
+		backend: "Backend",
+		frontend: "Frontend",
+		"mobile-desktop": "Apps",
+		databases: "Daten & BaaS",
+		"ai-integration": "KI-Integration",
+		devops: "DevOps",
+		"cloud-network": "Cloud & Netz",
+		"game-development": "Spiele & 3D",
+		platform: "Plattformen",
+		"system-administration": "Server",
+		practices: "Methoden",
+		hermes: "Projektmanagementmethode",
+		terms: {
+			"LLM APIs": "LLM-APIs",
+			"Conversational AI": "Konversationelle KI",
+			"REST APIs": "REST-APIs",
+			"Agile/Scrum": "Agil/Scrum",
+			"Linux Server": "Linux-Server",
+			"Dedicated Servers": "Dedizierte Server",
+		},
+	} satisfies LocalizedSkillGroupLabels;
+}
+
+function experienceContent() {
+	return {
+		work: {
+			freelance: "Freiberuflich",
+			switzerland: "Schweiz",
+			hybrid: "Remote und vor Ort",
+			remote: "Vollständig remote",
+		},
+		"mihos-lead-engineer": {
+			role: "Technischer Leiter",
+			description: "Entwicklung einer KI-gestützten Plattform für Vertriebscoaching, die persönliche Kundengespräche transkribiert und Kundeneinwände in Rollenspiele umwandelt.",
+		},
+		"muum-software-engineer": {
+			role: "Software Engineer",
+			description: "Entwicklung einer Atemtrainings-App für iOS und watchOS mit Echtzeitüberwachung der Herzfrequenz (HR) und der Herzfrequenzvariabilität (HRV).",
+		},
+		"confidential-client-software-engineer": {
+			title: "Vertraulicher Kunde",
+			role: "Software Engineer",
+			description: "Konzeption und Entwicklung einer verteilten Plattform für Kryptowährungsarbitrage.",
+		},
+		"new-tells-studio-frontend-developer": {
+			role: "Frontend-Entwickler",
+			description: "Entwicklung eines responsiven Portfolios für ein Motion-Design-Studio mit Integration der Designvorlagen und Animationen.",
+		},
+		"max-remy-dev-founder": {
+			role: "Gründer",
+			description: "Gründung und Führung eines Einzelunternehmens für IT-Dienstleistungen und Softwareentwicklung.",
+		},
+		"various-clients-freelance-developer": {
+			title: "Selbstständiger Entwickler",
+			role: "Personalverleih",
+			description: "Entwicklung von Backend-Diensten, Automatisierungstools, Websites, mobilen Apps und Spielen für lokale Kunden, direkt oder über eine Agentur.",
+		},
+		"self-taught-junior-developer": {
+			title: "Modding und erste Projekte",
+			description: "Erlernen der Programmierung durch das Modding von Videospielen. Entwicklung eigener Spiele und Software sowie Mitarbeit an weiteren Projekten.",
+		},
+		"self-taught-computing-beginnings": {
+			title: "Erste Erfahrungen mit Informatik",
+			description: "Erste praktische Erfahrungen mit Windows, Spielen, Software und PC-Komponenten im Alter von acht Jahren.",
+		},
+	} satisfies LocalizedExperienceContent;
+}

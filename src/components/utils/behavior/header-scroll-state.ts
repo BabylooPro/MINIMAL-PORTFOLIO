@@ -1,15 +1,10 @@
-export function interpolate(from: number, to: number, progress: number): number {
-	return from + (to - from) * progress;
-}
+export const desktop = matchMedia("(min-width: 40rem)");
+export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-export function progressBetween(value: number, start: number, end: number): number {
-	return Math.min(Math.max((value - start) / (end - start), 0), 1);
-}
+export const header = document.querySelector("header") as HTMLElement;
+export const footer = document.querySelector("footer") as HTMLElement;
+export const profile = document.querySelector<HTMLElement>("#profile");
 
-export function smoothstep(progress: number): number {
-	return progress * progress * (3 - 2 * progress);
-}
-
-export function isDocumentAtBottom(): boolean {
-	return scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-}
+export const clamp = (value: number): number => {
+	return Math.min(Math.max(value, 0), 1);
+};

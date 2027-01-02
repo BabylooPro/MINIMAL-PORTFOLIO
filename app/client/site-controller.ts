@@ -1,17 +1,14 @@
-import { initializePopoverController } from "@/src/components/utils/behavior/popover-controller";
+import { initializeOverlays } from "@/src/components/utils/behavior/overlay";
 import { initializeScrollStateController } from "@/src/components/utils/behavior/scroll-state-controller";
-import { initializeTooltipController } from "@/src/components/utils/behavior/tooltip-controller";
-import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile-role-rotator";
 import { initializeProofWorkController } from "@/src/features/landing/utils/proof-work-controller";
-import { initializeThemeController } from "@/src/features/themes/theme-controller";
+import { initializeReadingHighlight } from "@/src/features/landing/utils/reading-highlight";
 
 for (const initialize of [
-	initializeThemeController,
 	initializeProofWorkController,
-	initializeMobileRoleRotator,
+	// RELEASE THE MODAL WIDTH BEFORE THE HEADER MEASURES A RESIZED VIEWPORT
+	initializeOverlays,
 	initializeScrollStateController,
-	initializeTooltipController,
-	initializePopoverController,
+	initializeReadingHighlight,
 ]) {
 	try {
 		initialize();

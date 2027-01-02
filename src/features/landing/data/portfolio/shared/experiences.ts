@@ -1,44 +1,58 @@
 import type { Experience } from "@/src/types/portfolio";
 
-type ExperienceMetadata = Omit<
-	Pick<Experience, "id" | "company" | "startDate" | "endDate" | "datePrecision">,
-	"company"
-> & {
-	company?: string;
+type WorkLabels = Record<"freelance" | "switzerland" | "hybrid" | "remote", string>;
+type ExperienceMetadata = Pick<Experience, "id" | "startDate" | "endDate" | "datePrecision" | "technologies"> & {
+	title?: string;
+	context?: readonly (keyof WorkLabels)[];
 };
-
-type LocalizedExperience = Pick<Experience, "role" | "employmentType" | "location" | "description">;
 
 const sharedExperiences = [
 	{
+		id: "mihos-lead-engineer",
+		title: "MIHOS",
+		context: ["freelance", "hybrid"],
+		technologies: ["Next.js (web)", "Expo (mobile)", "Tauri (desktop)"],
+		startDate: "2026-09",
+		endDate: null,
+		datePrecision: "month",
+	},
+	{
 		id: "muum-software-engineer",
-		company: "MUUM",
+		title: "MUUM",
+		context: ["freelance", "hybrid"],
+		technologies: ["Swift", "SwiftUI", "Apple Watch", "Garmin", "HealthKit"],
 		startDate: "2025-05",
 		endDate: null,
 		datePrecision: "month",
 	},
 	{
 		id: "confidential-client-software-engineer",
+		context: ["freelance", "remote"],
+		technologies: ["C#", "ASP.NET Core", ".NET MAUI", "Docker", "Grafana", "Prometheus"],
 		startDate: "2024-08",
 		endDate: "2025-03",
 		datePrecision: "month",
 	},
 	{
 		id: "new-tells-studio-frontend-developer",
-		company: "New Tells Studio",
+		title: "New Tells Studio",
+		context: ["freelance", "remote"],
+		technologies: ["Next.js", "Figma", "Rive"],
 		startDate: "2024-08",
 		endDate: "2024-12",
 		datePrecision: "month",
 	},
 	{
 		id: "max-remy-dev-founder",
-		company: "Max Remy Dev",
+		title: "Max Remy Dev",
+		context: ["switzerland", "remote"],
 		startDate: "2023-03",
 		endDate: null,
 		datePrecision: "month",
 	},
 	{
 		id: "various-clients-freelance-developer",
+		context: ["switzerland", "hybrid"],
 		startDate: "2017",
 		endDate: "2023",
 		datePrecision: "year",
@@ -57,21 +71,20 @@ const sharedExperiences = [
 	},
 ] as const satisfies readonly ExperienceMetadata[];
 
-export const firstPersonalExperienceId = "self-taught-junior-developer";
-
-type ExperienceId = (typeof sharedExperiences)[number]["id"];
-type LocalizedCompanyExperienceId = "confidential-client-software-engineer" | "various-clients-freelance-developer" | "self-taught-junior-developer" | "self-taught-computing-beginnings";
-
-export type LocalizedExperienceContent = {
-	[Id in ExperienceId]: LocalizedExperience & (Id extends LocalizedCompanyExperienceId ? Pick<Experience, "company"> : { company?: never });
+export type LocalizedExperienceContent = { work: WorkLabels } & {
+	[Entry in (typeof sharedExperiences)[number] as Entry["id"]]: {
+		description: string;
+	} & (Entry extends { title: string } ? { title?: never } : { title: string })
+		& (Entry extends { context: readonly string[] } ? { role: string } : { role?: never });
 };
 
 export function createLocalizedExperiences(content: LocalizedExperienceContent): Experience[] {
-	return sharedExperiences.map((experience) => {
-		const localizedExperience = content[experience.id];
-		const sharedCompany = "company" in experience ? experience.company : undefined;
-		const company = localizedExperience.company ?? sharedCompany;
-		if (!company) throw new Error(`Missing company for ${experience.id}.`);
-		return { ...experience, ...localizedExperience, company };
+	return sharedExperiences.map((entry) => {
+		const localized = content[entry.id];
+		const { context, ...experience }: ExperienceMetadata = entry;
+		const title = experience.title ?? localized.title;
+		if (!title) throw new Error(`Missing title for ${experience.id}.`);
+
+		return { ...experience, ...localized, title, ...(context ? { context: context.map((key) => content.work[key]) } : {}) };
 	});
 }

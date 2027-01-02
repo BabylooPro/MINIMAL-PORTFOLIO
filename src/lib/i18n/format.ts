@@ -1,5 +1,4 @@
-import type { Locale } from "@/src/lib/i18n/config";
-import { localeConfigs } from "@/src/lib/i18n/config";
+import { type Locale, localeConfigs } from "@/src/lib/i18n/config";
 import type { DatePrecision } from "@/src/types/portfolio";
 
 function parsePortfolioDate(value: string): Date {
@@ -17,18 +16,18 @@ function capitalizeFrenchDate(value: string): string {
 	return value.replace(/^./u, (firstCharacter) => firstCharacter.toLocaleUpperCase("fr-CH"));
 }
 
-export function formatPortfolioDate(locale: Locale, value: string, precision: DatePrecision): string {
+export function formatPortfolioDate(locale: Locale, value: string, precision: DatePrecision, month: "short" | "long" = "short"): string {
 	const formatter = new Intl.DateTimeFormat(
 		localeConfigs[locale].intlLocale,
-		precision === "year" ? { year: "numeric", timeZone: "UTC" } : { month: "short", year: "numeric", timeZone: "UTC" },
+		precision === "year" ? { year: "numeric", timeZone: "UTC" } : { month, year: "numeric", timeZone: "UTC" },
 	);
 
-	const formattedDate = formatter.format(parsePortfolioDate(value));
-	return locale === "fr" ? capitalizeFrenchDate(formattedDate) : formattedDate;
+	return formatter.format(parsePortfolioDate(value));
 }
 
 export function formatSideProjectDate(locale: Locale, value: string): string {
-	return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value));
+	const formattedDate = formatPortfolioDate(locale, new Date(value).toISOString().slice(0, 7), "month");
+	return locale === "fr" ? capitalizeFrenchDate(formattedDate) : formattedDate;
 }
 
 export function isValidPortfolioDate(value: string, precision: DatePrecision): boolean {

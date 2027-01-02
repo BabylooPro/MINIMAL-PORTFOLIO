@@ -23,36 +23,60 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 	const legalLinks = legalPageIds.map((page) => ({ page, label: footer[page] }));
 
 	return (
-		<footer className="group/footer fixed inset-x-0 bottom-0 z-40 bg-(--background-color) pb-[env(safe-area-inset-bottom)] text-sm text-(--muted-color)" data-page-footer>
-			<a
-				aria-label={footer.backToTop}
-				className="absolute bottom-full left-1/2 z-50 mb-2 flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-(--border-color) bg-(--background-color) text-(--foreground-color) shadow-sm transition-[background-color,color,transform] hover:bg-(--foreground-color) hover:text-(--background-color) focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2"
-				href="#top"
-				data-back-to-top
-				title={footer.backToTop}
-			>
-				<ArrowUpIcon />
-			</a>
-
+		<footer
+			className={[
+				// POSITION
+				"sticky bottom-0 z-40 print:static",
+				// BACKGROUND AND SAFE AREA
+				"bg-(--background-color) pb-[env(safe-area-inset-bottom)]",
+				// TYPOGRAPHY
+				"text-sm text-(--muted-color)",
+			].join(" ")}
+			data-page-footer
+		>
 			<Container>
-				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-(--border-color) py-3 sm:py-3 sm:transition-[padding] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:py-6">
-					<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+				<div
+					className={[
+						// GRID
+						"grid grid-cols-[auto_1fr_auto] items-center max-[23rem]:grid-cols-[1fr_auto] max-[23rem]:grid-rows-[minmax(2.5rem,auto)_minmax(2.75rem,auto)]",
+						// BORDER AND SPACING
+						"border-t border-(--muted-color) py-3 max-[23rem]:py-0",
+						// DESKTOP SPACING
+						"sm:grid-rows-[minmax(2.25rem,auto)] sm:py-1.5",
+					].join(" ")}
+				>
+					<div
+						className={[
+							// FOOTER ACTIONS
+							"flex flex-col items-start gap-x-4 gap-y-1 sm:flex-row sm:items-center max-[23rem]:contents",
+							// CLIP LEADING DIVIDERS WHILE KEEPING FOCUS OUTLINES VISIBLE
+							"-mx-1.5 overflow-x-clip px-1.5",
+						].join(" ")}
+					>
 						<Tooltip
 							id="footer-version"
 							trigger={<>© {year} {company}</>}
-							triggerClassName="text-xs sm:transition-[font-size] sm:duration-150 sm:ease-[ease] sm:group-data-expanded/footer:text-sm"
+							triggerClassName="hover:text-(--foreground-color) max-sm:after:absolute max-sm:after:-inset-x-1 max-sm:after:-top-2 max-sm:after:-bottom-0.5"
 							triggerLabel={footer.version}
 						>
 							<p>v{version} ({build})</p>
 						</Tooltip>
 
-						<nav aria-label={footer.navigationLabel}>
-							<ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+						<nav aria-label={footer.navigationLabel} className="max-[23rem]:-mt-1.5 max-[23rem]:overflow-y-clip max-[23rem]:pt-1.5">
+							<ul className="flex flex-wrap items-center gap-x-4 gap-y-1 max-[23rem]:min-h-11">
 								{legalLinks.map(({ label, page }) => (
-									<li key={page}>
+									<li className="relative flex items-center max-sm:first:*:first:hidden" key={page}>
+										<span aria-hidden="true" className="absolute -left-2 h-3 w-0.5 -translate-x-1/2 bg-(--border-color)" />
+
 										<a
 											aria-current={currentPage === page ? "page" : undefined}
-											className="not-aria-[current=page]:hover:text-(--foreground-color) aria-[current=page]:text-(--body-color)"
+											className={[
+												// TOUCH TARGET
+												"max-sm:after:absolute max-sm:after:-inset-x-1 max-sm:after:-top-0.5 max-sm:after:-bottom-2",
+												// LINK STATES
+												"not-aria-[current=page]:hover:text-(--foreground-color)",
+												"aria-[current=page]:text-(--body-color)",
+											].join(" ")}
 											href={getLegalPagePath(currentLocale, page)}
 										>
 											{label}
@@ -63,7 +87,28 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 						</nav>
 					</div>
 
-					<ThemeSwitcher theme={theme} />
+					<a
+						aria-label={footer.backToTop}
+						className={[
+							// BACK TO TOP BUTTON
+							"justify-self-center",
+							"flex size-11 items-center justify-center sm:size-9",
+							"text-(--foreground-color)",
+							// HOVER AND FOCUS
+							"hover:bg-(--foreground-color) hover:text-(--background-color)",
+							"focus-visible:bg-(--foreground-color) focus-visible:text-(--background-color)",
+						].join(" ")}
+						href="#top"
+						id="back"
+						data-back-to-top
+						title={footer.backToTop}
+					>
+						<ArrowUpIcon />
+					</a>
+
+					<div className="col-start-3 row-start-1 max-[23rem]:col-start-2">
+						<ThemeSwitcher theme={theme} />
+					</div>
 				</div>
 			</Container>
 		</footer>

@@ -8,7 +8,7 @@ import { isExternalHttpLink } from "@/src/utils/isExternalHttpLink";
 export function createStructuredData(locale: Locale, dictionary: Dictionary, pageUrl = localeConfigs[locale].absoluteUrl): object {
 	const email = dictionary.portfolio.links.find((link) => link.href.startsWith("mailto:"));
 	const telephone = dictionary.portfolio.links.find((link) => link.href.startsWith("tel:"));
-	const jobTitle = dictionary.portfolio.role.split("|")[0]?.trim() ?? dictionary.portfolio.role;
+	const { jobTitle, location, meta } = dictionary.portfolio;
 
 	const image = {
 		"@type": "ImageObject",
@@ -17,7 +17,7 @@ export function createStructuredData(locale: Locale, dictionary: Dictionary, pag
 		encodingFormat: socialImage.type,
 		width: socialImage.width,
 		height: socialImage.height,
-		caption: dictionary.messages.meta.socialImageAlt,
+		caption: meta.socialImageAlt,
 	};
 
 	return {
@@ -25,8 +25,8 @@ export function createStructuredData(locale: Locale, dictionary: Dictionary, pag
 		"@type": "ProfilePage",
 		url: pageUrl,
 		inLanguage: localeConfigs[locale].htmlLang,
-		name: dictionary.messages.meta.title,
-		description: dictionary.messages.meta.description,
+		name: meta.title,
+		description: meta.description,
 		primaryImageOfPage: image,
 		mainEntity: {
 			"@type": "Person",
@@ -38,9 +38,9 @@ export function createStructuredData(locale: Locale, dictionary: Dictionary, pag
 			...(telephone ? { telephone: telephone.href.replace("tel:", "") } : {}),
 			address: {
 				"@type": "PostalAddress",
-				addressLocality: "Moudon",
-				addressRegion: "Vaud",
-				addressCountry: "CH",
+				addressLocality: location.city,
+				addressRegion: location.canton,
+				addressCountry: location.countryCode,
 			},
 			sameAs: dictionary.portfolio.links
 				.filter((link) => isExternalHttpLink(link.href))

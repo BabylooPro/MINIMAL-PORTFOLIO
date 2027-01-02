@@ -20,18 +20,22 @@ export function LegalNoticeSection({ content, email }: Readonly<LegalNoticeSecti
 						label={content.businessInformation.legalFormLabel}
 						value={content.businessInformation.legalFormValue}
 					/>
+
 					<LegalInformationItem
 						label={content.businessInformation.ownerLabel}
 						value={content.businessInformation.ownerValue}
 					/>
+
 					<LegalInformationItem
 						label={content.businessInformation.addressLabel}
 						value={content.businessInformation.addressValue}
 					/>
+
 					<LegalInformationItem
 						label={content.businessInformation.uidLabel}
 						value={content.businessInformation.uidValue}
 					/>
+
 					<LegalInformationItem
 						label={content.businessInformation.commercialRegisterLabel}
 						href={legalNoticeUrls.commercialRegister}
@@ -47,7 +51,13 @@ export function LegalNoticeSection({ content, email }: Readonly<LegalNoticeSecti
 			<LegalSection description={content.responsibilityDescription} id="legal-responsibility-title" title={content.responsibilityTitle} />
 
 			<LegalSection description={content.intellectualPropertyDescription} id="legal-intellectual-property-title" title={content.intellectualPropertyTitle}>
-				<ExternalLink className="mt-1 inline-flex underline underline-offset-2" href={legalNoticeUrls.sourceRepositoryLicense}>
+				<ExternalLink
+					className={[
+						"mt-1 inline-flex",
+						"underline underline-offset-2",
+					].join(" ")}
+					href={legalNoticeUrls.sourceRepositoryLicense}
+				>
 					{content.sourceCodeLicenseLabel}
 				</ExternalLink>
 			</LegalSection>
@@ -60,13 +70,13 @@ export function LegalNoticeSection({ content, email }: Readonly<LegalNoticeSecti
 function LegalInformationItem({ href, label, value }: Readonly<{ href?: string; label: string; value: string }>) {
 	return (
 		<div>
-			<dt className="font-medium text-(--foreground-color)">
+			<dt className="font-semibold text-(--foreground-color)">
 				{label}
 			</dt>
 
 			<dd>
 				{href ? (
-					<ExternalLink className="underline underline-offset-2" href={href}>{value}</ExternalLink>
+					<ExternalLink className="inline-flex underline underline-offset-2" href={href}>{value}</ExternalLink>
 				) : (
 					value
 				)}

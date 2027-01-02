@@ -27,11 +27,11 @@ export function NotFoundPage({ dictionary, locale }: Readonly<NotFoundPageProps>
 					<a
 						className={[
 							// BASE
-							"mt-6 inline-flex rounded-md px-4 py-2 border border-(--border-color) bg-(--background-color)",
+							"mt-6 inline-flex px-4 py-2 border border-(--border-color) bg-(--background-color)",
 							// TYPOGRAPHY
 							"text-sm font-medium text-(--foreground-color)",
 							// EFFECTS
-							"transition-[background-color,color,transform] hover:bg-(--foreground-color) hover:text-(--background-color) active:translate-y-px",
+							"transition-[transform] hover:bg-(--foreground-color) hover:text-(--background-color) active:translate-y-px",
 							// FOCUS
 							"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 						].join(" ")}

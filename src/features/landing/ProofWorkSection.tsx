@@ -1,6 +1,6 @@
 import { InfoIcon } from "@/src/components/icons/InfoIcon";
 import { Popover } from "@/src/components/ui/Popover";
-import { Section, SectionHeading } from "@/src/components/ui/Section";
+import { Section } from "@/src/components/ui/Section";
 
 import type { Locale } from "@/src/lib/i18n/config";
 import type { Messages } from "@/src/lib/i18n/messages/types";
@@ -45,170 +45,221 @@ const videos = [
 	preview: string;
 }[];
 
-type Video = (typeof videos)[number];
+const cardClass = [
+	// CARD SIZE
+	"relative aspect-square w-(--size)",
+	// MOVE THE CENTER INWARD BY HALF THE EXTRA WIDTH TO KEEP THE OUTER EDGE FIXED
+	"[--slide:0] [--growth:calc(var(--scale)*var(--preview-zoom)*.1)]",
+	"[--x:calc(var(--size)*var(--slide)*(1-var(--growth))/2)]",
+	"[--shrink:calc(abs(var(--slide))*(1-var(--scale)-var(--growth)))]",
+].join(" ");
 
-type VideoPreviewButtonProps = {
-	direction: "previous" | "next";
-	label: string;
-	positionClassName: "left-0" | "right-0";
-	video: Video;
-};
+const transformClass = "transform-[translateX(var(--x))_scale(calc(1-var(--shrink)))]";
 
-function VideoPreviewButton({ direction, label, positionClassName, video }: Readonly<VideoPreviewButtonProps>) {
+const previewBorderClass = [
+	// TRANSLATE FROM A FIXED ORIGIN TO AVOID LAYOUT SHIFTS WITHOUT SCALING THE STROKE
+	"after:absolute after:inset-0 after:[--y:calc(var(--size)*var(--shrink)/2)]",
+	"after:size-[calc(var(--size)-2*var(--y))] after:transform-[translate(calc(var(--y)+var(--x)),var(--y))]",
+	"after:[box-shadow:inset_0_0_0_1px]",
+].join(" ");
+
+const overlayClass = "absolute inset-0 m-auto grid place-items-center text-white";
+
+function VideoPreview({ position, src }: Readonly<{ position: "previous" | "center" | "next" | ""; src?: string | undefined }>) {
+	return (
+		<picture
+			className={[
+				// PREVIEW CARD
+				cardClass,
+				previewBorderClass,
+				// SIDE PREVIEWS
+				"has-data-[proof-work-preview=previous]:[--slide:-1] has-data-[proof-work-preview=next]:[--slide:1]",
+				"has-data-[proof-work-preview=previous]:[--highlight:var(--previous,0)] has-data-[proof-work-preview=next]:[--highlight:var(--next,0)]",
+				"has-[[data-proof-work-preview=previous],[data-proof-work-preview=next]]:text-(--edge-color)",
+				// TRANSITION
+				"motion-safe:[--preview-zoom:var(--highlight,0)] motion-safe:[transition:var(--motion),--preview-zoom_.2s_ease-out]",
+				// POINTER EVENTS AND LAYERING
+				"pointer-events-none text-(--border-color) has-data-[proof-work-preview=center]:z-1 has-data-[proof-work-preview='']:opacity-0",
+			].join(" ")}
+		>
+			<img
+				alt=""
+				className={[
+					// IMAGE TRANSFORM AND SURFACE
+					transformClass,
+					"size-full border border-transparent object-cover",
+					// SIDE PREVIEW FILTER AND TRANSITION
+					"motion-safe:[transition:filter_.27s]",
+					"[[data-proof-work-preview=previous],[data-proof-work-preview=next]]:filter-[grayscale(calc(1-var(--highlight)*.25))_brightness(calc(.8+var(--highlight)*.14))]",
+				].join(" ")}
+				data-proof-work-preview={position}
+				loading="lazy"
+				src={src}
+			/>
+		</picture>
+	);
+}
+
+function VideoPreviewButton({ direction, label }: Readonly<{ direction: "previous" | "next"; label: string }>) {
 	return (
 		<button
 			aria-label={label}
 			className={[
-				// PREVIEW CARD LAYOUT
-				"absolute top-1/2 z-0 aspect-square w-[min(42vw,12rem,45svh)] -translate-y-1/2 overflow-hidden sm:w-[min(52vw,15rem,45svh)]",
-				// PREVIEW CARD SURFACE
-				"rounded-lg border border-(--border-color) bg-black p-0",
-				// POINTER AND KEYBOARD FEEDBACK
-				"cursor-pointer opacity-70 transition-[opacity,scale] hover:scale-[1.1] hover:opacity-100",
-				"focus-visible:scale-[1.1] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:-outline-offset-2",
-				// SCALE TOWARD THE ACTIVE CARD
-				direction === "previous" ? "origin-left" : "origin-right",
-				// POSITION PARAMS CHOOSE
-				positionClassName,
+				// BUTTON HIT AREA
+				"z-11 flex h-(--side) w-[calc(var(--side)/2)] items-center p-1",
+				// ARROW ALIGNMENT
+				direction === "next" ? "justify-self-end justify-end" : "justify-self-start",
 			].join(" ")}
 			data-proof-work-direction={direction}
 			type="button"
 		>
-			<img
-				alt=""
-				className="size-full object-cover grayscale"
-				data-proof-work-preview={direction}
-				loading="lazy"
-				src={video.preview}
-			/>
-
-			<span
-				aria-hidden="true"
-				className={[
-					"pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-3xl font-bold text-white drop-shadow",
-					direction === "previous" ? "left-2" : "right-2"
-				].join(" ")}
-			>
-				{direction === "previous" ? "‹" : "›"}
-			</span>
+			<svg aria-hidden="true" className={direction === "next" ? "rotate-180" : undefined} fill="none" viewBox="0 0 24 24" width="28">
+				<path d="M16 4 8 12l8 8" stroke="black" strokeOpacity="0.7" strokeWidth="4" />
+				<path d="M16 4 8 12l8 8" stroke="white" strokeWidth="2.25" />
+			</svg>
 		</button>
 	);
 }
 
-function formatVideoCounter(template: string, current: number, total: number): string {
-	return template.replace("{current}", String(current)).replace("{total}", String(total));
-}
-
 export function ProofWorkSection({ content, links, locale, title }: Readonly<ProofWorkSectionProps>) {
-	const activeVideo = videos[0];
-	const previousVideo = videos.at(-1);
-	const nextVideo = videos[1];
+	const total = String(videos.length);
 
-	if (!activeVideo || !previousVideo || !nextVideo) return null;
+	const clips = videos.map((video, index) => {
+		const current = String(index + 1);
+
+		return {
+			...video,
+			label: `${content.video} ${current}`,
+			counter: `${current.padStart(2, "0")}/${total.padStart(2, "0")}`,
+			description: content.videoCounterTemplate.replace("{current}", current).replace("{total}", total),
+		};
+	});
+
+	const activeVideo = clips[0];
+	if (!activeVideo) return null;
 
 	return (
 		<Section
-			className="no-print"
+			className={[
+				"@container print:hidden",
+				// PLAYER AND COUNTER SPACING
+				"[--spacing-y:clamp(0.25rem,50svh-25.75rem,0.75rem)] sm:[--spacing-y:clamp(0.25rem,50svh-25.875rem,0.75rem)]",
+			].join(" ")}
 			data-proof-work-carousel
-			data-counter-template={content.videoCounterTemplate}
-			data-video-label={content.video}
-			data-videos={JSON.stringify(videos)}
+			data-videos={JSON.stringify(clips)}
+			highlight="items"
 			labelledBy="proof-work-title"
-		>
-			<div
-				className={[
-					"relative flex items-center gap-1",
-					"after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-(--muted-color)"
-				].join(" ")}
-			>
-				<SectionHeading bordered={false} id="proof-work-title">
-					{title}
-				</SectionHeading>
-
+			title={title}
+			headingAction={
 				<Popover id="proof-work" label={content.tooltipLabel} locale={locale} trigger={<InfoIcon />}>
 					<p className="whitespace-pre-line">{renderTextWithPortfolioLinks(content.description, links)}</p>
-					<p className="mt-2 text-(--muted-color) italic">{content.postscript}</p>
+					<p className="mt-1 text-(--muted-color) italic">{content.postscript}</p>
 				</Popover>
-			</div>
+			}
+		>
+			<p className="readable mt-2 w-fit before:w-[calc(100cqw+3rem)]">{content.summary}</p>
 
-			<p className="mt-2 text-sm leading-5">
-				{content.summary}
-			</p>
+			<div
+				className={[
+					// LAYOUT AND TOUCH GESTURES
+					"reel mt-(--spacing-y) grid isolate place-items-center overflow-x-clip [touch-action:pan-y_pinch-zoom] *:[grid-area:1/1]",
+					// THE 38REM DESKTOP COLUMN FITS A 22REM PLAYER AND A 16REM PREVIEW
+					"[--scale:.75] sm:[--scale:calc(16/22)]",
+					// TWO EXPOSED HALF-PREVIEWS SHARE THE WIDTH OF ONE SIDE CARD
+					"[--size:calc(100cqw/(1+var(--scale)))] [--side:calc(100cqw-var(--size))]",
+					// ROUND UP TO PREVENT MOBILE FOOTER SHIFTS
+					"max-sm:min-h-[round(up,var(--size),1px)]",
+					// TRANSITION
+					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
+					// SIDE PREVIEW BORDER
+					"[--edge-color:color-mix(in_srgb,var(--border-color)_55%,var(--background-color))]",
+					// SIDE PREVIEW HOVER AND FOCUS
+					"hover:has-[>button:first-child:hover]:[--previous:1] hover:has-[>button:first-child:hover]:[--next:0]",
+					"hover:has-[>button:last-child:hover]:[--next:1] hover:has-[>button:last-child:hover]:[--previous:0]",
+					"has-[>button:first-child:focus-visible]:[--previous:1] has-[>button:last-child:focus-visible]:[--next:1]",
+					// FOCUS
+					"**:focus-visible:[outline:2px_solid_white] **:focus-visible:-outline-offset-3",
+				].join(" ")}
+			>
+				<VideoPreviewButton direction="previous" label={content.previousVideo} />
+				<VideoPreview position="previous" src={videos.at(-1)?.preview} />
+				<VideoPreview position="center" src={activeVideo.preview} />
+				<VideoPreview position="next" src={videos[1].preview} />
+				<VideoPreview position="" />
 
-			<div className="mt-3">
-				<div className="relative mx-auto h-[min(56vw,17rem,60svh)] w-full max-w-2xl sm:h-[min(72vw,22rem,60svh)]">
-					<VideoPreviewButton
-						direction="previous"
-						label={content.previousVideo}
-						positionClassName="left-0"
-						video={previousVideo}
-					/>
+				<div
+					className={[
+						// ACTIVE CARD
+						cardClass,
+						transformClass,
+						// SIDE PREVIEW POSITION
+						"data-[proof-work-preview=previous]:[--slide:-1] data-[proof-work-preview=next]:[--slide:1]",
+						// SIDE PREVIEW APPEARANCE
+						"data-proof-work-preview:text-(--edge-color) data-proof-work-preview:filter-[grayscale(1)_brightness(.8)]",
+						// TRANSITION
+						"motion-safe:data-proof-work-preview:[transition:var(--motion)]",
+						// PLAYER BORDER
+						"z-10 overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:z-1 after:border after:border-(--border-color)",
+						// PLAYER VISIBILITY DURING TRANSITION
+						"data-proof-work-preview:pointer-events-none data-proof-work-preview:opacity-0 data-proof-work-preview:[clip-path:inset(1px)]",
+						"data-proof-work-preview:after:content-none",
+					].join(" ")}
+					data-proof-work-active-card
+				>
+					<video
+						aria-label={activeVideo.label}
+						className={[
+							// INLINE PLAYER
+							"size-full object-cover scheme-dark",
+							// FULLSCREEN PLAYER
+							"[:fullscreen,:-webkit-full-screen]:object-contain",
+							// LOADING STATE
+							"has-[+[data-proof-work-transition-loader]:not([hidden])]:opacity-0",
+						].join(" ")}
+						data-proof-work-player
+						muted
+						playsInline
+						poster={activeVideo.preview}
+						preload="none"
+						tabIndex={0}
+					>
+						<source src={activeVideo.source} type="video/mp4" />
+					</video>
 
 					<div
+						aria-hidden="true"
 						className={[
-							// CENTERED ACTIVE CARD
-							"absolute left-1/2 top-1/2 z-10 w-[min(56vw,17rem,60svh)] -translate-x-1/2 -translate-y-1/2 sm:w-[min(72vw,22rem,60svh)]",
-							// CARD SURFACE
-							"relative aspect-square rounded-lg border border-transparent",
-							"after:pointer-events-none after:absolute after:-inset-px after:z-10 after:rounded-[inherit] after:border after:border-(--border-color)",
+							// LOADING OVERLAY
+							`${overlayClass} pointer-events-none`,
+							// DELAYED FADE
+							"motion-safe:[transition:opacity_.1s_.2s] motion-safe:starting:opacity-0",
 						].join(" ")}
-						data-proof-work-active-card
+						data-proof-work-transition-loader
+						hidden
 					>
-						<div className="absolute -inset-px overflow-hidden rounded-lg bg-black">
-							<img
-								alt=""
-								aria-hidden="true"
-								className="pointer-events-none absolute inset-0 z-10 size-full object-cover"
-								data-proof-work-transition-preview
-								hidden
-								src={activeVideo.preview}
-							/>
-
-							<div
-								aria-hidden="true"
-								className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
-								data-proof-work-transition-loader
-								hidden
-							>
-								<span className="size-20 animate-spin rounded-full border-[3px] border-white border-t-transparent motion-reduce:animate-none" />
-							</div>
-
-							<video
-								aria-label={`${content.video} 1`}
-								className={[
-									// NATIVE PLAYER UI
-									"scheme-dark",
-									// DEFAULT INLINE PLAYER
-									"block aspect-square w-full object-cover",
-									"data-[loading=true]:opacity-0",
-									// FULLSCREEN PLAYER
-									"[&:fullscreen]:aspect-auto [&:fullscreen]:object-contain",
-									"[&:-webkit-full-screen]:aspect-auto [&:-webkit-full-screen]:object-contain",
-								].join(" ")}
-								data-proof-work-player
-								muted
-								playsInline
-								poster={activeVideo.preview}
-								preload="none" // NOTE: THE POSTER ALREADY PAINTS THE FIRST FRAME, SO NOTHING IS FETCHED BEFORE PLAYBACK
-								tabIndex={0}
-							>
-								<source src={activeVideo.source} type="video/mp4" />
-							</video>
-						</div>
+						<span
+							className={[
+								"size-20 animate-spin rounded-full",
+								"border-[3px] border-white border-t-transparent",
+								"motion-reduce:animate-none",
+							].join(" ")}
+						/>
 					</div>
 
-					<VideoPreviewButton
-						direction="next"
-						label={content.nextVideo}
-						positionClassName="right-0"
-						video={nextVideo}
-					/>
+					<button aria-label={content.play} className={`${overlayClass} size-12 bg-black/60`} hidden type="button">
+						<svg aria-hidden="true" width="20" viewBox="0 0 20 20" fill="currentColor">
+							<path d="M4 2v16l13-8z" />
+						</svg>
+					</button>
 				</div>
 
-				<p aria-live="polite" className="mt-3 text-center text-sm text-(--muted-color)" data-proof-work-counter>
-					{formatVideoCounter(content.videoCounterTemplate, 1, videos.length)}
-				</p>
+				<VideoPreviewButton direction="next" label={content.nextVideo} />
 			</div>
+
+			<p aria-live="polite" aria-atomic="true" className="mt-(--spacing-y) text-center text-sm text-(--muted-color) [font-variant-numeric:tabular-nums]">
+				<span aria-hidden="true" data-proof-work-counter>{activeVideo.counter}</span>
+				<span className="sr-only">{activeVideo.description}</span>
+			</p>
 		</Section>
 	);
 }

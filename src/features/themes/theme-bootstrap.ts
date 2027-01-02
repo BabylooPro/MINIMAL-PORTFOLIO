@@ -1,24 +1,40 @@
 (() => {
-	const root = document.documentElement;
-
-	let preference = "system";
+	const root = document.documentElement.dataset;
+	const system = matchMedia("(prefers-color-scheme: dark)");
+	const systemTheme = () => system.matches ? "dark" : "light";
+	const key = "theme-preference";
 
 	try {
-		const storedPreference = localStorage.getItem("theme-preference");
-		if (storedPreference === "light" || storedPreference === "dark" || storedPreference === "system") preference = storedPreference;
-	} catch {
-		// DEFAULT TO SYSTEM
+		const saved = localStorage[key];
+		if (saved === "light" || saved === "dark") root.theme = saved;
+	} catch {}
+
+	function sync() {
+		const theme = root.theme ?? systemTheme();
+		root.themePreference = root.theme ?? "system";
+		document.querySelector("[data-theme-color]")?.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
+
+		for (const button of document.querySelectorAll("button")) {
+			const preference = button.dataset.themePreference;
+			if (!preference) continue;
+
+			button.ariaPressed = String(preference === theme);
+
+			button.onclick ??= () => {
+				if (preference === systemTheme()) delete root.theme;
+				else root.theme = preference;
+
+				try {
+					if (root.theme) localStorage[key] = preference;
+					else delete localStorage[key];
+				} catch {}
+
+				sync();
+			};
+		}
 	}
 
-	if (preference === "system") {
-		delete root.dataset.theme;
-	} else {
-		root.dataset.theme = preference;
-	}
-
-	root.dataset.themePreference = preference;
-
-	const isDark = preference === "dark" || (preference === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-
-	document.querySelector("meta[data-theme-color]")?.setAttribute("content", isDark ? "#000000" : "#ffffff");
+	sync();
+	system.onchange = sync;
+	document.addEventListener("DOMContentLoaded", sync);
 })();

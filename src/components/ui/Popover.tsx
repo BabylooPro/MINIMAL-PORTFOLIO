@@ -13,13 +13,18 @@ type PopoverProps = {
 
 export function Popover({ children, id, label, locale, trigger }: Readonly<PopoverProps>) {
 	return (
-		<div data-popover className="relative flex [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:static">
+		<div data-popover className="flex">
 			<button
 				aria-controls={id}
 				aria-expanded="false"
 				aria-label={label}
 				className={[
-					"flex size-6 items-center justify-center rounded-full text-(--muted-color) hover:text-(--foreground-color)",
+					// BASE
+					"relative flex size-6 items-center justify-center after:absolute after:-inset-y-1 after:-inset-x-1 text-(--muted-color)",
+					// KEEP RESTORED FOCUS ABOVE THE FOOTER IN WEBKIT
+					"sm:scroll-mb-13!",
+					// HOVER AND FOCUS
+					"hover:text-(--foreground-color)",
 					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 				].join(" ")}
 				data-popover-trigger
@@ -28,36 +33,32 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				{trigger}
 			</button>
 
-			<div
-				className="fixed inset-0 z-20 backdrop-blur-sm [@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden"
-				data-popover-backdrop
-				hidden
-			/>
+			<div className="fixed inset-0 z-20 hidden [backdrop-filter:blur(8px)] has-[+:modal]:block" data-popover-backdrop />
 
-			<div
+			<dialog
+				aria-labelledby={`${id}-title`}
 				className={[
-					// BASE STYLING
-					"fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
-					"rounded-md border border-(--border-color) bg-(--background-color) p-3 text-sm leading-5 text-(--body-color) shadow-lg",
-					// DESKTOP/HOVER+POINTER OVERRIDES
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:absolute",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:top-full",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:z-30",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:mt-2",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:max-h-none",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:max-w-96",
-					"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:translate-y-0",
+					// PLACEMENT
+					"absolute left-1/2 top-[calc(100%+0.5rem)] z-50 m-0 w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto",
+					"data-[side=down]:z-30 data-[side=up]:top-auto data-[side=up]:bottom-[calc(100%+0.5rem)]",
+					// MODAL LAYOUT
+					"[:modal]:fixed [:modal]:top-1/2 [:modal]:bottom-auto [:modal]:z-50 [:modal]:-translate-y-1/2 max-h-[calc(100dvh-2rem)] backdrop:bg-transparent",
+					// SURFACE AND TYPOGRAPHY
+					"border border-(--border-color) bg-(--background-color) text-sm leading-5 text-(--body-color) [box-shadow:var(--shadow-lg)]",
 				].join(" ")}
 				data-popover-panel
-				hidden
 				id={id}
 			>
 				<button
 					aria-label={getDictionary(locale).messages.labels.close}
 					className={[
-						"absolute right-2 top-2 flex size-6 items-center justify-center rounded-sm text-lg leading-none text-(--muted-color)",
-						"[@media(min-width:40rem)_and_(hover:hover)_and_(pointer:fine)]:hidden",
-						"hover:text-(--foreground-color) focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
+						// BASE
+						"absolute right-2 top-2 after:absolute after:-inset-2 flex size-6 items-center justify-center text-lg leading-none text-(--muted-color)",
+						// MODAL ONLY
+						"[dialog:not(:modal)_&]:hidden",
+						// HOVER AND FOCUS
+						"hover:text-(--foreground-color)",
+						"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 					].join(" ")}
 					data-popover-close
 					type="button"
@@ -65,10 +66,10 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 					<span aria-hidden="true">×</span>
 				</button>
 
-				<div className="pr-8">
+				<div className="p-3 [dialog:modal_&]:pr-11">
 					{children}
 				</div>
-			</div>
-		</div >
+			</dialog>
+		</div>
 	);
 }

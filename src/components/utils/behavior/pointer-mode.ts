@@ -1,18 +1,10 @@
-const desktopPointerMediaQuery = matchMedia("(min-width: 40rem) and (hover: hover) and (pointer: fine)");
+export const desktopPointer = matchMedia("(min-width: 40rem) and (hover) and (pointer:fine)");
 
-let isTouchGesture = false;
+let isNonTouchGesture = true;
 
-addEventListener("pointerover", (event) => { isTouchGesture = event.pointerType === "touch" }, true);
-addEventListener("keydown", () => { isTouchGesture = false }, true);
+addEventListener("pointerover", (event) => { isNonTouchGesture = event.pointerType !== "touch" }, true);
+addEventListener("keydown", () => { isNonTouchGesture = true }, true);
 
-export function isDesktopPointer(): boolean {
-	return desktopPointerMediaQuery.matches;
-}
-
-export function isDesktopGesture(): boolean {
-	return desktopPointerMediaQuery.matches && !isTouchGesture;
-}
-
-export function onPointerModeChange(callback: () => void): void {
-	desktopPointerMediaQuery.addEventListener("change", callback);
-}
+export const isDesktopGesture = (): boolean => {
+	return desktopPointer.matches && isNonTouchGesture;
+};

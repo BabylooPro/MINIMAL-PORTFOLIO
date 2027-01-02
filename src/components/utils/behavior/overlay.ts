@@ -1,51 +1,133 @@
-import { isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
+import { footer, header } from "@/src/components/utils/behavior/header-scroll-state";
+import { desktopPointer, isDesktopGesture } from "@/src/components/utils/behavior/pointer-mode";
 
-export type Overlay = {
-	panel: HTMLElement;
-	root: HTMLElement;
-	timer: number | undefined;
-	trigger: HTMLButtonElement;
-};
+export const initializeOverlays = (): void => {
+	const body = document.body;
 
-const hoverOpenDelay = 300;
-const hoverCloseDelay = 150;
+	for (const root of document.querySelectorAll<HTMLElement>("[data-tooltip],[data-popover]")) {
+		const trigger = root.firstElementChild as HTMLButtonElement;
+		const dialog = root.querySelector("dialog");
+		const panel = root.lastElementChild as HTMLElement;
 
-export function collectOverlays(name: string): Overlay[] {
-	return [...document.querySelectorAll<HTMLElement>(`[data-${name}]`)].flatMap((root) => {
-		const trigger = root.querySelector<HTMLButtonElement>(`[data-${name}-trigger]`);
-		const panel = root.querySelector<HTMLElement>(`[data-${name}-panel]`);
-		return trigger && panel ? [{ panel, root, timer: undefined, trigger }] : [];
-	});
-}
+		let timer: number;
+		let pinned = false;
+		let open = false;
 
-export function clearOverlayTimer(overlay: Overlay): void {
-	clearTimeout(overlay.timer);
-	overlay.timer = undefined;
-}
+		const openDialog = () => {
+			if (!dialog) return;
 
-export function isOverlayEngaged({ panel, root, trigger }: Overlay): boolean {
-	return trigger.matches(":hover") || panel.matches(":hover") || root.contains(document.activeElement);
-}
+			if (isDesktopGesture()) {
+				dialog.open = true;
 
-function onDesktop(action: () => void): () => void {
-	return () => { if (isDesktopGesture()) action() };
-}
+				const { top, bottom } = trigger.getBoundingClientRect();
+				const space = dialog.offsetHeight + 12;
 
-export function bindOverlayHover(overlay: Overlay, open: () => void, close: () => void): void {
-	function schedule(action: () => void, delay: number): void {
-		clearOverlayTimer(overlay);
-		overlay.timer = setTimeout(action, delay);
+				if (bottom + space <= footer.getBoundingClientRect().top) dialog.dataset.side = "down";
+				else if (pinned && top - space < header.getBoundingClientRect().bottom) dialog.open = false;
+				else dialog.dataset.side = top >= space ? "up" : "";
+			}
+
+			if (dialog.open) return;
+
+			body.style.width = `${body.getBoundingClientRect().width}px`;
+			dialog.showModal();
+		};
+
+		const cancel = () => clearTimeout(timer);
+
+		const toggle = (visible = false) => {
+			cancel();
+			pinned = visible && pinned;
+			if (visible === open && !pinned && dialog) return;
+
+			if (!dialog) {
+				panel.dataset.open = String(visible);
+				panel.ariaHidden = desktopPointer.matches ? null : String(!visible);
+			} else if (visible) openDialog();
+			else {
+				const restore = dialog.matches(":modal,:focus-within");
+				dialog.close();
+				if (restore) trigger.focus({ preventScroll: true });
+				body.style.width = "";
+			}
+
+			open = visible;
+			trigger.ariaExpanded = !dialog && desktopPointer.matches ? null : String(visible);
+		};
+
+		const reset = () => {
+			toggle();
+			if (dialog) return;
+
+			const desktop = desktopPointer.matches;
+			panel.role = desktop ? "tooltip" : "status";
+			panel.ariaLive = desktop ? "off" : "polite";
+			trigger.setAttribute(desktop ? "aria-describedby" : "aria-controls", panel.id);
+			trigger.removeAttribute(desktop ? "aria-controls" : "aria-describedby");
+		};
+
+		const leave = () => {
+			if (!isDesktopGesture()) return;
+
+			cancel();
+
+			timer = setTimeout(() => {
+				if (!pinned && !root.matches(":hover,:has(:focus-visible)")) toggle();
+			}, 150);
+		};
+
+		desktopPointer.addEventListener("change", reset);
+		reset();
+
+		root.addEventListener("focusout", leave);
+		root.onpointerleave = leave;
+
+		root.onpointerenter = () => {
+			if (!isDesktopGesture()) return;
+
+			cancel();
+			if (open) return;
+
+			if (dialog) toggle(true);
+			else timer = setTimeout(toggle, 300, true);
+		};
+
+		trigger.onfocus = () => { if (isDesktopGesture()) toggle(true) };
+
+		trigger.onclick = () => {
+			if (dialog) {
+				pinned = !pinned;
+				toggle(pinned);
+			} else if (!isDesktopGesture()) toggle(!open);
+		};
+
+		if (dialog) {
+			addEventListener("resize", reset);
+			addEventListener("scroll", () => { if (open && !dialog.matches(":modal")) toggle() });
+
+			const close = dialog.firstElementChild as HTMLButtonElement;
+			close.onclick = reset;
+
+			dialog.onclick = (event) => {
+				if (event.target === dialog) toggle();
+			};
+
+			dialog.onkeydown = (event) => {
+				if (!dialog.matches(":modal") || event.key !== "Tab") return;
+
+				event.preventDefault();
+				(event.target === close ? dialog.querySelector("a") : close)?.focus();
+			};
+		}
+
+		document.addEventListener("pointerdown", (event) => {
+			if (open && !root.contains(event.target as Node)) toggle();
+		});
+
+		document.addEventListener("keydown", (event) => {
+			if (event.key !== "Escape") return;
+			if (open) event.preventDefault();
+			toggle();
+		});
 	}
-
-	const scheduleClose = onDesktop(() => schedule(() => { if (!isOverlayEngaged(overlay)) close() }, hoverCloseDelay));
-	const cancelClose = onDesktop(() => clearOverlayTimer(overlay));
-
-	overlay.trigger.addEventListener("pointerenter", onDesktop(() => schedule(open, hoverOpenDelay)));
-	overlay.trigger.addEventListener("focus", onDesktop(open));
-	overlay.trigger.addEventListener("blur", scheduleClose);
-	overlay.panel.addEventListener("pointerenter", cancelClose);
-	overlay.panel.addEventListener("focusin", cancelClose);
-	overlay.panel.addEventListener("focusout", scheduleClose);
-
-	for (const element of [overlay.trigger, overlay.panel]) element.addEventListener("pointerleave", scheduleClose);
-}
+};

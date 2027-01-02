@@ -1,0 +1,6 @@
+{
+	"files.associations": {
+		"**/app/styles/global.css": "tailwindcss"
+	},
+	"json.schemaDownload.enable": true
+}

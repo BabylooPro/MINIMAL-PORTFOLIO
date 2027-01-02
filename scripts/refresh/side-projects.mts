@@ -13,13 +13,16 @@ export { buildSnapshot } from "@/scripts/refresh/side-projects/snapshot.mts";
 export { createGeneratedSideProject, isGitHubRepository } from "@/scripts/refresh/side-projects/validation.mts";
 
 function githubUsersFor(configuration) {
-	return [...new Map<string, string>(configuration.repositories.map((repository) => [repository.githubUser.toLowerCase(), repository.githubUser] as [string, string])).values()];
+	const users = new Map<string, string>();
+	for (const { githubUser } of configuration.repositories) users.set(githubUser.toLowerCase(), githubUser);
+	return [...users.values()];
 }
 
 export async function refreshSideProjects({ projectDirectory, fetchImpl = fetch, logger = console, timeoutMs = REQUEST_TIMEOUT_MS }) {
 	const configurationPath = path.join(projectDirectory, "config", "side-projects.json");
 	const outputPath = path.join(projectDirectory, "src", "features", "landing", "generated", "side-projects.json");
 	const cacheDirectory = path.join(projectDirectory, ".cache", "github");
+
 	const configuration = await readConfiguration(configurationPath);
 	const existingSnapshot = await readSnapshot(outputPath);
 	const canUseExistingSnapshot = snapshotMatchesConfiguration(existingSnapshot, configuration);
@@ -44,6 +47,7 @@ export async function refreshSideProjects({ projectDirectory, fetchImpl = fetch,
 		})));
 
 		const snapshot = buildSnapshot(responses, configuration);
+
 		await writeSnapshot(outputPath, snapshot);
 
 		await Promise.all(responses.filter((response) => !response.fromCache).map((response) => writeCache(
@@ -56,13 +60,13 @@ export async function refreshSideProjects({ projectDirectory, fetchImpl = fetch,
 
 		return { source: responses.every((response) => response.fromCache) ? "cache" : "github", snapshot };
 	} catch (error) {
-		if (error instanceof SideProjectsError && error.kind === "temporary" && canUseExistingSnapshot) {
-			logger.warn(`Unable to refresh Side Projects (${error.message}). Keeping the existing snapshot.`);
-			return { source: "snapshot", snapshot: existingSnapshot };
-		}
+		if (!(error instanceof SideProjectsError) || error.kind !== "temporary") throw error;
 
-		if (error instanceof SideProjectsError && error.kind === "temporary") throw new Error(`Unable to refresh Side Projects (${error.message}). No valid Side Projects snapshot is available at ${outputPath}.`);
-		throw error;
+		const message = `Unable to refresh Side Projects (${error.message}).`;
+		if (!canUseExistingSnapshot) throw new Error(`${message} No valid Side Projects snapshot is available at ${outputPath}.`);
+
+		logger.warn(`${message} Keeping the existing snapshot.`);
+		return { source: "snapshot", snapshot: existingSnapshot };
 	}
 }
 

@@ -2,6 +2,24 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 export const mediaOrigin = "https://media.maxremy.dev";
 
+export async function pauseClock(page: Page): Promise<void> {
+	await page.clock.install({ time: 0 });
+	await page.clock.pauseAt(1_000);
+}
+
+export async function resizeHeader(role: Locator, width: number): Promise<void> {
+	await role.page().setViewportSize({ width, height: 844 });
+
+	await role.evaluate((element) => new Promise<void>((resolve) => {
+		const observer = new ResizeObserver(() => {
+			observer.disconnect();
+			resolve();
+		});
+
+		observer.observe(element);
+	}));
+}
+
 export async function revealBelowStickyHeader(target: Locator): Promise<void> {
 	const margin = 8;
 	let settledHeaderBottom = Number.NaN;
@@ -15,12 +33,14 @@ export async function revealBelowStickyHeader(target: Locator): Promise<void> {
 				const box = element.getBoundingClientRect();
 				const bottom = shell.getBoundingClientRect().bottom;
 				const isClear = box.top >= bottom + gap && box.bottom <= innerHeight - gap;
+
 				if (!isClear) scrollBy({ top: box.top - bottom - (innerHeight - bottom - box.height) / 2, behavior: "instant" });
 
 				return { isClear, headerBottom: bottom };
 			}, margin);
 
 			const isSettled = isClear && headerBottom === settledHeaderBottom;
+
 			settledHeaderBottom = headerBottom;
 
 			return isSettled;
@@ -47,6 +67,7 @@ export async function scrollProofWorkPlayerOutOfView(page: Page): Promise<void> 
 
 		const observer = new IntersectionObserver(([entry]) => {
 			if ((entry?.intersectionRatio ?? 0) >= 0.25) return;
+
 			observer.disconnect();
 			requestAnimationFrame(() => resolve());
 		}, { threshold: 0.25 });
@@ -58,7 +79,11 @@ export async function scrollProofWorkPlayerOutOfView(page: Page): Promise<void> 
 
 export function proofWorkPlayer(page: Page) {
 	const player = page.locator("[data-proof-work-player]");
-	const isPaused = () => player.evaluate((element) => (element as HTMLVideoElement).paused);
+
+	const isPaused = () => player.evaluate((element) => {
+		if (!(element instanceof HTMLVideoElement)) throw new TypeError("Proof Work player must be a video element.");
+		return element.paused;
+	});
 
 	return {
 		player,

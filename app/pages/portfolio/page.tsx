@@ -21,7 +21,14 @@ function PortfolioPage({ locale, dictionary, showSideProjects }: Readonly<Portfo
 
 	return (
 		<RootLayout dictionary={dictionary} locale={locale}>
-			<main className="mt-6 space-y-7 pb-44 sm:mt-0 sm:pb-44">
+			<main
+				className={[
+					// PAGE SPACING
+					"mt-6 space-y-7 pb-10",
+					// DESKTOP SPACING
+					"sm:mt-[clamp(0.75rem,100svh-50rem,1.25rem)] sm:[&>section:first-child]:mb-[clamp(1rem,100svh-50rem,1.75rem)]",
+				].join(" ")}
+			>
 				<ProfileSection
 					summary={portfolio.summary}
 					title={messages.sections.profile}
@@ -35,13 +42,13 @@ function PortfolioPage({ locale, dictionary, showSideProjects }: Readonly<Portfo
 				/>
 
 				<SkillsSection
+					skipLabel={messages.labels.skipSkills}
 					skillGroups={portfolio.skillGroups}
 					title={messages.sections.skills}
 				/>
 
 				<LanguagesSection
 					languages={portfolio.languages}
-					moreInformationLabel={messages.labels.moreInformation}
 					title={messages.sections.languages}
 				/>
 
@@ -56,7 +63,8 @@ function PortfolioPage({ locale, dictionary, showSideProjects }: Readonly<Portfo
 				<ExperienceSection
 					experiences={portfolio.experiences}
 					locale={locale}
-					presentLabel={messages.labels.present}
+					sinceLabel={messages.labels.since}
+					selfTaughtLabel={messages.labels.selfTaught}
 					title={messages.sections.experience}
 				/>
 			</main>

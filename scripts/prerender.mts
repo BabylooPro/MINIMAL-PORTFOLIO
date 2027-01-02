@@ -8,12 +8,14 @@ import { listFiles } from "@/scripts/files.mts";
 import { escapeHtml } from "@/scripts/prerender/html.mts";
 import { getSiteControllerScript } from "@/scripts/prerender/page-validation.mts";
 import { getStaticOutputPath, staticRoutes } from "@/scripts/prerender/routes.mts";
-import { getAlternateLinks, getLanguageSwitcherLinks, renderAlternateLinks,
-	renderMetadata, renderSitemap
+import {
+	getAlternateLinks, getLanguageSwitcherLinks,
+	renderAlternateLinks, renderMetadata, renderSitemap,
 } from "@/scripts/prerender/seo.mts";
-import { getLocaleRedirectScript, getReactEntryScript, readSiteControllerAssets,
-	removeFinderMetadata, removeLocaleRedirect, removeReactAndUnusedModules, removeUnusedJavaScriptFiles,
-	validatePublicAssets, validateStaticOutput
+import {
+	getLocaleRedirectScript, getReactEntryScript, readSiteControllerAssets,
+	removeFinderMetadata, removeLocaleRedirect, removeReactAndUnusedModules,
+	removeUnusedJavaScriptFiles, validatePublicAssets, validateStaticOutput,
 } from "@/scripts/prerender/validation.mts";
 import { localeConfigs } from "@/src/lib/i18n/config.ts";
 
@@ -35,11 +37,10 @@ const manifestPath = path.join(manifestDirectory, "manifest.json");
 const alternateLinksMarker = "<!--alternate-links-->";
 const pageMetadataMarker = "<!--page-metadata-->";
 const structuredDataMarker = "<!--structured-data-->";
+const metadataMarkers = [pageMetadataMarker, alternateLinksMarker, structuredDataMarker];
 const siteControllerEntry = "app/client/site-controller.ts";
 
 const pageTitlePattern = /<title data-page-title>.*?<\/title>/;
-
-const siteName = "Max Remy";
 
 const localizedAlternateLinks = [
 	...Object.values(localeConfigs).map(({ absoluteUrl, intlLocale }) => ({ hreflang: intlLocale, href: absoluteUrl })),
@@ -47,10 +48,11 @@ const localizedAlternateLinks = [
 ];
 
 const serverModuleUrl = pathToFileURL(serverEntryPath);
-const { renderPage } = await import(serverModuleUrl.href);
+const { renderPage, siteName } = await import(serverModuleUrl.href);
 if (typeof renderPage !== "function") throw new TypeError('The static entry must export a "renderPage" function.');
 
 let templateHtml: string;
+
 try {
 	templateHtml = await readFile(indexPath, "utf8");
 } catch {
@@ -60,7 +62,7 @@ try {
 const rootPattern = /<div id="root">(?:<!--app-html-->)?<\/div>/;
 if (!rootPattern.test(templateHtml)) throw new Error('The "#root" element was not found in dist/index.html.');
 if (!pageTitlePattern.test(templateHtml)) throw new Error("The production HTML is missing a page title.");
-if (![pageMetadataMarker, alternateLinksMarker, structuredDataMarker].every((marker) => templateHtml.includes(marker))) throw new Error("The production HTML is missing a metadata marker.");
+if (metadataMarkers.some((marker) => !templateHtml.includes(marker))) throw new Error("The production HTML is missing a metadata marker.");
 
 const siteController = getSiteControllerScript(templateHtml);
 getReactEntryScript(templateHtml);
@@ -69,6 +71,7 @@ getLocaleRedirectScript(templateHtml);
 await validatePublicAssets({ projectDirectory, publicDirectory });
 
 let manifest: Record<string, unknown>;
+
 try {
 	manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 } catch {
@@ -78,25 +81,32 @@ try {
 const siteControllerAssets = readSiteControllerAssets({ manifest, controllerSrc: siteController.src, siteControllerEntry, distDirectory });
 const staticTemplateHtml = removeReactAndUnusedModules(templateHtml);
 const localizedTemplateHtml = removeLocaleRedirect(staticTemplateHtml);
+const utilities: [string, string][] = JSON.parse(await readFile(path.join(manifestDirectory, "utilities.json"), "utf8"));
+const classNames = new Map(utilities.map(([name, short]) => [escapeHtml(name).replaceAll("'", "&#x27;"), short]));
 
 const renderedPages = await Promise.all(
 	staticRoutes.map(async (route) => {
 		const page = renderPage(route);
+		if (!page.appHtml || typeof page.appHtml !== "string") throw new Error(`The ${route.kind} static renderer returned an empty document.`);
+
 		const pageAlternateLinks = getAlternateLinks(route, localizedAlternateLinks);
 		const languageSwitcherLinks = getLanguageSwitcherLinks(route);
-		if (typeof page.appHtml !== "string" || page.appHtml.length === 0) throw new Error(`The ${route.kind} static renderer returned an empty document.`);
 
 		const structuredDataJson = JSON.stringify(page.structuredData).replaceAll("<", String.raw`\u003c`);
 		const routeTemplateHtml = route.kind === "root" ? staticTemplateHtml : localizedTemplateHtml;
+
 		const html = routeTemplateHtml
 			.replace('<html lang="en">', `<html lang="${page.lang}">`)
-			.replace(pageTitlePattern, `<title>${escapeHtml(page.title)}</title>`)
-			.replace(rootPattern, `<div id="root">${page.appHtml}</div>`)
-			.replace(pageMetadataMarker, renderMetadata(page, siteName))
+			.replace(pageTitlePattern, () => `<title>${escapeHtml(page.title)}</title>`)
+			.replace(rootPattern, () => `<div id="root">${page.appHtml}</div>`)
+			.replace(/ class="([^"]*)"/g, (_, value: string) =>
+				` class="${value.split(" ").map((name) => classNames.get(name) ?? name).join(" ")}"`)
+			.replace(pageMetadataMarker, () => renderMetadata(page, siteName))
 			.replace(alternateLinksMarker, renderAlternateLinks(pageAlternateLinks))
-			.replace(structuredDataMarker, `<script type="application/ld+json">${structuredDataJson}</script>`);
+			.replace(structuredDataMarker, () => `<script type="application/ld+json">${structuredDataJson}</script>`);
 
 		const outputPath = path.join(distDirectory, getStaticOutputPath(route));
+
 		await mkdir(path.dirname(outputPath), { recursive: true });
 		await writeFile(outputPath, html, "utf8");
 
@@ -105,6 +115,7 @@ const renderedPages = await Promise.all(
 );
 
 const sitemap = renderSitemap(renderedPages);
+
 await writeFile(sitemapPath, sitemap, "utf8");
 
 const contentSecurityPolicy = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/u.exec(templateHtml)?.[1];
@@ -112,7 +123,8 @@ if (!contentSecurityPolicy) throw new Error("The built template does not declare
 
 const cloudflareHeaders = (await readFile(cloudflareHeadersPath, "utf8")).replaceAll("\r\n", "\n");
 const frameAncestorsDirective = "  Content-Security-Policy: frame-ancestors 'none'\n";
-if (!cloudflareHeaders.includes(frameAncestorsDirective)) throw new Error("The Cloudflare Pages _headers file no longer declares the frame-ancestors policy to extend.");
+if (!cloudflareHeaders.includes(frameAncestorsDirective))
+	throw new Error("The Cloudflare Pages _headers file no longer declares the frame-ancestors policy to extend.");
 
 await writeFile(
 	cloudflareHeadersPath,
@@ -129,6 +141,7 @@ const externalVideoFiles = (await listFiles(path.join(distDirectory, "videos", "
 await Promise.all(externalVideoFiles.map((filePath) => unlink(filePath)));
 
 const outputFiles = await listFiles(distDirectory);
+
 await validateStaticOutput({
 	renderedPages,
 	files: outputFiles,

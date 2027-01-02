@@ -1,3 +1,5 @@
+const htmlPageLimit = 10_000;
+
 export const performanceBudget = {
 	javascript: {
 		maximumControllerGzipBytes: 3_900,
@@ -10,7 +12,12 @@ export const performanceBudget = {
 		expectedFileCount: 1,
 	},
 	html: {
-		maximumGzipBytesPerPage: 10_000,
+		maximumGzipBytesPerPage: htmlPageLimit,
+		maximumGzipBytesByPath: {
+			"de/index.html": htmlPageLimit,
+			"en/index.html": htmlPageLimit,
+			"fr/index.html": htmlPageLimit,
+		},
 		expectedOutputPaths: [
 			"404.html",
 			"de/404.html",

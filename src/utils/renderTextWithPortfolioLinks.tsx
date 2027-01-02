@@ -14,17 +14,24 @@ export function renderTextWithPortfolioLinks(text: string, links: readonly Exter
 			.filter((match) => match.index >= 0)
 			.sort((first, second) => first.index - second.index || second.link.label.length - first.link.label.length)[0];
 
-		if (!nextLink) { content.push(remainingText); break; }
+		if (!nextLink) {
+			content.push(remainingText);
+			break;
+		}
+
 		if (nextLink.index > 0) content.push(remainingText.slice(0, nextLink.index));
 
 		content.push(
 			<a
-				className="font-medium text-(--foreground-color) underline underline-offset-2"
+				className={[
+					"font-medium text-(--foreground-color)",
+					"underline underline-offset-2",
+				].join(" ")}
 				href={nextLink.link.href} key={`${nextLink.link.href}-${key}`}
 				rel={isExternalHttpLink(nextLink.link.href) ? "noopener noreferrer" : undefined}
 				target={isExternalHttpLink(nextLink.link.href) ? "_blank" : undefined}
 			>
-				{nextLink.link.label}
+				<b>{nextLink.link.label}</b>
 			</a>,
 		);
 

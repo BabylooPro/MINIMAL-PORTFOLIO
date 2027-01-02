@@ -10,6 +10,7 @@ type LanguageSwitcherProps = {
 export function LanguageSwitcher({ currentLocale, label, page }: Readonly<LanguageSwitcherProps>) {
 	const choices = locales.map((locale) => {
 		const config = localeConfigs[locale];
+
 		return {
 			id: locale,
 			isSelected: locale === currentLocale,
@@ -23,7 +24,15 @@ export function LanguageSwitcher({ currentLocale, label, page }: Readonly<Langua
 	});
 
 	return (
-		<nav aria-label={label} className="no-print shrink-0">
+		<nav
+			aria-label={label}
+			className={[
+				// BASE
+				"print:hidden shrink-0",
+				// MOBILE PLACEMENT
+				"text-(--body-color)",
+			].join(" ")}
+		>
 			<ChoiceSwitcher action="link" choices={choices} />
 		</nav>
 	);

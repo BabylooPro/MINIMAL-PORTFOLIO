@@ -1,40 +1,68 @@
 import type { Messages } from "@/src/lib/i18n/messages/types";
 
 export const enMessages = {
-	meta: {
-		title: "Max Remy - Developer",
-		description: "Self-taught developer with 10 years of freelance experience.",
-		ogDescription: "Self-taught freelance developer based in Vaud, Switzerland, with 10 years of experience.",
-		socialImageAlt: "Portrait of Max Remy wearing swim goggles and giving a thumbs-up.",
-	},
-	notFound: {
-		title: "Page not found",
-		description: "The page you requested does not exist or has moved.",
-	},
-	sections: {
-		profile: "Profile",
-		skills: "Skills",
-		languages: "Languages",
-		proofWork: "Proof of Work",
-		experience: "Professional Experience",
-		sideProjects: "Public Side Projects",
-	},
 	labels: {
-		downloadCv: "Download CV",
-		languageSwitcher: "Language",
-		present: "Present",
 		email: "Email",
 		phone: "Phone",
-		backToPortfolio: "Back to portfolio",
-		moreInformation: "More information",
+		languageSwitcher: "Language",
+		downloadCv: "Download CV",
+		copied: "Copied",
 		close: "Close",
+		since: "Since",
+		selfTaught: "Self-Taught Beginnings",
+		skipSkills: "Skip skills",
+		backToPortfolio: "Back to portfolio",
+	},
+	sections: {
+		profile: "Developer profile",
+		proofWork: "Proof of Work",
+		skills: "Skills",
+		languages: "Languages",
+		sideProjects: "Public Side Projects",
+		experience: "Professional Experience",
+	},
+	proofWork: {
+		tooltipLabel: "About Proof of Work",
+		description: "Coding the old-fashioned way, with little or no AI.\nSlower versions on YouTube.",
+		postscript: "PS: Off camera, AI agents speed up development. Vibe coding, meanwhile, is still waiting for its pull request to be approved.",
+		summary: "Coding sessions in time-lapse.",
+		play: "Play",
+		previousVideo: "Previous video",
+		video: "Timelapse",
+		nextVideo: "Next video",
+		videoCounterTemplate: "Video {current} of {total}",
+	},
+	sideProjects: {
+		projects: {
+			"babyloopro/contactform.csharp": {
+				title: "ContactForm.csharp",
+				description: "Receives contact form submissions and delivers them by email.",
+			},
+			"babyloopro/open-autotools": {
+				title: "Open AutoTools",
+				description: "Automates everyday developer tasks from the command line.",
+			},
+			"maxremydev/dont-commit-just-save": {
+				title: "DONT COMMIT JUST SAVE",
+				description: "Blocks Git pushes for commits you mark as unfinished.",
+			},
+			"babyloopro/showgooglereviews.jsx": {
+				title: "ShowGoogleReviews.jsx",
+				description: "Displays Google reviews on a website using a React component.",
+			},
+		},
 	},
 	footer: {
+		backToTop: "Back to top",
+		version: "Project version",
 		navigationLabel: "Footer navigation",
 		privacy: "Privacy",
 		legal: "Legal notice",
-		backToTop: "Back to top",
-		version: "Project version",
+	},
+	theme: {
+		legend: "Color theme",
+		light: "Light",
+		dark: "Dark",
 	},
 	legalPages: {
 		lastUpdated: "Last updated: 30 July 2026",
@@ -43,7 +71,7 @@ export const enMessages = {
 			description: "How this portfolio handles technical preferences and contact details.",
 			intro: "This portfolio has no account, contact form, audience measurement tool, or advertising tracker.",
 			themeTitle: "Theme preference",
-			themeDescription: "Choosing System, Light, or Dark stores only that preference in your browser's local storage. The site does not send that preference to Max Remy Dev.",
+			themeDescription: "The site follows your system theme by default. Choosing a different theme saves that preference in your browser's local storage. Choosing your current system theme clears it. The site does not send this preference to Max Remy Dev.",
 			languageTitle: "Language",
 			languageDescription:
 				"The site reads your browser language to redirect French and German browsers to their localized URLs. English and unsupported languages stay on the English root page. That detection happens locally, is not stored, and is not sent to Max Remy Dev. Choosing a language manually uses a link to the corresponding URL and is not stored either.",
@@ -96,46 +124,8 @@ export const enMessages = {
 			externalLinksDescription: "Max Remy Dev has no control over the content or data processing of linked third-party websites.",
 		},
 	},
-	proofWork: {
-		description: "Real development sessions where I write the code myself, condensed into ultra-fast timelapses. I use little to no AI in them, just to relive the good old days :)\n\nSlower versions are available on my YouTube channel.",
-		summary: "Timelapses of real development sessions.",
-		postscript: "P.S. Outside these videos, I do use agentic AI to move faster, but never to “vibe code”. I stay in charge of the thinking, architecture, code, and technical decisions.",
-		tooltipLabel: "About Proof of Work",
-		previousVideo: "Previous video",
-		nextVideo: "Next video",
-		video: "Timelapse",
-		videoCounterTemplate: "Video {current} of {total}",
-	},
-	sideProjects: {
-		repositoryLabel: "Repository",
-		liveDemoLabel: "Live demo",
-		createdLabel: "Created",
-		projects: {
-			"babyloopro/contactform.csharp": {
-				title: "ContactForm.csharp",
-				description:
-					"A .NET 8 backend API for secure contact-form submissions and email delivery.",
-			},
-			"babyloopro/open-autotools": {
-				title: "Open AutoTools",
-				description:
-					"A Python command-line toolkit for recurring everyday developer tasks.",
-			},
-			"maxremydev/dont-commit-just-save": {
-				title: "DONT COMMIT JUST SAVE",
-				description:
-					"A VS Code extension that blocks Git pushes after a DONT COMMIT JUST SAVE commit message.",
-			},
-			"babyloopro/showgooglereviews.jsx": {
-				title: "ShowGoogleReviews.jsx",
-				description: "A React component for displaying Google reviews in web interfaces.",
-			},
-		},
-	},
-	theme: {
-		legend: "Color theme",
-		system: "System",
-		light: "Light",
-		dark: "Dark",
+	notFound: {
+		title: "Page not found",
+		description: "The page you requested does not exist or has moved.",
 	},
 } satisfies Messages;

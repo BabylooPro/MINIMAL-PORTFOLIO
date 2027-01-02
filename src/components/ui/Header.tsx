@@ -10,223 +10,251 @@ import { isExternalHttpLink } from "@/src/utils/isExternalHttpLink";
 
 type HeaderProps = {
 	currentLocale: Locale;
-	labels: Pick<Messages["labels"], "downloadCv" | "email" | "languageSwitcher" | "phone">;
+	labels: Pick<Messages["labels"], "copied" | "downloadCv" | "email" | "languageSwitcher" | "phone">;
 	page?: LegalPageId;
-	portfolio: Pick<Portfolio, "name" | "role" | "location" | "links">;
+	portfolio: Pick<Portfolio, "name" | "jobTitle" | "sport" | "roleAliases" | "location" | "links">;
 	usePageHeading?: boolean;
 };
 
-function getContactLinkLabel(link: Portfolio["links"][number], labels: HeaderProps["labels"]) {
-	if (link.href.startsWith("mailto:")) return `${labels.email}: ${link.label}`;
-	if (link.href.startsWith("tel:")) return `${labels.phone}: ${link.label}`;
-	return undefined;
+function hideUntilFound(element: HTMLElement | null): void {
+	if (element) element.hidden = "until-found";
+}
+
+const icons = {
+	cv: "M12 3v12m-6-6 6 6 6-6M3 15v5h18v-5",
+	email: "M2 5h20v14H2zM2 6l10 7L22 6",
+	phone: "M3 3h5l2 5-3 3q2 4 6 6l3-3 5 2v5C11 22 2 13 3 3Z",
+};
+
+function ContactIcon({ icon }: Readonly<{ icon: keyof typeof icons }>) {
+	return (
+		<svg aria-hidden="true" className="pointer-events-none size-4" fill="none" viewBox="0 0 24 24">
+			<path d={icons[icon]} stroke="currentColor" strokeWidth="1.75" />
+		</svg>
+	);
+}
+
+function CopyFeedback({ compact = false }: Readonly<{ compact?: boolean }>) {
+	return (
+		<output
+			className={[
+				// PLACEMENT
+				"pointer-events-none absolute z-50 w-max print:hidden",
+				compact ? "top-full right-0 mt-1" : "bottom-full left-1/2 mb-1 -translate-x-1/2",
+				// CONFIRMATION
+				"bg-(--foreground-color) text-(--background-color) text-sm font-normal not-empty:px-2 not-empty:py-1",
+			].join(" ")}
+		/>
+	);
 }
 
 export function Header({ currentLocale, labels, page, portfolio, usePageHeading = true }: Readonly<HeaderProps>) {
 	const IdentityHeading = usePageHeading ? "h1" : "p";
-	const contactLinks = portfolio.links.filter((link) => !isExternalHttpLink(link.href));
-	const mobileRoles = portfolio.role.split("|").map((role) => role.trim()).filter(Boolean);
+
+	const contactLinks = portfolio.links.filter((link) => !isExternalHttpLink(link.href)).map((link) => ({
+		...link,
+		icon: link.href.startsWith("mailto:") ? "email" as const : "phone" as const,
+	}));
+
+	const cv = { href: getMediaUrl("/CV_Developer_Max_Remy.pdf"), icon: "cv" as const, label: labels.downloadCv };
 	const profileLinks = portfolio.links.filter((link) => isExternalHttpLink(link.href));
+	const { city, canton, country } = portfolio.location;
 
 	return (
-		<>
-			<span aria-hidden="true" className="block h-0" id="top" />
-
-			<header className="sticky top-0 z-40 bg-(--background-color) pt-[env(safe-area-inset-top)]" data-page-top data-page-header-shell tabIndex={-1}>
+		<div
+			className={[
+				// STICKY POSITION AND PRINT
+				"pointer-events-none sticky top-0 z-40 print:static",
+				// INITIAL SCROLL PROGRESS
+				"[--scroll:0]",
+				// PRINT HEIGHT RESET
+				"print:h-auto!",
+			].join(" ")}
+			data-header-space
+		>
+			<header
+				className={[
+					// BASE
+					"pointer-events-auto relative z-40 bg-(--background-color)",
+					// SAFE AREA
+					"pt-[env(safe-area-inset-top)]",
+					// PRINT
+					"print:static",
+				].join(" ")}
+				data-page-top
+				data-page-header-shell
+				data-page-header
+				data-copied={labels.copied}
+				tabIndex={-1}
+			>
 				<Container>
 					<div
 						className={[
-							// HEADER SPACING AND BORDER
-							"group/header border-b border-(--header-border-color) [--header-border-color:transparent] pb-9 pt-10 text-left",
-							// SCROLL STATE TRANSITION
-							"transition-colors duration-150 ease-[ease] data-scrolled:[--header-border-color:var(--border-color)]",
-							// MOBILE SPACING
-							"max-sm:pb-3 max-sm:pt-3",
+							// SCROLL BORDER
+							"border-b border-[color-mix(in_srgb,var(--muted-color)_calc(var(--scroll)*100%),transparent)]",
+							// MORPH PROGRESS AND REDUCED MOTION
+							"[--morph:var(--scroll)] motion-reduce:[--morph:round(var(--scroll),1)]",
+							// COLLAPSIBLE PADDING
+							"py-3 sm:pt-[calc(2.5rem-1.5rem*var(--scroll))] sm:pb-4",
 						].join(" ")}
-						data-page-header
 					>
-						<div className="flex items-start justify-between gap-4">
+						<div className="relative">
 							<div
 								className={[
-									// FLEXIBLE HEADER IDENTITY
-									"min-w-0 flex-1",
-									// DESKTOP COLLAPSE FRAME
-									"sm:relative sm:overflow-hidden sm:will-change-[height]",
+									"min-w-0",
+									// DESKTOP COLLAPSE HEIGHT
+									"sm:h-[min(4.5rem,6.5rem-4rem*var(--morph))]",
+									// MOBILE GRID AND DESKTOP POSITIONING
+									"max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:mr-25",
+									"sm:relative",
 								].join(" ")}
-								data-header-identity-transition
+								data-header-identity
 							>
 								<div
 									className={[
-										// MOBILE IDENTITY GRID
-										"max-sm:grid max-sm:min-h-10 max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:grid-rows-[auto_auto] max-sm:gap-x-3",
-										// DESKTOP IDENTITY TRANSITION
-										"sm:will-change-[opacity,transform]",
+										// LAYOUT
+										"flex items-center gap-3",
+										// TYPOGRAPHY
+										"text-3xl leading-none font-semibold tracking-tight text-(--foreground-color)",
+										// MOBILE GRID PARTICIPATION
+										"max-sm:contents",
 									].join(" ")}
-									data-header-identity
 								>
+									<a
+										href={getLocalePath(currentLocale)}
+										aria-label={portfolio.name}
+										className={[
+											// AVATAR SIZE AND PLACEMENT
+											"size-10 max-sm:row-span-2",
+											// DESKTOP TRANSITION
+											"shrink-0",
+										].join(" ")}
+									>
+										<img src="/myface.jpg" alt="" className="size-full object-cover" />
+									</a>
+
 									<IdentityHeading
 										className={[
-											// DESKTOP TITLE LAYOUT
-											"flex items-center gap-3 text-3xl font-semibold tracking-tight text-(--foreground-color)",
-											// MOBILE GRID PARTICIPATION
-											"max-sm:contents",
+											// MOBILE NAME
+											"max-sm:text-xl max-sm:leading-5",
+											// DESKTOP POSITION AND SCALE
+											"sm:origin-top-left sm:[translate:0_calc(var(--morph)*-0.3125rem)] sm:scale-[calc(1-var(--morph)/3)]",
 										].join(" ")}
+										data-header-morph="name"
 									>
-										<a href={getLocalePath(currentLocale)} className="size-10 rounded-md max-sm:col-start-1 max-sm:row-span-2" data-header-morph="avatar">
-											<span className="sr-only">{portfolio.name}</span>
-
-											<img
-												src="/myface.jpg"
-												alt=""
-												aria-hidden="true"
-												className="size-full rounded-md object-cover"
-											/>
-										</a>
-
-										<span className="max-sm:col-start-2 max-sm:row-start-1 max-sm:self-start max-sm:text-xl max-sm:leading-none" data-header-morph="name">
-											{portfolio.name}
-										</span>
+										{portfolio.name}
 									</IdentityHeading>
-
-									<p
-										className={[
-											// MOBILE IDENTITY GRID
-											"max-sm:col-start-2 max-sm:row-start-2 max-sm:mt-0 max-sm:self-end max-sm:text-xs max-sm:leading-[1.2]",
-											// MOBILE ROLE TRANSITION
-											"max-sm:transition-opacity max-sm:duration-500 max-sm:ease-in-out max-sm:data-role-fading:opacity-0 max-sm:motion-reduce:transition-none",
-											// DESKTOP VISIBILITY
-											"sm:hidden",
-										].join(" ")}
-										data-mobile-role-rotator
-									>
-										<span className="sr-only">
-											{portfolio.role}
-										</span>
-
-										{mobileRoles.map((role, index) => (
-											<span aria-hidden="true" data-mobile-role hidden={index > 0} key={role}>
-												{role}
-											</span>
-										))}
-									</p>
-
-									<p
-										className={[
-											// DEFAULT ROLE STYLE
-											"mt-2 hidden font-medium text-(--foreground-color)",
-											// DESKTOP COMPACT TRANSITION
-											"sm:block sm:pb-1 sm:group-data-fully-compact/header:pb-0",
-										].join(" ")}
-										data-header-morph="role"
-									>
-										{portfolio.role}
-									</p>
 								</div>
 
-								<div
-									aria-hidden="true"
+								<p
 									className={[
-										// MOBILE VISIBILITY
-										"hidden",
-										// DESKTOP COMPACT IDENTITY LAYOUT
-										"sm:absolute sm:left-0 sm:top-0 sm:grid sm:h-12 sm:w-full sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-2 sm:gap-x-3 sm:pb-2",
-										// DESKTOP TRANSITION STATE
-										"sm:translate-y-2 sm:pointer-events-none sm:opacity-0 sm:will-change-[opacity,transform]",
+										// MOBILE ROLE
+										"font-semibold group max-sm:has-[[hidden]]:grid items-start max-sm:text-sm max-sm:wrap-anywhere",
+										"[&>[data-role][hidden=until-found]]:pointer-events-none",
+										// MOBILE ROLE TRANSITION
+										"data-role-fading:opacity-0 data-role-fading:-translate-y-0.5",
+										"max-sm:motion-safe:transition-[color,opacity,translate] max-sm:motion-safe:duration-100",
+										// DESKTOP ROLE
+										"sm:mt-2 sm:leading-[1.42] sm:origin-top-left",
+										// COMPACT POSITION AND SCALE
+										"sm:transform-[translate(min(3.25rem,var(--morph)*6.5rem),min(0px,(0.5-var(--morph))*3.5rem))_scale(calc(1-var(--morph)/8))]",
 									].join(" ")}
-									data-header-compact-identity
+									id="role"
+									data-mobile-role-rotator
+									data-header-morph="role"
 								>
-									<div className="size-10 rounded-md sm:col-start-1 sm:row-span-2">
-										<img
-											src="/myface.jpg"
-											alt=""
-											aria-hidden="true"
-											className="size-full rounded-md object-cover"
-										/>
-									</div>
-
-									<div className="sm:col-start-2 sm:row-span-2 sm:grid sm:min-w-0 sm:grid-rows-2">
-										<p className="text-(--foreground-color) sm:self-start sm:text-xl sm:font-semibold sm:tracking-tight sm:leading-none">
-											{portfolio.name}
-										</p>
-
-										<p className="text-(--foreground-color) sm:self-end sm:truncate sm:text-sm sm:font-medium sm:leading-none">
-											{portfolio.role}
-										</p>
-									</div>
-								</div>
+									<span data-role className="max-sm:[grid-area:1/1] max-sm:[contain-intrinsic-block-size:auto_none] not-[[hidden]]:h-auto!">{portfolio.jobTitle}</span>
+									<span className="has-[+span:active]:select-none max-sm:whitespace-pre-wrap max-sm:group-has-[[hidden]]:hidden"> | </span>
+									<span data-role className="max-sm:[grid-area:1/1] max-sm:self-center" data-until-found="" ref={hideUntilFound}>{portfolio.sport}</span>
+								</p>
 							</div>
 
-							<LanguageSwitcher
-								currentLocale={currentLocale}
-								label={labels.languageSwitcher}
-								{...(page ? { page } : {})}
-							/>
+							<div
+								className={[
+									// HEADER ACTIONS
+									"absolute top-0 right-0 z-10 print:hidden",
+									"text-(--muted-color)",
+								].join(" ")}
+							>
+								<LanguageSwitcher
+									currentLocale={currentLocale}
+									label={labels.languageSwitcher}
+									{...(page ? { page } : {})}
+								/>
+
+								<div className="mt-1 flex gap-2.5" data-header-actions>
+									{[cv, ...contactLinks].map(({ icon, href, label }) => (
+										<a
+											key={href}
+											id={icon}
+											href={href}
+											aria-label={icon === "cv" ? label : labels[icon]}
+											className={[
+												"relative flex w-6 justify-center inert:invisible",
+												"after:absolute after:-inset-x-1.25 after:-top-0.5 after:-bottom-3",
+												"[:hover,:focus-visible,:active]:bg-(--foreground-color) [:hover,:focus-visible,:active]:text-(--background-color)",
+											].join(" ")}
+											inert
+										>
+											<ContactIcon icon={icon} />
+											{icon !== "cv" && <CopyFeedback compact />}
+										</a>
+									))}
+								</div>
+							</div>
 						</div>
+
+						<p className="text-sm" aria-hidden="true" data-until-found="" data-role ref={hideUntilFound}>
+							{portfolio.roleAliases}, Full-Stack, Full Stack
+						</p>
 
 						<div className="relative">
 							<div
 								className={[
 									// COLLAPSIBLE CONTAINER
-									"overflow-hidden contain-[layout_paint] will-change-[height,opacity]",
-									// MOBILE MEASURED HEIGHT AND MOTION
-									"max-sm:data-ready:max-h-(--header-details-height) max-sm:data-ready:[transition:max-height_380ms_ease,opacity_320ms_linear,transform_380ms_ease] max-sm:data-ready:will-change-[opacity,transform] max-sm:motion-reduce:transition-none",
-									// MOBILE COLLAPSED STATE
-									"max-sm:data-ready:data-collapsed:max-h-0 max-sm:data-collapsed:-translate-y-2 max-sm:data-collapsed:opacity-0",
-									// DESKTOP BOTTOM-ANCHORED CONTENT
-									"sm:flex sm:flex-col sm:justify-end",
+									"grid items-start [&[style]>*]:row-start-1",
+									"sm:grid-cols-[1fr_auto] max-sm:*:col-start-1",
+									// KEEP COLLAPSED CONTACTS SEARCHABLE
+									"supports-[content-visibility:hidden]:*:[[hidden]]:block supports-[content-visibility:hidden]:*:[[hidden]]:[content-visibility:hidden]",
+									// MOBILE TYPOGRAPHY
+									"max-sm:text-sm",
+									// CONTACT LINKS
+									"[&_a]:underline [&_a]:underline-offset-2",
+									"[&_a:hover]:text-(--foreground-color)",
+									// PRINT
+									"print:overflow-visible",
 								].join(" ")}
-								data-header-scroll-hidden
+								id="contacts"
+								data-header-scroll-content
 							>
-								<div className="max-sm:pt-4 sm:flex-none" data-header-scroll-content>
-									<p>{portfolio.location}</p>
+								<div className="col-span-full">
+									<p className="max-sm:pt-4">{city}, {canton}, {country}</p>
+								</div>
 
-									{portfolio.links.length > 0 ? (
-										<div className="mt-4">
-											{contactLinks.length > 0 ? (
-												<p>
-													{contactLinks.map((link, index) => (
-														<span key={link.href}>
-															{index > 0 ? " - " : ""}
+								<div className="col-start-1">
+									<p className="flex flex-wrap gap-x-4 pt-4">
+										{contactLinks.map(({ href, label, icon }) => (
+											<a key={href} data-contact={icon} aria-label={`${labels[icon]}: ${label}`} className="relative" href={href}>
+												{label}<CopyFeedback />
+											</a>
+										))}
+									</p>
+								</div>
 
-															<a
-																aria-label={getContactLinkLabel(link, labels)}
-																href={link.href}
-																className="underline underline-offset-2 hover:text-(--muted-color)"
-															>
-																{link.label}
-															</a>
-														</span>
-													))}
-												</p>
-											) : null}
+								<div className="col-span-full">
+									<p className="flex flex-wrap gap-x-4 pt-1 text-sm text-(--muted-color)">
+										{profileLinks.map(({ href, label }) => (
+											<a key={href} href={href} rel="noreferrer" target="_blank">{label}</a>
+										))}
+									</p>
+								</div>
 
-											{profileLinks.length > 0 ? (
-												<p>
-													{profileLinks.map((link, index) => (
-														<span key={link.href}>
-															{index > 0 ? " - " : ""}
-
-															<a
-																className="underline underline-offset-2 hover:text-(--muted-color)"
-																href={link.href}
-																rel="noreferrer"
-																target="_blank"
-															>
-																{link.label}
-															</a>
-														</span>
-													))}
-												</p>
-											) : null}
-										</div>
-									) : null}
-
-									<a
-										className="mt-1 inline-flex underline underline-offset-2 hover:text-(--muted-color)"
-										href={getMediaUrl("/CV_Developer_Max_Remy.pdf")}
-									>
-										{labels.downloadCv}
-									</a>
+								<div className="sm:col-start-2 sm:row-start-2">
+									<p className="pt-1 sm:pt-4">
+										<a data-contact="cv" className="font-semibold" href={cv.href}>
+											{cv.label}
+										</a>
+									</p>
 								</div>
 							</div>
 
@@ -234,18 +262,18 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								aria-hidden="true"
 								className={[
 									// BACKDROP OVER HEADER DETAILS ONLY
-									"pointer-events-none absolute hidden backdrop-blur-sm",
+									"pointer-events-none absolute hidden [backdrop-filter:blur(8px)]",
 									// BLEED FOR BLUR
 									"-inset-x-6 top-0 -bottom-3 sm:-inset-x-8 sm:-bottom-4",
-									// SHOWN WHEN BLUR
-									"[html[data-overlay-blur]_&]:block",
+									// SHOW ONLY FOR MODALS
+									"[html:has(:modal)_&]:block",
 								].join(" ")}
 								data-header-details-backdrop
 							/>
 						</div>
 					</div>
 				</Container>
-			</header >
-		</>
+			</header>
+		</div>
 	);
 }

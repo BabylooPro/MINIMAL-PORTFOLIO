@@ -20,5 +20,6 @@ export const primaryRoutePaths = ["/", ...locales.map(getLocalePath)] as const;
 export function getStaticOutputPath(route: StaticRoute): string {
 	if (route.kind === "root") return "index.html";
 	if (route.kind === "not-found") return route.rootFallback ? "404.html" : `${route.locale}/404.html`;
+
 	return route.kind === "legal" ? `${route.locale}/${route.page}/index.html` : `${route.locale}/index.html`;
 }

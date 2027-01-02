@@ -1,59 +1,42 @@
-import type { ComponentType } from "react";
-
-import { EarIcon } from "@/src/components/icons/EarIcon";
-import { MessageIcon } from "@/src/components/icons/MessageIcon";
-import { PersonVoiceIcon } from "@/src/components/icons/PersonVoiceIcon";
-import { Section, SectionHeading } from "@/src/components/ui/Section";
-import { Tooltip } from "@/src/components/ui/Tooltip";
+import { Section } from "@/src/components/ui/Section";
+import { SkillList, skillGridClass } from "@/src/features/landing/SkillList";
 
 import type { Language } from "@/src/types/portfolio";
 
 type LanguagesSectionProps = {
-	moreInformationLabel: string;
 	title: string;
 	languages: readonly Language[];
 };
 
-type LanguageCapability = keyof Language["capabilities"];
-
-const capabilityDefinitions = [
-	{ id: "listening", Icon: EarIcon },
-	{ id: "speaking", Icon: PersonVoiceIcon },
-	{ id: "writing", Icon: MessageIcon },
-] as const satisfies readonly { id: LanguageCapability; Icon: ComponentType }[];
-
-export function LanguagesSection({ languages, moreInformationLabel, title }: Readonly<LanguagesSectionProps>) {
+export function LanguagesSection({ languages, title }: Readonly<LanguagesSectionProps>) {
 	if (languages.length === 0) return null;
 
 	return (
-		<Section labelledBy="languages-title">
-			<SectionHeading id="languages-title">{title}</SectionHeading>
+		<Section labelledBy="languages-title" title={title} highlight="items">
+			<ul
+				className={[
+					skillGridClass,
+					// LANGUAGE, LEVEL AND SKILL COLUMNS
+					"grid-cols-[auto_auto_auto_auto_1fr]",
+				].join(" ")}
+			>
+				{languages.map((language) => (
+					<li className="readable -my-0.75 col-span-full grid grid-cols-subgrid py-0.75 sm:items-center" key={language.id} id={language.id}>
+						<span className="font-semibold text-(--foreground-color)">{language.label}</span>
+						<span aria-hidden="true" className="font-semibold">-</span>
+						<span>{language.level}</span>
+						<span aria-hidden="true" className="hidden h-4 w-0.5 bg-(--border-color) sm:block" />
 
-			<ul className="mt-2 list-disc space-y-0.5 pl-5">
-				{languages.map((language, languageIndex) => (
-					<li key={language.label}>
-						{language.label}
-
-						<div className="relative top-px ml-1 inline-flex items-center gap-1">
-							<span aria-hidden="true">-</span>
-
-							{capabilityDefinitions.map(({ Icon, id }) => {
-								const capability = language.capabilities[id];
-								if (!capability) return null;
-
-								return (
-									<div className="relative inline-flex" key={id}>
-										<Tooltip
-											id={`language-${languageIndex}-${id}`}
-											trigger={<Icon />}
-											triggerLabel={moreInformationLabel}
-										>
-											<p>{capability}</p>
-										</Tooltip>
-									</div>
-								);
-							})}
-						</div>
+						<SkillList
+							className={[
+								// SPACING AFTER COMMAS
+								"[word-spacing:0.375rem] max-[23rem]:[word-spacing:0.1875rem]",
+								// RESPONSIVE ROW PLACEMENT
+								"mt-1 max-sm:col-span-full",
+								"sm:mt-0",
+							].join(" ")}
+							items={language.capabilities}
+						/>
 					</li>
 				))}
 			</ul>

@@ -21,7 +21,20 @@ export default function RootLayout({ children, dictionary, locale, page, usePage
 	const { messages, portfolio } = dictionary;
 
 	return (
-		<div className="overflow-x-clip">
+		<div
+			className={[
+				// BASE
+				"grid min-h-dvh grid-rows-[auto_1fr_auto] overflow-x-clip [&_main>:not(:has(.readable))]:overflow-x-clip",
+				// POINTER AND SELECTION
+				"cursor-default [&_:is(a,button)]:cursor-pointer [&_button]:select-none",
+				// LINK TYPOGRAPHY
+				"[&_a]:decoration-from-font [&_a]:underline-offset-[0.2em]",
+				// LINK FOCUS AND SCROLL MARGINS
+				"[&_a:focus-visible]:[outline:2px_solid_currentColor] [&_a:focus-visible]:outline-offset-4",
+				"[&_main_*]:scroll-my-24 [&_main_:target]:scroll-mt-[clamp(6rem,30svh,10rem)]",
+			].join(" ")}
+			id="top"
+		>
 			<Header
 				currentLocale={locale}
 				labels={messages.labels}

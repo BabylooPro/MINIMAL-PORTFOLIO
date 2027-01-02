@@ -1,12 +1,15 @@
 (() => {
 	if (window.location.pathname !== "/") return;
 
-	const supportedLocales = new Set(["en", "fr", "de"]);
-	const browserLanguages = Array.from(new Set([...(navigator.languages ?? []), navigator.language]));
-	const locale = browserLanguages
-		.filter((language) => typeof language === "string")
-		.map((language) => language.trim().toLowerCase().split("-")[0] ?? "")
-		.find((language) => supportedLocales.has(language));
+	for (const language of [...(navigator.languages ?? []), navigator.language]) {
+		if (typeof language !== "string") continue;
 
-	if (locale && locale !== "en") window.location.replace(`/${locale}/`);
+		const [locale] = language.trim().toLowerCase().split("-");
+		if (locale === "en") return;
+
+		if (locale === "fr" || locale === "de") {
+			window.location.replace(`/${locale}/`);
+			return;
+		}
+	}
 })();

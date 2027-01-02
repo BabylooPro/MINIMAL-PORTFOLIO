@@ -5,10 +5,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { aliasDefinitions } from "#config/aliases.mts";
 
 const projectDirectoryUrl = new URL("..", import.meta.url);
+
 const aliases = aliasDefinitions.map(({ prefix, target }) => ({
 	prefix,
 	directory: fileURLToPath(new URL(target, projectDirectoryUrl)),
 }));
+
 const extensions = ["", ".ts", ".tsx", ".js", ".mts", ".json"];
 
 function resolveAlias(specifier) {
@@ -28,5 +30,6 @@ function resolveAlias(specifier) {
 export function resolve(specifier, context, nextResolve) {
 	const target = resolveAlias(specifier);
 	if (!target) return nextResolve(specifier, context);
+
 	return { shortCircuit: true, url: pathToFileURL(target).href };
 }

@@ -51,22 +51,44 @@ jobs:
 
             - name: Check formatting and lint
               id: biome
-              run: pnpm check
+              run: pnpm check --reporter=github
 
-            - name: Run Node.js tests
+            - name: Check canonical Tailwind CSS classes
+              id: tailwind
+              run: |
+                  # GitHub displays up to ten error annotations per step.
+                  pnpm check:tailwind | awk -v extra="$RUNNER_TEMP/tailwind-errors" '
+                    /^::error / && ++count > 10 { print > extra; next }
+                    { print }
+                  '
+
+            - name: Show additional Tailwind CSS suggestions
+              if: failure() && steps.tailwind.outcome == 'failure'
+              run: |
+                  extra="$RUNNER_TEMP/tailwind-errors"
+                  if [[ -s "$extra" ]]; then cat "$extra"; fi
+
+            - name: Build client and server bundles
+              id: build
+              run: |
+                  pnpm refresh
+                  pnpm typecheck
+                  pnpm build:client
+                  pnpm build:server --sourcemap
+
+            - name: Run Node.js tests and prerender the site
               id: unit
               env:
                   PERFORMANCE_BUDGET_BASE_REF: ${{ github.event_name == 'push' && github.event.before || '' }}
               run: |
                   mkdir -p .cache/coverage
-                  pnpm test --experimental-test-coverage --test-coverage-exclude='__tests__/**' \
+                  NODE_V8_COVERAGE=.cache/prerender pnpm test --experimental-test-coverage --test-coverage-exclude='__tests__/**' \
                     --test-reporter=spec --test-reporter-destination=stdout \
-                    --test-reporter=./scripts/ci-report.mts --test-reporter-destination="$RUNNER_TEMP/unit.json"
+                    --test-reporter=./scripts/ci-report.mts --test-reporter-destination="$RUNNER_TEMP/unit.json" \
+                    '__tests__/**/*.test.*' __tests__/scripts/static-build.mts
                   grep -q '^DA:[0-9]*,[1-9]' .cache/coverage/node.info
-
-            - name: Build the static site
-              id: build
-              run: pnpm build
+                  grep -Fxq 'SF:scripts/prerender.mts' .cache/coverage/node.info
+                  grep -Fxq 'SF:vite.config.ts' .cache/coverage/node.info
 
             - name: Run browser integration tests
               id: browser
@@ -74,10 +96,11 @@ jobs:
                   BROWSER_COVERAGE: "1"
                   PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
               run: |
-                  pnpm build:client --sourcemap hidden --outDir .cache/client
                   pnpm test:browser --reporter=dot,json
                   node __tests__/browser/coverage.ts
                   grep -q '^DA:[0-9]*,[1-9]' .cache/browser/lcov.info
+                  grep -Fxq 'SF:app/server/entry.tsx' .cache/browser/lcov.info
+                  grep -Fxq 'SF:app/client/site-controller.ts' .cache/browser/lcov.info
                   mv .cache/browser/lcov.info .cache/coverage/browser.info
 
             - name: Check the performance budget

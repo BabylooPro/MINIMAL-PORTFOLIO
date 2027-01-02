@@ -1,4 +1,5 @@
 import { performanceBudget } from "@/config/performance-budget.mts";
+import { compareFilePaths } from "@/scripts/files.mts";
 
 function createCheck({ id, section, label, current, maximum, passed, detail = null }) {
 	return { id, section, label, current, maximum, status: passed ? "PASS" : "FAIL", detail };
@@ -12,35 +13,26 @@ function equalCheck({ id, section, label, current, expected, detail = null }) {
 	return createCheck({ id, section, label, current, maximum: expected, passed: current === expected, detail });
 }
 
-function booleanCheck({ id, section, label, current, expected, detail = null }) {
-	return createCheck({ id, section, label, current, maximum: expected, passed: current === expected, detail });
-}
-
 function getOutputIntegrityFailures(measurement, budget) {
+	if (!measurement.outputExists) return ["dist/ does not exist. Run a production build first."];
+
 	const failures: string[] = [];
-
-	if (!measurement.outputExists) {
-		failures.push("dist/ does not exist. Run a production build first.");
-		return failures;
-	}
-
-	const actualHtmlPaths = measurement.html.map((page) => page.relativePath).sort();
-	const expectedHtmlPaths = [...budget.html.expectedOutputPaths].sort((first, second) => Number(first > second) - Number(first < second));
+	const actualHtmlPaths = measurement.html.map((page) => page.relativePath).sort(compareFilePaths);
+	const expectedHtmlPaths = budget.html.expectedOutputPaths.toSorted(compareFilePaths);
 	const missingHtmlPaths = expectedHtmlPaths.filter((filePath) => !actualHtmlPaths.includes(filePath));
 	const unexpectedHtmlPaths = actualHtmlPaths.filter((filePath) => !expectedHtmlPaths.includes(filePath));
 
 	if (missingHtmlPaths.length > 0) failures.push(`Missing generated HTML pages: ${missingHtmlPaths.join(", ")}.`);
 	if (unexpectedHtmlPaths.length > 0) failures.push(`Unexpected generated HTML pages: ${unexpectedHtmlPaths.join(", ")}.`);
 
-	for (const requiredPath of ["_headers", "sitemap.xml", "og-image.jpg"]) {
+	for (const requiredPath of ["_headers", "sitemap.xml", "og-image.jpg"])
 		if (!measurement.files.includes(requiredPath)) failures.push(`Missing required production output: ${requiredPath}.`);
-	}
 
 	if (measurement.files.some((filePath) => filePath.endsWith(".mp4"))) failures.push("Cloudflare Pages output must not contain MP4 files.");
 
-	for (const artifactDirectory of [".vite/", "server/"]) {
-		if (measurement.files.some((filePath) => filePath.startsWith(artifactDirectory))) failures.push(`Unpruned build artifact found: ${artifactDirectory}`);
-	}
+	for (const artifactDirectory of [".vite/", "server/"])
+		if (measurement.files.some((filePath) => filePath.startsWith(artifactDirectory)))
+			failures.push(`Unpruned build artifact found: ${artifactDirectory}`);
 
 	return failures;
 }
@@ -118,21 +110,21 @@ export function validatePerformanceBudget(measurement, budget = performanceBudge
 			maximum: budget.css.maximumGzipBytes,
 		}),
 
-		booleanCheck({
+		equalCheck({
 			id: "root-theme-bootstrap",
 			section: "Architecture",
 			label: "Root theme bootstrap",
 			current: Boolean(rootPage?.inlineScripts.themeBootstrap),
 			expected: true,
 		}),
-		booleanCheck({
+		equalCheck({
 			id: "root-locale-redirect",
 			section: "Architecture",
 			label: "Root locale redirect",
 			current: Boolean(rootPage?.inlineScripts.localeRedirect),
 			expected: true,
 		}),
-		booleanCheck({
+		equalCheck({
 			id: "localized-inline-scripts",
 			section: "Architecture",
 			label: "Localized inline script contract",
@@ -150,14 +142,14 @@ export function validatePerformanceBudget(measurement, budget = performanceBudge
 			current: measurement.architecture.reactRuntimeBytes,
 			maximum: budget.architecture.expectedReactRuntimeBytes,
 		}),
-		booleanCheck({
+		equalCheck({
 			id: "client-side-hydration",
 			section: "Architecture",
 			label: "Client-side hydration",
 			current: measurement.architecture.clientSideHydration,
 			expected: budget.architecture.expectedClientHydration,
 		}),
-		booleanCheck({
+		equalCheck({
 			id: "client-i18n-runtime",
 			section: "Architecture",
 			label: "Client-side i18n runtime",
@@ -180,17 +172,16 @@ export function validatePerformanceBudget(measurement, budget = performanceBudge
 		}),
 	);
 
-	for (const page of measurement.html) {
+	for (const page of measurement.html)
 		checks.push(
 			maximumCheck({
 				id: `html-${page.relativePath}`,
 				section: page.group === "primary" ? "HTML" : "Secondary HTML",
 				label: page.route,
 				current: page.gzipBytes,
-				maximum: budget.html.maximumGzipBytesPerPage,
+				maximum: budget.html.maximumGzipBytesByPath?.[page.relativePath] ?? budget.html.maximumGzipBytesPerPage,
 			}),
 		);
-	}
 
 	checks.push(
 		equalCheck({
@@ -216,7 +207,7 @@ export function validatePerformanceBudget(measurement, budget = performanceBudge
 		}),
 	);
 
-	for (const preview of measurement.media.previews.files) {
+	for (const preview of measurement.media.previews.files)
 		checks.push(
 			maximumCheck({
 				id: `preview-${preview.name}`,
@@ -226,7 +217,6 @@ export function validatePerformanceBudget(measurement, budget = performanceBudge
 				maximum: budget.media.maximumPreviewFileBytes,
 			}),
 		);
-	}
 
 	const failedChecks = checks.filter((check) => check.status === "FAIL");
 

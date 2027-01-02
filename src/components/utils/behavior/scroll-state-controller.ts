@@ -1,81 +1,122 @@
-import {
-	bindBackToTop, markCollapsibleElementsReady, measureHeaderElements, observeHeaderElements, queryScrollStateElements, resetCollapsibleElements, resetDesktopHeaderStyles,
-	resetHeaderIdentityStyles, updateBackToTopVisibility, updateCollapsibleElements, updateDesktopScrollState,
-	updateHeaderIdentity, updateMobileScrollState,
-} from "@/src/components/utils/behavior/header-scroll-dom";
-import { isDocumentAtBottom } from "@/src/components/utils/behavior/header-scroll-state";
+import { clamp, desktop, header as pageTop, profile, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
+import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile-role-rotator";
 
+type ContactRow = [element: HTMLElement, links: NodeListOf<HTMLAnchorElement>, height: number];
 
-export function initializeScrollStateController(): void {
-	const desktopViewport = matchMedia("(min-width: 40rem)");
+export const initializeScrollStateController = (): void => {
+	const backToTop = document.querySelector<HTMLAnchorElement>("#back");
+	const details = document.querySelector<HTMLElement>("#contacts");
+	if (!details || !backToTop || !pageTop) return;
 
-	queryScrollStateElements();
+	let rows: ContactRow[];
+	let threshold: number;
+	let distance: number;
+	let previousProgress: number;
 
-	let animationFrame: number | undefined;
-	let collapseMode: "desktop" | "mobile" | undefined;
+	const synchronizeRole = initializeMobileRoleRotator();
+	const offsets = [0];
 
-	function setCollapseMode(mode: "desktop" | "mobile"): boolean {
-		if (collapseMode === mode) return false;
-		collapseMode = mode;
+	const render = (progress: number) => {
+		pageTop.style.setProperty("--scroll", String(progress));
 
-		resetCollapsibleElements();
-		resetHeaderIdentityStyles();
+		rows.forEach(([row, links, height], index) => {
+			const step = desktop.matches && index === 3 ? 1 : index;
+			const phase = (progress - step * 0.22) * 8;
+			const hidden = phase >= 1;
 
-		return true;
-	}
+			row.hidden = hidden && "until-found";
+			offsets[index + 1] = (offsets[step] as number) + height * clamp(2 - phase);
+			row.style.opacity = String(1 - phase);
+			row.style.translate = `0 ${offsets[step]}px`;
 
-	function updateScrollState(): void {
-		animationFrame = undefined;
-		updateBackToTopVisibility();
+			links.forEach((link) => {
+				const icon = document.querySelector(`#${link.dataset.contact}`) as HTMLAnchorElement;
+				icon.style.opacity = String(phase - 1);
+				icon.inert = !hidden;
+				if (document.activeElement === (hidden ? link : icon)) (hidden ? icon : link).focus({ preventScroll: true });
+			});
+		});
 
-		if (!desktopViewport.matches) {
-			if (setCollapseMode("mobile")) resetDesktopHeaderStyles();
+		previousProgress = progress;
+		details.style.height = `${offsets[desktop.matches ? 3 : 4]}px`;
+	};
 
-			updateMobileScrollState();
-			return;
+	const update = () => {
+		backToTop.hidden = threshold >= scrollY;
+
+		const progress = clamp(scrollY / distance);
+		if (previousProgress === progress) return;
+
+		if (!previousProgress || !progress) synchronizeRole?.();
+		render(progress);
+	};
+
+	const measure = () => {
+		synchronizeRole?.();
+
+		rows = Array.from(details.children as HTMLCollectionOf<HTMLElement>, (row) => {
+			row.hidden = false;
+			return [row, row.querySelectorAll<HTMLAnchorElement>("[data-contact]"), row.offsetHeight];
+		});
+
+		render(0);
+		distance = details.offsetHeight + (desktop.matches ? 56 : 0);
+
+		if (profile) threshold = distance + profile.offsetHeight + (desktop.matches ? 20 : 24);
+		else threshold = 0;
+
+		(pageTop.parentElement as HTMLElement).style.height = `${pageTop.offsetHeight}px`;
+		update();
+	};
+
+	let timeout: number;
+	let dismiss: (() => void) | undefined;
+
+	pageTop.onclick = (event) => {
+		const link = event.target as HTMLAnchorElement;
+		if (!link.href || event.button) return;
+
+		const feedback = link.querySelector("output");
+
+		if (feedback && getSelection()?.isCollapsed) {
+			clearTimeout(timeout);
+			dismiss?.();
+
+			const hide = () => { feedback.textContent = "" };
+			dismiss = hide;
+
+			void navigator.clipboard?.writeText?.(link.pathname).then(() => {
+				if (dismiss !== hide) return;
+
+				feedback.textContent = pageTop.dataset.copied as string;
+				timeout = setTimeout(hide, 1500);
+			}, () => { });
 		}
 
-		const progress = Math.min(scrollY / 180, 1);
+		if (!link.hreflang) return;
 
-		setCollapseMode("desktop");
-		updateDesktopScrollState(progress, isDocumentAtBottom());
-		updateHeaderIdentity(progress);
-		updateCollapsibleElements(progress);
-	}
+		const anchors = Array.from(document.querySelectorAll<HTMLElement>("h2,.readable[id]"));
+		const end = document.body.offsetHeight <= scrollY + innerHeight + 1;
+		const position = end ? innerHeight : Math.min(innerHeight * 0.3, 161);
 
-	function scheduleScrollStateUpdate(): void {
-		if (animationFrame !== undefined) return;
-		animationFrame = requestAnimationFrame(updateScrollState);
-	}
+		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id || "" : "";
+	};
 
-	function handleScroll(): void {
-		if (!desktopViewport.matches) {
-			updateBackToTopVisibility();
-			updateMobileScrollState();
-			return;
-		}
+	backToTop.onclick = (event) => {
+		if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
-		scheduleScrollStateUpdate();
-	}
+		event.preventDefault();
+		pageTop.focus({ preventScroll: true });
+		scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
+	};
 
-	function handleObservedResize(): void {
-		measureHeaderElements();
-		scheduleScrollStateUpdate();
-	}
+	details.onbeforematch = () => scrollTo(0, 0);
 
-	addEventListener("scroll", handleScroll, { passive: true });
-	addEventListener("resize", scheduleScrollStateUpdate);
-	addEventListener("pageshow", updateScrollState);
-	addEventListener("beforeprint", resetCollapsibleElements);
-	addEventListener("afterprint", updateScrollState);
+	new ResizeObserver(measure).observe(document.querySelector("#role") as HTMLElement);
 
-	bindBackToTop();
+	addEventListener("beforeprint", () => render(0));
+	addEventListener("afterprint", measure);
+	addEventListener("scroll", update);
 
-	desktopViewport.addEventListener("change", updateScrollState);
-
-	observeHeaderElements(new ResizeObserver(handleObservedResize));
-
-	measureHeaderElements();
-	markCollapsibleElementsReady();
-	updateScrollState();
-}
+	measure();
+};

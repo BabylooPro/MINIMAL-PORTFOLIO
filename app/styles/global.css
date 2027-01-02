@@ -1,142 +1,129 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "@/app/styles/print.css";
+@source "../../index.html";
+@source "../**/*.tsx";
+@source "../../src/**/*.tsx";
+
+@property --slide {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --preview-zoom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 
 :root {
-	--background-color: #ffffff;
-	--active-hover-color: #262626;
-	--border-color: #a3a3a3;
-	--body-color: #000000;
-	--foreground-color: #000000;
-	--inactive-hover-color: #e6e6e6;
-	--muted-color: #737373;
+  @apply overscroll-y-none has-[:modal]:overflow-hidden;
+  -webkit-tap-highlight-color: transparent;
 
-	font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	font-synthesis: none;
-	text-rendering: optimizeLegibility;
-	color: var(--foreground-color);
-	background: var(--background-color);
-	color-scheme: light dark;
+  --background-color: #ffffff;
+  --active-hover-color: #262626;
+  --border-color: #a3a3a3;
+  --body-color: #000000;
+  --foreground-color: #000000;
+  --inactive-hover-color: #e6e6e6;
+  --muted-color: #737373;
+
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color: var(--foreground-color);
+  background: var(--background-color);
+  color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
-	:root:not([data-theme]) {
-		--background-color: #000000;
-		--active-hover-color: #d9d9d9;
-		--border-color: #737373;
-		--body-color: #e2e2e2;
-		--foreground-color: #ffffff;
-		--inactive-hover-color: #1a1a1a;
-		--muted-color: #a3a3a3;
+  :root:not([data-theme]) {
+    --background-color: #000000;
+    --active-hover-color: #d9d9d9;
+    --border-color: #737373;
+    --body-color: #e2e2e2;
+    --foreground-color: #ffffff;
+    --inactive-hover-color: #1a1a1a;
+    --muted-color: #a3a3a3;
 
-		color-scheme: dark;
-	}
+    color-scheme: dark;
+  }
 }
 
 :root[data-theme="dark"] {
-	--background-color: #000000;
-	--active-hover-color: #d9d9d9;
-	--border-color: #737373;
-	--body-color: #e2e2e2;
-	--foreground-color: #ffffff;
-	--inactive-hover-color: #1a1a1a;
-	--muted-color: #a3a3a3;
+  --background-color: #000000;
+  --active-hover-color: #d9d9d9;
+  --border-color: #737373;
+  --body-color: #e2e2e2;
+  --foreground-color: #ffffff;
+  --inactive-hover-color: #1a1a1a;
+  --muted-color: #a3a3a3;
 
-	color-scheme: dark;
+  color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-	color-scheme: light;
+  color-scheme: light;
 }
 
 ::selection {
-	background: var(--active-hover-color);
-	color: var(--background-color);
+  background: var(--active-hover-color);
+  color: var(--background-color);
 }
 
 * {
-	scrollbar-width: thin;
-	scrollbar-color: var(--border-color) transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
 }
 
-li::marker {
-	color: var(--muted-color);
+@layer components {
+  .readable {
+    @apply relative isolate -mx-2 px-2;
+  }
+
+  .readable::before {
+    content: "";
+    @apply absolute -inset-x-4 inset-y-0 -z-10;
+  }
+
+  .readable:has(.skill-term > :not([hidden]) ~ :not([hidden])) {
+    position: static;
+    isolation: auto;
+
+    &::before {
+      content: none;
+    }
+  }
 }
 
-button {
-	user-select: none;
-}
+@media screen and (forced-colors: none) {
+  .reading {
+    background-color: light-dark(#252525, #d8d8d8);
+    color: var(--background-color);
+    --border-color: var(--background-color);
+    --foreground-color: var(--background-color);
+    --muted-color: var(--background-color);
+  }
 
-html {
-	background: var(--background-color);
-	scroll-behavior: smooth;
-	-webkit-tap-highlight-color: transparent;
-}
+  .reading:not(:has(.skill-term)) {
+    --body-color: var(--background-color);
+  }
 
-@media (prefers-reduced-motion: reduce) {
-	html {
-		scroll-behavior: auto;
-	}
-
-	[data-mobile-role] + [data-mobile-role]::before {
-		content: " | ";
-	}
-}
-
-@layer base {
-	@media (prefers-reduced-motion: reduce) {
-		[data-mobile-role][hidden] {
-			/* biome-ignore lint/complexity/noImportantStyles: the Tailwind preflight rule this overrides is itself !important, so nothing else can win */
-			display: inline !important;
-		}
-	}
-}
-
-body {
-	background: var(--background-color);
-	color: var(--body-color);
-	min-height: 100vh;
-	margin: 0;
-	overflow-anchor: none;
-}
-
-html, body {
-	overscroll-behavior-y: none;
-}
-
-main > * {
-	overflow-x: clip;
-}
-
-@media (width >= 40rem) {
-	[data-header-morph="avatar"] {
-		translate: 0 calc(var(--header-morph) * 0.5rem);
-	}
-
-	[data-header-morph="name"] {
-		transform-origin: left;
-		translate: 0 calc(var(--header-morph) * -0.125rem);
-		scale: calc(1 - var(--header-morph) / 3);
-	}
-
-	[data-header-morph="role"] {
-		transform-origin: 0 0.75rem;
-		translate: calc(var(--header-morph) * 3.25rem) calc(var(--header-morph) * -1.1875rem);
-		scale: calc(1 - var(--header-morph) / 8);
-	}
+  .reading::selection,
+  .reading *::selection {
+    background: var(--background-color);
+    color: var(--active-hover-color);
+  }
 }
 
 @layer base {
-	a {
-		color: inherit;
-	}
-}
-
-a {
-	text-decoration-thickness: from-font;
-	text-underline-offset: 0.2em;
-}
-
-a:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 4px;
+  span[data-role][hidden] {
+    @apply sm:inline! sm:[content-visibility:visible]!;
+  }
 }

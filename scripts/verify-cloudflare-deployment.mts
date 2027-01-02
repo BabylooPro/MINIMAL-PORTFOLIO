@@ -17,7 +17,8 @@ const [siteArgument, ...extraArguments] = process.argv.slice(2);
 if (!siteArgument || extraArguments.length > 0) throw new Error(`Usage: pnpm verify:cloudflare <${rootUrl}>`);
 
 const siteUrl = new URL(siteArgument);
-if (siteUrl.protocol !== "https:" || siteUrl.pathname !== "/" || siteUrl.search || siteUrl.hash) throw new TypeError("The site URL must be an HTTPS origin without a path, query, or fragment.");
+if (siteUrl.protocol !== "https:" || siteUrl.pathname !== "/" || siteUrl.search || siteUrl.hash)
+	throw new TypeError("The site URL must be an HTTPS origin without a path, query, or fragment.");
 
 function requireHeader(response, name, expectedValue) {
 	const value = response.headers.get(name);
@@ -32,6 +33,7 @@ async function requireLocalizedNotFound(pathname, expectedText) {
 }
 
 const builtHomepage = await readFile(path.join(defaultOutputDirectory, "index.html"), "utf8");
+
 const builtAssetPaths = [
 	/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/u.exec(builtHomepage)?.[1],
 	/<script\b[^>]*\bsrc="([^"]+)"[^>]*\bdata-site-controller/u.exec(builtHomepage)?.[1],
@@ -47,6 +49,7 @@ async function fetchPublished(url, isPublished, describeFailure, attempt = 1): P
 	if (attempt === maxAttempts) throw new Error(`${describeFailure(response)} Gave up after ${maxAttempts} attempts.`);
 
 	await delay(5_000);
+
 	return fetchPublished(url, isPublished, describeFailure, attempt + 1);
 }
 
@@ -65,9 +68,11 @@ requireHeader(homepageResponse, "referrer-policy", "strict-origin-when-cross-ori
 requireHeader(homepageResponse, "permissions-policy", "camera=()");
 
 const allowedScriptOrigins = new Set([siteUrl.origin, ...performanceBudget.architecture.allowedRuntimeOrigins]);
+
 for (const [, scriptSource] of homepageHtml.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gu)) {
 	const scriptOrigin = new URL(scriptSource, siteUrl).origin;
-	if (!allowedScriptOrigins.has(scriptOrigin)) throw new Error(`The deployed homepage loads a script from an unexpected origin: ${scriptSource}.`);
+	if (!allowedScriptOrigins.has(scriptOrigin))
+		throw new Error(`The deployed homepage loads a script from an unexpected origin: ${scriptSource}.`);
 }
 
 await Promise.all(builtAssetPaths.map(async (assetPath) => {
@@ -84,10 +89,12 @@ const mediaSourceMatch = /<source src="([^"]+)" type="video\/mp4"/u.exec(homepag
 if (!mediaSourceMatch?.[1]) throw new Error("The homepage does not contain a Proof Work MP4 source.");
 
 const mediaUrl = new URL(mediaSourceMatch[1], siteUrl);
-if (mediaUrl.protocol !== "https:" || mediaUrl.origin === siteUrl.origin) throw new Error("Proof Work MP4 files must be served from a separate HTTPS media origin.");
+if (mediaUrl.protocol !== "https:" || mediaUrl.origin === siteUrl.origin)
+	throw new Error("Proof Work MP4 files must be served from a separate HTTPS media origin.");
 
 const mediaResponse = await fetch(mediaUrl, { headers: { Range: "bytes=0-1" }, redirect: "manual" });
-if (mediaResponse.status !== 206 || !mediaResponse.headers.get("content-range")) throw new Error(`Expected a byte-range response from ${mediaUrl}. Received: ${mediaResponse.status}.`);
+if (mediaResponse.status !== 206 || !mediaResponse.headers.get("content-range"))
+	throw new Error(`Expected a byte-range response from ${mediaUrl}. Received: ${mediaResponse.status}.`);
 
 const localizedNotFoundChecks = [
 	{ locale: defaultLocale, pathname: "/missing-cloudflare-check" },
