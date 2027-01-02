@@ -1,4 +1,5 @@
 import { performanceBudget } from "@/config/performance-budget.mts";
+import { compareFilePaths } from "@/scripts/files.mts";
 
 function createCheck({ id, section, label, current, maximum, passed, detail = null }) {
 	return { id, section, label, current, maximum, status: passed ? "PASS" : "FAIL", detail };
@@ -16,8 +17,8 @@ function getOutputIntegrityFailures(measurement, budget) {
 	if (!measurement.outputExists) return ["dist/ does not exist. Run a production build first."];
 
 	const failures: string[] = [];
-	const actualHtmlPaths = measurement.html.map((page) => page.relativePath).sort();
-	const expectedHtmlPaths = [...budget.html.expectedOutputPaths].sort();
+	const actualHtmlPaths = measurement.html.map((page) => page.relativePath).sort(compareFilePaths);
+	const expectedHtmlPaths = budget.html.expectedOutputPaths.toSorted(compareFilePaths);
 	const missingHtmlPaths = expectedHtmlPaths.filter((filePath) => !actualHtmlPaths.includes(filePath));
 	const unexpectedHtmlPaths = actualHtmlPaths.filter((filePath) => !expectedHtmlPaths.includes(filePath));
 

@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 
+import { compareFilePaths } from "./files.mts";
+
 const gitExecutablePath = process.env.GIT_EXECUTABLE_PATH ?? "git";
 
 function toProjectRelativePath(projectDirectory: string, filePath: string): string {
@@ -31,7 +33,7 @@ export function getIgnoredProjectFiles(projectDirectory: string, filePaths: read
 		git.on("error", (error) => reject(new Error(`Unable to evaluate .gitignore rules: ${error.message}`)));
 
 		git.on("close", (code) => {
-			if (code === 0) return resolve(output.split("\0").filter(Boolean).sort());
+			if (code === 0) return resolve(output.split("\0").filter(Boolean).sort(compareFilePaths));
 			if (code === 1) return resolve([]);
 
 			const reason = errorOutput.trim() || `git exited with ${code}`;
