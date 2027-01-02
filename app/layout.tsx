@@ -29,7 +29,7 @@ export default function RootLayout({ children, dictionary, locale, page, usePage
 				"cursor-default [&_:is(a,button)]:cursor-pointer [&_button]:select-none",
 				// LINK TYPOGRAPHY
 				"[&_a]:decoration-from-font [&_a]:underline-offset-[0.2em]",
-				// LINK FOCUS
+				// LINK FOCUS AND SCROLL MARGINS
 				"[&_a:focus-visible]:[outline:2px_solid_currentColor] [&_a:focus-visible]:outline-offset-4",
 				"[&_main_*]:scroll-my-24 [&_main_:target]:scroll-mt-[clamp(6rem,30svh,10rem)]",
 			].join(" ")}

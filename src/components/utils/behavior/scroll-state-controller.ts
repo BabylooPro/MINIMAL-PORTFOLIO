@@ -1,20 +1,21 @@
 import { clamp, desktop, header as pageTop, profile, reducedMotion } from "@/src/components/utils/behavior/header-scroll-state";
 import { initializeMobileRoleRotator } from "@/src/features/landing/utils/mobile-role-rotator";
 
+type ContactRow = [element: HTMLElement, links: NodeListOf<HTMLAnchorElement>, height: number];
+
 export const initializeScrollStateController = (): void => {
 	const backToTop = document.querySelector<HTMLAnchorElement>("#back");
 	const details = document.querySelector<HTMLElement>("#contacts");
 	if (!details || !backToTop || !pageTop) return;
 
-	type ContactRow = [element: HTMLElement, links: NodeListOf<HTMLAnchorElement>, height: number];
 	let rows: ContactRow[];
 	let threshold: number;
 	let distance: number;
-	let previous: number;
+	let previousProgress: number;
 
 	const synchronizeRole = initializeMobileRoleRotator();
-
 	const offsets = [0];
+
 	const render = (progress: number) => {
 		pageTop.style.setProperty("--scroll", String(progress));
 
@@ -22,6 +23,7 @@ export const initializeScrollStateController = (): void => {
 			const step = desktop.matches && index === 3 ? 1 : index;
 			const phase = (progress - step * 0.22) * 8;
 			const hidden = phase >= 1;
+
 			row.hidden = hidden && "until-found";
 			offsets[index + 1] = (offsets[step] as number) + height * clamp(2 - phase);
 			row.style.opacity = String(1 - phase);
@@ -34,68 +36,87 @@ export const initializeScrollStateController = (): void => {
 				if (document.activeElement === (hidden ? link : icon)) (hidden ? icon : link).focus({ preventScroll: true });
 			});
 		});
-		previous = progress;
+
+		previousProgress = progress;
 		details.style.height = `${offsets[desktop.matches ? 3 : 4]}px`;
 	};
 
 	const update = () => {
 		backToTop.hidden = threshold >= scrollY;
+
 		const progress = clamp(scrollY / distance);
-		if (previous === progress) return;
-		if (!previous || !progress) synchronizeRole?.();
+		if (previousProgress === progress) return;
+
+		if (!previousProgress || !progress) synchronizeRole?.();
 		render(progress);
 	};
 
 	const measure = () => {
 		synchronizeRole?.();
+
 		rows = Array.from(details.children as HTMLCollectionOf<HTMLElement>, (row) => {
 			row.hidden = false;
 			return [row, row.querySelectorAll<HTMLAnchorElement>("[data-contact]"), row.offsetHeight];
 		});
+
 		render(0);
 		distance = details.offsetHeight + (desktop.matches ? 56 : 0);
+
 		if (profile) threshold = distance + profile.offsetHeight + (desktop.matches ? 20 : 24);
 		else threshold = 0;
+
 		(pageTop.parentElement as HTMLElement).style.height = `${pageTop.offsetHeight}px`;
 		update();
 	};
 
 	let timeout: number;
 	let dismiss: (() => void) | undefined;
+
 	pageTop.onclick = (event) => {
 		const link = event.target as HTMLAnchorElement;
 		if (!link.href || event.button) return;
+
 		const feedback = link.querySelector("output");
+
 		if (feedback && getSelection()?.isCollapsed) {
 			clearTimeout(timeout);
 			dismiss?.();
+
 			const hide = () => { feedback.textContent = "" };
 			dismiss = hide;
+
 			void navigator.clipboard?.writeText?.(link.pathname).then(() => {
 				if (dismiss !== hide) return;
+
 				feedback.textContent = pageTop.dataset.copied as string;
 				timeout = setTimeout(hide, 1500);
-			}, () => {});
+			}, () => { });
 		}
+
 		if (!link.hreflang) return;
+
 		const anchors = Array.from(document.querySelectorAll<HTMLElement>("h2,.readable[id]"));
 		const end = document.body.offsetHeight <= scrollY + innerHeight + 1;
 		const position = end ? innerHeight : Math.min(innerHeight * 0.3, 161);
+
 		link.hash = scrollY > distance ? anchors.findLast((item) => item.getBoundingClientRect().top <= position)?.id || "" : "";
 	};
 
 	backToTop.onclick = (event) => {
 		if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
 		event.preventDefault();
 		pageTop.focus({ preventScroll: true });
 		scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
 	};
 
 	details.onbeforematch = () => scrollTo(0, 0);
-	// THE ROLE BOX TRACKS TEXT ZOOM AND BREAKPOINTS BUT NOT SCROLL TRANSFORMS
+
 	new ResizeObserver(measure).observe(document.querySelector("#role") as HTMLElement);
+
 	addEventListener("beforeprint", () => render(0));
 	addEventListener("afterprint", measure);
 	addEventListener("scroll", update);
+
 	measure();
 };

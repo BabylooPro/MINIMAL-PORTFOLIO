@@ -10,6 +10,7 @@ type LanguageSwitcherProps = {
 export function LanguageSwitcher({ currentLocale, label, page }: Readonly<LanguageSwitcherProps>) {
 	const choices = locales.map((locale) => {
 		const config = localeConfigs[locale];
+
 		return {
 			id: locale,
 			isSelected: locale === currentLocale,

@@ -1,6 +1,9 @@
 import { createLocalizedExperiences, type LocalizedExperienceContent } from "@/src/features/landing/data/portfolio/shared/experiences";
 import { createLanguages } from "@/src/features/landing/data/portfolio/shared/languages";
-import { createProfileTitles, experienceYears, publicLocation, sharedPortfolioDetails, specialization } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
+import {
+	createProfileTitles, experienceYears, publicLocation,
+	sharedPortfolioDetails, specialization,
+} from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { createSkillGroups, type LocalizedSkillGroupLabels } from "@/src/features/landing/data/portfolio/shared/skill-groups";
 
 import type { Portfolio } from "@/src/types/portfolio";
@@ -101,4 +104,3 @@ function experienceContent() {
 		},
 	} satisfies LocalizedExperienceContent;
 }
-

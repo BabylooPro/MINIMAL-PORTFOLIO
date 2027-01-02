@@ -7,9 +7,7 @@ import { type AppRoute, getRouteLocale, getRouteTitle } from "@/app/routing/rout
 import { sharedPortfolioDetails } from "@/src/features/landing/data/portfolio/shared/portfolio-details";
 import { defaultLocale, getLegalPageAbsoluteUrl, localeConfigs, rootUrl } from "@/src/lib/i18n/config";
 
-import type { Dictionary } from "@/src/lib/i18n/dictionaries";
-
-import { getDictionary } from "@/src/lib/i18n/dictionaries";
+import { type Dictionary, getDictionary } from "@/src/lib/i18n/dictionaries";
 import { validateDictionaries } from "@/src/lib/i18n/validate";
 import { socialImage } from "@/src/lib/seo/social-image";
 import { createStructuredData, createWebPageStructuredData } from "@/src/lib/seo/structured-data";
@@ -34,19 +32,19 @@ type RenderedPage = {
 	structuredData: object;
 };
 
-let dictionariesAreValidated = false;
-
 type PageMetadata = Omit<RenderedPage, "appHtml" | "lang" | "ogLocale" | "socialTitle" | "socialDescription" | "socialImage">;
+
+let dictionariesAreValidated = false;
 
 function renderPageHtml(content: ReactNode): string {
 	return renderToStaticMarkup(content).replaceAll('data-until-found=""', 'hidden="until-found"');
 }
 
 function validateBeforeRendering(): void {
-	if (!dictionariesAreValidated) {
-		validateDictionaries();
-		dictionariesAreValidated = true;
-	}
+	if (dictionariesAreValidated) return;
+
+	validateDictionaries();
+	dictionariesAreValidated = true;
 }
 
 function createRenderedPage(route: AppRoute, dictionary: Dictionary, metadata: PageMetadata): RenderedPage {

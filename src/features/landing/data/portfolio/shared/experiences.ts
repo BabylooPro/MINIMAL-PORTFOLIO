@@ -84,6 +84,7 @@ export function createLocalizedExperiences(content: LocalizedExperienceContent):
 		const { context, ...experience }: ExperienceMetadata = entry;
 		const title = experience.title ?? localized.title;
 		if (!title) throw new Error(`Missing title for ${experience.id}.`);
+
 		return { ...experience, ...localized, title, ...(context ? { context: context.map((key) => content.work[key]) } : {}) };
 	});
 }

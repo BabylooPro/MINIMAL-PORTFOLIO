@@ -17,7 +17,16 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"preset": "recommended"
+			"preset": "recommended",
+			"style": {
+				"noExcessiveLinesPerFile": {
+					"level": "error",
+					"options": {
+						"maxLines": 500,
+						"skipBlankLines": false
+					}
+				}
+			}
 		}
 	},
 	"css": {
@@ -47,6 +56,16 @@
 			],
 			"formatter": {
 				"enabled": false
+			}
+		},
+		{
+			"includes": ["src/**/generated/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noExcessiveLinesPerFile": "off"
+					}
+				}
 			}
 		}
 	],

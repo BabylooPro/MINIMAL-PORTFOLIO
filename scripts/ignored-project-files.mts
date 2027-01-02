@@ -25,13 +25,15 @@ export function getIgnoredProjectFiles(projectDirectory: string, filePaths: read
 		git.stdout.setEncoding("utf8");
 		git.stderr.setEncoding("utf8");
 
-		git.stdout.on("data", (chunk) => output += chunk );
-		git.stderr.on("data", (chunk) => errorOutput += chunk );
+		git.stdout.on("data", (chunk) => output += chunk);
+		git.stderr.on("data", (chunk) => errorOutput += chunk);
 
-		git.on("error", (error) => reject(new Error(`Unable to evaluate .gitignore rules: ${error.message}`)) );
+		git.on("error", (error) => reject(new Error(`Unable to evaluate .gitignore rules: ${error.message}`)));
+
 		git.on("close", (code) => {
-			if (code === 0) { resolve(output.split("\0").filter(Boolean).sort((first, second) => Number(first > second) - Number(first < second))); return; }
-			if (code === 1) { resolve([]); return; }
+			if (code === 0) return resolve(output.split("\0").filter(Boolean).sort());
+			if (code === 1) return resolve([]);
+
 			const reason = errorOutput.trim() || `git exited with ${code}`;
 			reject(new Error(`Unable to evaluate .gitignore rules: ${reason}`));
 		});

@@ -85,13 +85,11 @@ function VideoPreview({ position, src }: Readonly<{ position: "previous" | "cent
 			<img
 				alt=""
 				className={[
-					// IMAGE TRANSFORM
+					// IMAGE TRANSFORM AND SURFACE
 					transformClass,
-					// IMAGE SURFACE
 					"size-full border border-transparent object-cover",
-					// FILTER TRANSITION
+					// SIDE PREVIEW FILTER AND TRANSITION
 					"motion-safe:[transition:filter_.27s]",
-					// SIDE PREVIEW FILTER
 					"[[data-proof-work-preview=previous],[data-proof-work-preview=next]]:filter-[grayscale(calc(1-var(--highlight)*.25))_brightness(calc(.8+var(--highlight)*.14))]",
 				].join(" ")}
 				data-proof-work-preview={position}
@@ -125,8 +123,10 @@ function VideoPreviewButton({ direction, label }: Readonly<{ direction: "previou
 
 export function ProofWorkSection({ content, links, locale, title }: Readonly<ProofWorkSectionProps>) {
 	const total = String(videos.length);
+
 	const clips = videos.map((video, index) => {
 		const current = String(index + 1);
+
 		return {
 			...video,
 			label: `${content.video} ${current}`,
@@ -134,6 +134,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 			description: content.videoCounterTemplate.replace("{current}", current).replace("{total}", total),
 		};
 	});
+
 	const activeVideo = clips[0];
 	if (!activeVideo) return null;
 
@@ -166,13 +167,13 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 					"[--scale:.75] sm:[--scale:calc(16/22)]",
 					// TWO EXPOSED HALF-PREVIEWS SHARE THE WIDTH OF ONE SIDE CARD
 					"[--size:calc(100cqw/(1+var(--scale)))] [--side:calc(100cqw-var(--size))]",
-					// KEEP FRACTIONAL MOBILE CARD SIZES FROM SHIFTING THE STICKY FOOTER AT THE END OF THE PAGE
+					// ROUND UP TO PREVENT MOBILE FOOTER SHIFTS
 					"max-sm:min-h-[round(up,var(--size),1px)]",
 					// TRANSITION
 					"[--motion:--slide_.27s_cubic-bezier(.22,.74,.25,1),color_.27s,filter_.27s,opacity_.16s]",
 					// SIDE PREVIEW BORDER
 					"[--edge-color:color-mix(in_srgb,var(--border-color)_55%,var(--background-color))]",
-					// SIDE PREVIEW HOVER AND KEYBOARD FOCUS
+					// SIDE PREVIEW HOVER AND FOCUS
 					"hover:has-[>button:first-child:hover]:[--previous:1] hover:has-[>button:first-child:hover]:[--next:0]",
 					"hover:has-[>button:last-child:hover]:[--next:1] hover:has-[>button:last-child:hover]:[--previous:0]",
 					"has-[>button:first-child:focus-visible]:[--previous:1] has-[>button:last-child:focus-visible]:[--next:1]",
@@ -238,11 +239,8 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 					>
 						<span
 							className={[
-								// BASE
 								"size-20 animate-spin rounded-full",
-								// SPINNER BORDER
 								"border-[3px] border-white border-t-transparent",
-								// REDUCED MOTION
 								"motion-reduce:animate-none",
 							].join(" ")}
 						/>
@@ -254,6 +252,7 @@ export function ProofWorkSection({ content, links, locale, title }: Readonly<Pro
 						</svg>
 					</button>
 				</div>
+
 				<VideoPreviewButton direction="next" label={content.nextVideo} />
 			</div>
 

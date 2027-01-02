@@ -80,6 +80,7 @@ function getHtmlMediaReferences(html) {
 	return ["img", "video", "source"].flatMap((tagName) => getElements(html, tagName).flatMap((element) => {
 		const references: Array<{ kind: string; url: string; isFont: boolean }> = [];
 		const src = getAttribute(element, "src");
+
 		if (src) references.push({ kind: tagName, url: src, isFont: false });
 
 		const poster = tagName === "video" ? getAttribute(element, "poster") : null;
@@ -107,16 +108,15 @@ export function getCssResourceReferences(source) {
 
 export function getJavaScriptResourceReferences(source) {
 	const references: Array<{ kind: string; url: string; isFont: boolean }> = [];
+
 	const patterns = [
 		/\b(?:fetch|importScripts|Worker|EventSource|WebSocket)\s*\(\s*(['"])([^'"]+)\1/gi,
 		/\b(?:src|href)\s*=\s*(['"])([^'"]+)\1/gi,
 	];
 
-	for (const pattern of patterns) {
-		for (const match of source.matchAll(pattern)) {
+	for (const pattern of patterns)
+		for (const match of source.matchAll(pattern))
 			if (match[2]) references.push({ kind: "javascript", url: match[2], isFont: false });
-		}
-	}
 
 	return references;
 }
@@ -131,6 +131,7 @@ export function classifyResourceReference(reference, siteOrigin, allowedOrigins:
 		const origin = new URL(url, siteOrigin ?? "https://invalid.local").origin;
 		const isAllowedOrigin = origin === siteOrigin || allowedOrigins.includes(origin);
 		if (origin === siteOrigin) return { ...reference, scope: "same-origin", isThirdParty: false };
+
 		return { ...reference, scope: isAllowedOrigin ? "first-party" : "third-party", isThirdParty: !isAllowedOrigin };
 	} catch {
 		return { ...reference, scope: "unsupported", isThirdParty: true };
@@ -140,6 +141,7 @@ export function classifyResourceReference(reference, siteOrigin, allowedOrigins:
 function routeFromOutputPath(relativePath) {
 	if (relativePath === "index.html") return "/";
 	if (relativePath.endsWith("/index.html")) return `/${relativePath.slice(0, -"index.html".length)}`;
+
 	return `/${relativePath}`;
 }
 
@@ -157,7 +159,9 @@ function getTotalBytes(files) {
 
 function getInlineMeasurement(source) {
 	if (source === null) return null;
+
 	const bytes = Buffer.from(source, "utf8");
+
 	return { rawBytes: bytes.byteLength, gzipBytes: gzipBytes(bytes), source };
 }
 
@@ -174,7 +178,10 @@ export async function measureProductionOutput({
 	const javascriptFiles = files.filter((filePath) => filePath.endsWith(".js"));
 	const cssFiles = files.filter((filePath) => filePath.endsWith(".css"));
 	const htmlPaths = files.filter((filePath) => filePath.endsWith(".html")).sort((first, second) => first.localeCompare(second));
-	const previewPaths = files.filter((filePath) => path.relative(resolvedOutputDirectory, filePath).replaceAll("\\", "/").startsWith("videos/timelapse/previews/") && filePath.endsWith(".avif")).sort((first, second) => first.localeCompare(second));
+	const previewPaths = files
+		.filter((filePath) => filePath.endsWith(".avif") &&
+			path.relative(resolvedOutputDirectory, filePath).replaceAll("\\", "/").startsWith("videos/timelapse/previews/"))
+		.sort((first, second) => first.localeCompare(second));
 
 	const socialImagePath = path.join(resolvedOutputDirectory, "og-image.jpg");
 

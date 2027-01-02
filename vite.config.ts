@@ -1,12 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { type Alias, defineConfig, type LightningCSSOptions, minifySync, type Plugin } from "vite";
 import { aliasDefinitions } from "#config/aliases.mts";
+import { gitExecutablePath } from "#config/git.mts";
 import { mediaOrigin } from "#src/lib/media-origin.ts";
 import { getIgnoredProjectFiles } from "./scripts/ignored-project-files.mts";
 
@@ -19,8 +20,6 @@ const themeBootstrapPath = fileURLToPath(new URL("./src/features/themes/theme-bo
 const localeRedirectPath = fileURLToPath(new URL("./src/features/locale/locale-redirect.ts", import.meta.url));
 
 const gitignorePath = fileURLToPath(new URL("./.gitignore", import.meta.url));
-const gitExecutablePaths = ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
-const gitExecutablePath = process.env.GIT_EXECUTABLE_PATH ?? (process.platform === "win32" ? "git" : gitExecutablePaths.find((candidate) => existsSync(candidate)));
 
 const packageVersion: string = JSON.parse(readFileSync(fileURLToPath(new URL("./package.json", import.meta.url)), "utf8")).version;
 
@@ -72,6 +71,7 @@ function logging(): Plugin {
 
 				const requestUrl = request.url ?? "/";
 				const startedAt = performance.now();
+
 				response.once("finish", () => {
 					const duration = Math.round(performance.now() - startedAt);
 					server.config.logger.info(`${request.method} ${requestUrl} ${response.statusCode} in ${duration}ms`);
@@ -90,6 +90,7 @@ function logging(): Plugin {
 
 			const changedFile = file.slice(server.config.root.length + 1);
 			const duration = Math.max(0, Date.now() - timestamp);
+
 			server.config.logger.info(`HMR ${type}: ${changedFile} in ${duration}ms`);
 		},
 	};
@@ -121,9 +122,11 @@ function inlineHeadScripts(definitions: readonly InlineScriptDefinition[], media
 		configResolved(config) { isClientProductionBuild = config.command === "build" && !config.build.ssr },
 		transformIndexHtml(html) {
 			let transformedHtml = html;
+
 			const scripts = definitions.map((definition) => {
 				const source = readFileSync(definition.path, "utf8").trim();
 				if (!source) throw new Error(`Inline script source is empty: ${definition.path}`);
+
 				return { definition, source: isClientProductionBuild ? minifySync(definition.path, source).code : source };
 			});
 
@@ -141,6 +144,7 @@ function inlineHeadScripts(definitions: readonly InlineScriptDefinition[], media
 
 			for (const { definition, source } of scripts) {
 				if (!transformedHtml.includes(definition.marker)) throw new Error(`Missing HTML marker: ${definition.marker}`);
+
 				transformedHtml = transformedHtml.replace(definition.marker, `<script ${definition.attribute}>${source}</script>`);
 			}
 
@@ -161,6 +165,7 @@ function separateSiteController(): Plugin {
 				const controllerScripts = html.match(siteControllerScriptPattern) ?? [];
 				if (controllerScripts.length !== 1) throw new Error("The HTML must contain exactly one site controller script.");
 				if (!isClientProductionBuild) return html;
+
 				return html.replace(siteControllerScriptPattern, siteControllerMarker);
 			},
 		},
@@ -170,22 +175,25 @@ function separateSiteController(): Plugin {
 function utilityName(index: number): string {
 	const alphabet = "abcdefghijklmnopqrstuvwxyz";
 	const prefix = Math.floor(index / alphabet.length);
+
 	return (prefix ? utilityName(prefix - 1) : "") + alphabet.charAt(index % alphabet.length);
 }
 
 function compactUtilities(): Plugin {
 	const names = new Map<string, string>();
-	// Preserve selectors used by the controller and browser tests.
 	const stableClasses = new Set(["readable", "reading", "skill-term", "sr-only", "size-20", "justify-center"]);
+
 	const visitor: LightningCSSOptions["visitor"] = {
 		Selector: function compact(selector) {
 			for (const part of selector) {
 				if (part.type === "pseudo-class" && (part.kind === "is" || part.kind === "where")) part.selectors.forEach(compact);
 				if (part.type !== "class" || stableClasses.has(part.name)) continue;
+
 				const short = names.get(part.name) ?? utilityName(names.size);
 				names.set(part.name, short);
 				part.name = short;
 			}
+
 			return selector;
 		},
 	};
@@ -211,8 +219,13 @@ function injectSiteController(): Plugin {
 			handler(html, context) {
 				if (!isClientProductionBuild) return html;
 
-				const controller = Object.values(context.bundle ?? {}).find((output) => output.type === "chunk" && output.facadeModuleId && normalizeFilePath(output.facadeModuleId) === normalizeFilePath(siteControllerPath));
-				const reactEntry = Object.values(context.bundle ?? {}).find((output) => output.type === "chunk" && output.facadeModuleId && normalizeFilePath(output.facadeModuleId) === normalizeFilePath(indexHtmlPath));
+				const outputs = Object.values(context.bundle ?? {});
+				const findEntry = (path: string) => outputs.find((output) =>
+					output.type === "chunk" && output.facadeModuleId && normalizeFilePath(output.facadeModuleId) === normalizeFilePath(path)
+				);
+
+				const controller = findEntry(siteControllerPath);
+				const reactEntry = findEntry(indexHtmlPath);
 
 				if (controller?.type !== "chunk") throw new Error("The site controller entry was not generated.");
 				if (reactEntry?.type !== "chunk") throw new Error("The React development entry was not generated.");

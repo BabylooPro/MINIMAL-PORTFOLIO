@@ -51,6 +51,7 @@ export function renderAlternateLinks(links) {
 
 export function renderSitemap(renderedPages) {
 	const indexablePages = renderedPages.filter(({ page }) => page.indexable);
+
 	const entries = indexablePages.map(({ page, alternateLinks }) => {
 		const alternates = alternateLinks.map((link) => `\t\t<xhtml:link rel="alternate" hreflang="${link.hreflang}" href="${link.href}" />`).join("\n");
 		return ["\t<url>", `\t\t<loc>${page.canonical}</loc>`, alternates, "\t</url>"].join("\n");

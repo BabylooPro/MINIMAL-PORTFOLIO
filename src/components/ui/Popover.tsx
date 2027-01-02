@@ -21,11 +21,10 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 				className={[
 					// BASE
 					"relative flex size-6 items-center justify-center after:absolute after:-inset-y-1 after:-inset-x-1 text-(--muted-color)",
-					// KEEP WEBKIT FROM SCROLLING THE RESTORED FOCUS PAST THE DESKTOP FOOTER
+					// KEEP RESTORED FOCUS ABOVE THE FOOTER IN WEBKIT
 					"sm:scroll-mb-13!",
-					// HOVER
+					// HOVER AND FOCUS
 					"hover:text-(--foreground-color)",
-					// FOCUS
 					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 				].join(" ")}
 				data-popover-trigger
@@ -55,11 +54,10 @@ export function Popover({ children, id, label, locale, trigger }: Readonly<Popov
 					className={[
 						// BASE
 						"absolute right-2 top-2 after:absolute after:-inset-2 flex size-6 items-center justify-center text-lg leading-none text-(--muted-color)",
-						// DESKTOP VISIBILITY
+						// MODAL ONLY
 						"[dialog:not(:modal)_&]:hidden",
-						// HOVER
+						// HOVER AND FOCUS
 						"hover:text-(--foreground-color)",
-						// FOCUS
 						"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 					].join(" ")}
 					data-popover-close

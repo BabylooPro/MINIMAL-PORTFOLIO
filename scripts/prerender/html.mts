@@ -5,13 +5,19 @@ export function escapeHtml(value) {
 const invalidJpegMessage = "The social image must be a valid JPEG.";
 
 function isStartOfFrameMarker(marker) {
-	return (marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf);
+	return (
+		(marker >= 0xc0 && marker <= 0xc3) ||
+		(marker >= 0xc5 && marker <= 0xc7) ||
+		(marker >= 0xc9 && marker <= 0xcb) ||
+		(marker >= 0xcd && marker <= 0xcf)
+	);
 }
 
 function readSegmentMarker(source, offset) {
 	if (source[offset] !== 0xff) throw new Error(invalidJpegMessage);
 
 	let markerOffset = offset;
+
 	while (source[markerOffset] === 0xff) markerOffset += 1;
 
 	return { marker: source[markerOffset], offset: markerOffset + 1 };
@@ -26,6 +32,7 @@ export function getJpegDimensions(source) {
 	if (source.length < 4 || source[0] !== 0xff || source[1] !== 0xd8) throw new Error(invalidJpegMessage);
 
 	let offset = 2;
+
 	while (offset < source.length) {
 		const segment = readSegmentMarker(source, offset);
 		offset = segment.offset;

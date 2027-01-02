@@ -8,14 +8,14 @@ import type { Portfolio } from "@/src/types/portfolio";
 function assertNoEmptyStrings(value: unknown, path: string): void {
 	if (typeof value === "string" && value.trim().length === 0) throw new Error(`Empty string in ${path}.`);
 
+	if (!value || typeof value !== "object") return;
+
 	if (Array.isArray(value)) {
-		value.forEach((item, index) => { assertNoEmptyStrings(item, `${path}[${index}]`); });
+		for (const [index, item] of value.entries()) assertNoEmptyStrings(item, `${path}[${index}]`);
 		return;
 	}
 
-	if (value && typeof value === "object")
-		Object.entries(value as Record<string, unknown>).forEach(([key, item]) => { assertNoEmptyStrings(item, `${path}.${key}`); });
-
+	for (const [key, item] of Object.entries(value)) assertNoEmptyStrings(item, `${path}.${key}`);
 }
 
 function assertNoDuplicateIds(ids: readonly string[], description: string): void {
@@ -23,9 +23,8 @@ function assertNoDuplicateIds(ids: readonly string[], description: string): void
 }
 
 function assertEqualValues(expected: readonly string[], actual: readonly string[], description: string, locale: string): void {
-	if (expected.length !== actual.length || expected.some((value, index) => value !== actual[index])) {
+	if (expected.length !== actual.length || expected.some((value, index) => value !== actual[index]))
 		throw new Error(`${description} must match English in ${locale}.`);
-	}
 }
 
 function assertEqualDateData(expected: Portfolio, actual: Portfolio, locale: string): void {
@@ -53,10 +52,10 @@ function validatePortfolio(locale: string, portfolio: Portfolio): void {
 	assertNoDuplicateIds(portfolio.experiences.map((experience) => experience.id), `experience for ${locale}`);
 	assertNoDuplicateIds(portfolio.skillGroups.map((skillGroup) => skillGroup.id), `skill group for ${locale}`);
 
-	portfolio.experiences.forEach((experience) => {
-		if (!isValidPortfolioDate(experience.startDate, experience.datePrecision)) throw new Error(`Invalid start date for ${experience.id} in ${locale}.`);
-		if (experience.endDate !== null && !isValidPortfolioDate(experience.endDate, experience.datePrecision)) throw new Error(`Invalid end date for ${experience.id} in ${locale}.`);
-	});
+	for (const { id, startDate, endDate, datePrecision } of portfolio.experiences) {
+		if (!isValidPortfolioDate(startDate, datePrecision)) throw new Error(`Invalid start date for ${id} in ${locale}.`);
+		if (endDate !== null && !isValidPortfolioDate(endDate, datePrecision)) throw new Error(`Invalid end date for ${id} in ${locale}.`);
+	}
 }
 
 export function validateDictionaries(): void {
@@ -65,15 +64,16 @@ export function validateDictionaries(): void {
 	const englishSkillGroupIds = englishPortfolio.skillGroups.map((skillGroup) => skillGroup.id);
 	const englishUrls = englishPortfolio.links.map((link) => link.href);
 
-	Object.entries(dictionaries).forEach(([locale, dictionary]) => {
-		assertNoEmptyStrings(dictionary.messages, `messages.${locale}`);
-		validatePortfolio(locale, dictionary.portfolio);
-		assertEqualValues(englishExperienceIds, dictionary.portfolio.experiences.map((experience) => experience.id), "Experience order and IDs", locale);
-		assertEqualValues(englishSkillGroupIds, dictionary.portfolio.skillGroups.map((skillGroup) => skillGroup.id), "Skill group order and IDs", locale);
-		assertEqualValues(englishUrls, dictionary.portfolio.links.map((link) => link.href), "Link URLs", locale);
-		assertEqualDateData(englishPortfolio, dictionary.portfolio, locale);
-		assertEqualTechnologies(englishPortfolio, dictionary.portfolio, locale);
-	});
+	for (const [locale, { messages, portfolio }] of Object.entries(dictionaries)) {
+		assertNoEmptyStrings(messages, `messages.${locale}`);
+		validatePortfolio(locale, portfolio);
+
+		assertEqualValues(englishExperienceIds, portfolio.experiences.map(({ id }) => id), "Experience order and IDs", locale);
+		assertEqualValues(englishSkillGroupIds, portfolio.skillGroups.map(({ id }) => id), "Skill group order and IDs", locale);
+		assertEqualValues(englishUrls, portfolio.links.map(({ href }) => href), "Link URLs", locale);
+		assertEqualDateData(englishPortfolio, portfolio, locale);
+		assertEqualTechnologies(englishPortfolio, portfolio, locale);
+	}
 
 	validateSideProjectTranslations(sideProjects, Object.fromEntries(
 		Object.entries(dictionaries).map(([locale, dictionary]) => [

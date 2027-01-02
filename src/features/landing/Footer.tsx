@@ -67,14 +67,14 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 								{legalLinks.map(({ label, page }) => (
 									<li className="relative flex items-center max-sm:first:*:first:hidden" key={page}>
 										<span aria-hidden="true" className="absolute -left-2 h-3 w-0.5 -translate-x-1/2 bg-(--border-color)" />
+
 										<a
 											aria-current={currentPage === page ? "page" : undefined}
 											className={[
 												// TOUCH TARGET
 												"max-sm:after:absolute max-sm:after:-inset-x-1 max-sm:after:-top-0.5 max-sm:after:-bottom-2",
-												// HOVER
+												// LINK STATES
 												"not-aria-[current=page]:hover:text-(--foreground-color)",
-												// CURRENT PAGE
 												"aria-[current=page]:text-(--body-color)",
 											].join(" ")}
 											href={getLegalPagePath(currentLocale, page)}
@@ -90,15 +90,12 @@ export function Footer({ company, currentLocale, currentPage, footer, theme }: R
 					<a
 						aria-label={footer.backToTop}
 						className={[
-							// POSITION
+							// BACK TO TOP BUTTON
 							"justify-self-center",
-							// BUTTON LAYOUT
 							"flex size-11 items-center justify-center sm:size-9",
-							// SURFACE
 							"text-(--foreground-color)",
-							// EFFECTS
+							// HOVER AND FOCUS
 							"hover:bg-(--foreground-color) hover:text-(--background-color)",
-							// FOCUS
 							"focus-visible:bg-(--foreground-color) focus-visible:text-(--background-color)",
 						].join(" ")}
 						href="#top"

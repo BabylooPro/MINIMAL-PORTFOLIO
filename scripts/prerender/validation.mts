@@ -13,6 +13,7 @@ export async function removeFinderMetadata(directory: string): Promise<void> {
 
 export async function validatePublicAssets({ projectDirectory, publicDirectory }) {
 	await removeFinderMetadata(publicDirectory);
+
 	const publicFiles = await listFiles(publicDirectory);
 	const ignoredFiles = await getIgnoredProjectFiles(projectDirectory, publicFiles);
 	if (ignoredFiles.length === 0) return;
@@ -22,7 +23,8 @@ export async function validatePublicAssets({ projectDirectory, publicDirectory }
 }
 
 function normalizePublicAssetPath(assetPath) {
-	if (!assetPath.startsWith("/") || assetPath.startsWith("//")) throw new Error(`The site controller has an invalid public path: ${assetPath}`);
+	if (!assetPath.startsWith("/") || assetPath.startsWith("//"))
+		throw new Error(`The site controller has an invalid public path: ${assetPath}`);
 	return assetPath.slice(1);
 }
 
@@ -30,6 +32,7 @@ function toDistPath(assetPath, distDirectory) {
 	const outputPath = path.resolve(distDirectory, assetPath);
 	const distPrefix = `${distDirectory}${path.sep}`;
 	if (!outputPath.startsWith(distPrefix)) throw new Error(`The site controller asset is outside dist: ${assetPath}`);
+
 	return outputPath;
 }
 
@@ -48,7 +51,8 @@ export function getReactEntryScript(html) {
 	if (reactEntryScripts.length !== 1) throw new Error("The production HTML must contain exactly one React development entry.");
 
 	const [reactEntryScript] = reactEntryScripts;
-	if (!isModuleScript(reactEntryScript) || !getAttribute(reactEntryScript, "src")) throw new Error("The React development entry must be a module script with a src attribute.");
+	if (!isModuleScript(reactEntryScript) || !getAttribute(reactEntryScript, "src"))
+		throw new Error("The React development entry must be a module script with a src attribute.");
 }
 
 export function readSiteControllerAssets({ manifest, controllerSrc, siteControllerEntry, distDirectory }) {
@@ -63,6 +67,7 @@ export function readSiteControllerAssets({ manifest, controllerSrc, siteControll
 
 	function visit(entryName) {
 		if (visitedEntries.has(entryName)) return;
+
 		visitedEntries.add(entryName);
 
 		const entry = manifest[entryName];
@@ -70,6 +75,7 @@ export function readSiteControllerAssets({ manifest, controllerSrc, siteControll
 		if (entry.file.endsWith(".js")) assetPaths.add(entry.file);
 
 		for (const importedEntry of entry.imports ?? []) visit(importedEntry);
+
 		for (const dynamicImport of entry.dynamicImports ?? []) visit(dynamicImport);
 	}
 
@@ -80,10 +86,12 @@ export function readSiteControllerAssets({ manifest, controllerSrc, siteControll
 
 export function removeReactAndUnusedModules(html) {
 	let removedReactEntry = false;
+
 	const cleanedHtml = html.replace(/(?<!\s)\s*<script\b[\s\S]*?<\/script>/gi, (scriptElement) => {
 		if (!isModuleScript(scriptElement)) return scriptElement;
 		if (hasAttribute(scriptElement, "data-site-controller")) return scriptElement;
 		if (hasAttribute(scriptElement, "data-react-entry")) removedReactEntry = true;
+
 		return "";
 	}).replace(/(?<!\s)\s*<link\b(?=[^>]*\brel=["']modulepreload["'])[^>]*>/gi, "");
 
@@ -100,9 +108,10 @@ export function removeLocaleRedirect(html) {
 
 export async function removeUnusedJavaScriptFiles({ distDirectory, allowedFiles }) {
 	const files = await listFiles(distDirectory);
+
 	await Promise.all(files.map(async (filePath) => {
-		if (filePath.endsWith(".js.map")) { await unlink(filePath); return; }
-		if (filePath.endsWith(".js") && !allowedFiles.has(filePath)) await unlink(filePath);
+		const unusedScript = filePath.endsWith(".js") && !allowedFiles.has(filePath);
+		if (unusedScript || filePath.endsWith(".js.map")) await unlink(filePath);
 	}));
 }
 
@@ -115,9 +124,10 @@ function validateGeneratedFiles(files, { cloudflareHeadersPath, indexPath, sitem
 
 async function validateCloudflareHeaders(cloudflareHeadersPath) {
 	const cloudflareHeaders = await readFile(cloudflareHeadersPath, "utf8");
-	for (const directive of ["default-src 'self'", "script-src 'self'", "frame-ancestors 'none'"]) {
-		if (!cloudflareHeaders.includes(directive)) throw new Error(`The Cloudflare Pages _headers file must serve the full Content-Security-Policy, missing: ${directive}.`);
-	}
+
+	for (const directive of ["default-src 'self'", "script-src 'self'", "frame-ancestors 'none'"])
+		if (!cloudflareHeaders.includes(directive))
+			throw new Error(`The Cloudflare Pages _headers file must serve the full Content-Security-Policy, missing: ${directive}.`);
 }
 
 async function validateSocialImage(socialImagePath, files, expectedImage) {
@@ -125,29 +135,30 @@ async function validateSocialImage(socialImagePath, files, expectedImage) {
 	if ((await stat(socialImagePath)).size > 250_000) throw new Error("The social image exceeds the 250 kB budget.");
 
 	const dimensions = getJpegDimensions(await readFile(socialImagePath));
-	if (dimensions.width !== expectedImage.width || dimensions.height !== expectedImage.height) {
+	if (dimensions.width !== expectedImage.width || dimensions.height !== expectedImage.height)
 		throw new Error(`The social image must be ${expectedImage.width} × ${expectedImage.height}, received ${dimensions.width} × ${dimensions.height}.`);
-	}
 }
 
 async function validateJavaScriptOutput(files, allowedJavaScriptFiles) {
 	const javascriptFiles = files.filter((filePath) => filePath.endsWith(".js"));
-	if (javascriptFiles.length !== allowedJavaScriptFiles.size || javascriptFiles.some((filePath) => !allowedJavaScriptFiles.has(filePath))) {
+	if (javascriptFiles.length !== allowedJavaScriptFiles.size || javascriptFiles.some((filePath) => !allowedJavaScriptFiles.has(filePath)))
 		throw new Error("The production build contains unexpected JavaScript assets.");
-	}
 
 	await Promise.all(javascriptFiles.map(async (filePath) => {
 		const source = await readFile(filePath, "utf8");
-		if (/react-dom|react-jsx-runtime|createRoot|hydrateRoot/i.test(source)) throw new Error(`The React runtime is still shipped in ${path.basename(filePath)}.`);
+		if (/react-dom|react-jsx-runtime|createRoot|hydrateRoot/i.test(source))
+			throw new Error(`The React runtime is still shipped in ${path.basename(filePath)}.`);
 	}));
 }
 
 function validateSitemapUrls(renderedPages, sitemap) {
-	const indexablePages = renderedPages.filter(({ page }) => page.indexable);
-	const nonIndexablePages = renderedPages.filter(({ page }) => !page.indexable);
+	const isListed = (page) => sitemap.includes(`<loc>${page.canonical}</loc>`);
 
-	if (!indexablePages.every(({ page }) => sitemap.includes(`<loc>${page.canonical}</loc>`))) throw new Error("The generated sitemap does not contain every indexable URL.");
-	if (nonIndexablePages.some(({ page }) => sitemap.includes(`<loc>${page.canonical}</loc>`))) throw new Error("The generated sitemap contains a non-indexable URL.");
+	if (renderedPages.some(({ page }) => page.indexable && !isListed(page)))
+		throw new Error("The generated sitemap does not contain every indexable URL.");
+
+	if (renderedPages.some(({ page }) => !page.indexable && isListed(page)))
+		throw new Error("The generated sitemap contains a non-indexable URL.");
 }
 
 export async function validateStaticOutput({ renderedPages, files, sitemap, allowedJavaScriptFiles, paths, markers, siteName }) {
@@ -158,15 +169,15 @@ export async function validateStaticOutput({ renderedPages, files, sitemap, allo
 
 	for (const { page, route, outputPath, html, siteControllerSrc, alternateLinks: pageAlternateLinks, languageSwitcherLinks } of renderedPages) {
 		if (!files.includes(outputPath)) throw new Error(`The ${route.kind} output file was not generated.`);
+
 		validatePageHtml({ page, route, indexHtml: html, siteControllerSrc, pageAlternateLinks, languageSwitcherLinks, siteName, ...markers });
 	}
 
 	const [{ page: firstPage }] = renderedPages;
 	await validateSocialImage(socialImagePath, files, firstPage.socialImage);
 
-	if (!files.some((filePath) => filePath.startsWith(`${assetsDirectory}${path.sep}`) && filePath.endsWith(".css"))) {
+	if (!files.some((filePath) => filePath.startsWith(`${assetsDirectory}${path.sep}`) && filePath.endsWith(".css")))
 		throw new Error("The generated CSS file was not found.");
-	}
 
 	await validateJavaScriptOutput(files, allowedJavaScriptFiles);
 	validateSitemapUrls(renderedPages, sitemap);

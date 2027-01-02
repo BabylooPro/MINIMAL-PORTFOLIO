@@ -6,6 +6,7 @@ import { primaryRoutePaths } from "@/scripts/prerender/routes.mts";
 export function formatBytes(bytes) {
 	if (bytes < 1_000) return `${bytes.toLocaleString("en-US")} B`;
 	if (bytes < 1_000_000) return `${(bytes / 1_000).toFixed(1)} kB`;
+
 	return `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
 
@@ -16,12 +17,14 @@ export function formatExactBytes(bytes) {
 function getCheck(validation, id) {
 	const check = validation.checks.find((candidate) => candidate.id === id);
 	if (!check) throw new Error(`Missing performance check: ${id}`);
+
 	return check;
 }
 
 function formatValue(value, { asBytes = false } = {}) {
 	if (value === null || value === undefined) return "Not available";
 	if (typeof value === "boolean") return value ? "Detected" : "None";
+
 	return asBytes ? formatExactBytes(value) : String(value);
 }
 
@@ -38,6 +41,7 @@ function createTable(headers, rows) {
 	const stringRows = rows.map((row) => row.map(String));
 	const widths = headers.map((header, columnIndex) => Math.max(header.length, ...stringRows.map((row) => row[columnIndex]?.length ?? 0)));
 	const renderRow = (row) => row.map((value, index) => value.padEnd(widths[index] ?? 0)).join("  ").trimEnd();
+
 	return [renderRow(headers), renderRow(widths.map((width) => "─".repeat(width))), ...stringRows.map(renderRow)].join("\n");
 }
 

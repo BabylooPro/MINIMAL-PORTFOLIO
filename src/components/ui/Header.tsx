@@ -50,10 +50,12 @@ function CopyFeedback({ compact = false }: Readonly<{ compact?: boolean }>) {
 
 export function Header({ currentLocale, labels, page, portfolio, usePageHeading = true }: Readonly<HeaderProps>) {
 	const IdentityHeading = usePageHeading ? "h1" : "p";
+
 	const contactLinks = portfolio.links.filter((link) => !isExternalHttpLink(link.href)).map((link) => ({
 		...link,
 		icon: link.href.startsWith("mailto:") ? "email" as const : "phone" as const,
 	}));
+
 	const cv = { href: getMediaUrl("/CV_Developer_Max_Remy.pdf"), icon: "cv" as const, label: labels.downloadCv };
 	const profileLinks = portfolio.links.filter((link) => isExternalHttpLink(link.href));
 	const { city, canton, country } = portfolio.location;
@@ -63,9 +65,9 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 			className={[
 				// STICKY POSITION AND PRINT
 				"pointer-events-none sticky top-0 z-40 print:static",
-				// RESPONSIVE SPACING
+				// INITIAL SCROLL PROGRESS
 				"[--scroll:0]",
-				// RESERVED HEADER HEIGHT
+				// PRINT HEIGHT RESET
 				"print:h-auto!",
 			].join(" ")}
 			data-header-space
@@ -90,7 +92,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 						className={[
 							// SCROLL BORDER
 							"border-b border-[color-mix(in_srgb,var(--muted-color)_calc(var(--scroll)*100%),transparent)]",
-							// INITIAL SCROLL STATE
+							// MORPH PROGRESS AND REDUCED MOTION
 							"[--morph:var(--scroll)] motion-reduce:[--morph:round(var(--scroll),1)]",
 							// COLLAPSIBLE PADDING
 							"py-3 sm:pt-[calc(2.5rem-1.5rem*var(--scroll))] sm:pb-4",
@@ -99,13 +101,11 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 						<div className="relative">
 							<div
 								className={[
-									// IDENTITY LAYOUT
 									"min-w-0",
 									// DESKTOP COLLAPSE HEIGHT
 									"sm:h-[min(4.5rem,6.5rem-4rem*var(--morph))]",
-									// MOBILE IDENTITY GRID
+									// MOBILE GRID AND DESKTOP POSITIONING
 									"max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:mr-25",
-									// DESKTOP IDENTITY TRANSITION
 									"sm:relative",
 								].join(" ")}
 								data-header-identity
@@ -116,7 +116,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 										"flex items-center gap-3",
 										// TYPOGRAPHY
 										"text-3xl leading-none font-semibold tracking-tight text-(--foreground-color)",
-										// MOBILE GRID
+										// MOBILE GRID PARTICIPATION
 										"max-sm:contents",
 									].join(" ")}
 								>
@@ -132,6 +132,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									>
 										<img src="/myface.jpg" alt="" className="size-full object-cover" />
 									</a>
+
 									<IdentityHeading
 										className={[
 											// MOBILE NAME
@@ -150,9 +151,8 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 										// MOBILE ROLE
 										"font-semibold group max-sm:has-[[hidden]]:grid items-start max-sm:text-sm max-sm:wrap-anywhere",
 										"[&>[data-role][hidden=until-found]]:pointer-events-none",
-										// FADE STATE
+										// MOBILE ROLE TRANSITION
 										"data-role-fading:opacity-0 data-role-fading:-translate-y-0.5",
-										// FADE TRANSITION
 										"max-sm:motion-safe:transition-[color,opacity,translate] max-sm:motion-safe:duration-100",
 										// DESKTOP ROLE
 										"sm:mt-2 sm:leading-[1.42] sm:origin-top-left",
@@ -171,9 +171,8 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 
 							<div
 								className={[
-									// DESKTOP COMPACT IDENTITY LAYOUT
+									// HEADER ACTIONS
 									"absolute top-0 right-0 z-10 print:hidden",
-									// COMPACT TRANSITION
 									"text-(--muted-color)",
 								].join(" ")}
 							>
@@ -182,6 +181,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									label={labels.languageSwitcher}
 									{...(page ? { page } : {})}
 								/>
+
 								<div className="mt-1 flex gap-2.5" data-header-actions>
 									{[cv, ...contactLinks].map(({ icon, href, label }) => (
 										<a
@@ -207,20 +207,19 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 						<p className="text-sm" aria-hidden="true" data-until-found="" data-role ref={hideUntilFound}>
 							{portfolio.roleAliases}, Full-Stack, Full Stack
 						</p>
+
 						<div className="relative">
 							<div
 								className={[
 									// COLLAPSIBLE CONTAINER
 									"grid items-start [&[style]>*]:row-start-1",
-									// DESKTOP LAYOUT
 									"sm:grid-cols-[1fr_auto] max-sm:*:col-start-1",
-									// DESKTOP COLLAPSED HEIGHT AND OPACITY
+									// KEEP COLLAPSED CONTACTS SEARCHABLE
 									"supports-[content-visibility:hidden]:*:[[hidden]]:block supports-[content-visibility:hidden]:*:[[hidden]]:[content-visibility:hidden]",
-									// MOBILE MEASURED HEIGHT
+									// MOBILE TYPOGRAPHY
 									"max-sm:text-sm",
-									// MOBILE COLLAPSED STATE
+									// CONTACT LINKS
 									"[&_a]:underline [&_a]:underline-offset-2",
-									// MOBILE TRANSITION
 									"[&_a:hover]:text-(--foreground-color)",
 									// PRINT
 									"print:overflow-visible",
@@ -231,6 +230,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 								<div className="col-span-full">
 									<p className="max-sm:pt-4">{city}, {canton}, {country}</p>
 								</div>
+
 								<div className="col-start-1">
 									<p className="flex flex-wrap gap-x-4 pt-4">
 										{contactLinks.map(({ href, label, icon }) => (
@@ -240,6 +240,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 										))}
 									</p>
 								</div>
+
 								<div className="col-span-full">
 									<p className="flex flex-wrap gap-x-4 pt-1 text-sm text-(--muted-color)">
 										{profileLinks.map(({ href, label }) => (
@@ -247,6 +248,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 										))}
 									</p>
 								</div>
+
 								<div className="sm:col-start-2 sm:row-start-2">
 									<p className="pt-1 sm:pt-4">
 										<a data-contact="cv" className="font-semibold" href={cv.href}>
@@ -263,7 +265,7 @@ export function Header({ currentLocale, labels, page, portfolio, usePageHeading 
 									"pointer-events-none absolute hidden [backdrop-filter:blur(8px)]",
 									// BLEED FOR BLUR
 									"-inset-x-6 top-0 -bottom-3 sm:-inset-x-8 sm:-bottom-4",
-									// SHOWN WHEN BLUR
+									// SHOW ONLY FOR MODALS
 									"[html:has(:modal)_&]:block",
 								].join(" ")}
 								data-header-details-backdrop

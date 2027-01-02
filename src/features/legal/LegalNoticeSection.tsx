@@ -20,18 +20,22 @@ export function LegalNoticeSection({ content, email }: Readonly<LegalNoticeSecti
 						label={content.businessInformation.legalFormLabel}
 						value={content.businessInformation.legalFormValue}
 					/>
+
 					<LegalInformationItem
 						label={content.businessInformation.ownerLabel}
 						value={content.businessInformation.ownerValue}
 					/>
+
 					<LegalInformationItem
 						label={content.businessInformation.addressLabel}
 						value={content.businessInformation.addressValue}
 					/>
+
 					<LegalInformationItem
 						label={content.businessInformation.uidLabel}
 						value={content.businessInformation.uidValue}
 					/>
+
 					<LegalInformationItem
 						label={content.businessInformation.commercialRegisterLabel}
 						href={legalNoticeUrls.commercialRegister}
@@ -49,9 +53,7 @@ export function LegalNoticeSection({ content, email }: Readonly<LegalNoticeSecti
 			<LegalSection description={content.intellectualPropertyDescription} id="legal-intellectual-property-title" title={content.intellectualPropertyTitle}>
 				<ExternalLink
 					className={[
-						// LINK LAYOUT
 						"mt-1 inline-flex",
-						// UNDERLINE
 						"underline underline-offset-2",
 					].join(" ")}
 					href={legalNoticeUrls.sourceRepositoryLicense}

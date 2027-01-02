@@ -21,9 +21,9 @@
 	}
 
 	*, *::before, *::after {
-		/* biome-ignore lint/complexity/noImportantStyles: Print must not capture a mid-transition colour. */
+		/* biome-ignore lint/complexity/noImportantStyles: AVOID PRINTING TRANSITIONAL COLORS. */
 		transition: none !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Print must not capture a mid-animation frame. */
+		/* biome-ignore lint/complexity/noImportantStyles: AVOID PRINTING INTERMEDIATE FRAMES. */
 		animation: none !important;
 	}
 

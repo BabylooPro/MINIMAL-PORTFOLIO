@@ -21,11 +21,15 @@ async function startCoverage(page: Page) {
 
 async function saveCoverage(page: Page) {
 	if (!collectCoverage(page)) return;
+
 	const entries = await page.coverage.stopJSCoverage();
+
 	for (const entry of entries) {
 		if (!entry.url.startsWith("http://127.0.0.1:4174/assets/") || !entry.url.endsWith(".js")) continue;
+
 		const file = path.join(".cache/client/assets", path.basename(entry.url));
 		const sourceMap = JSON.parse(await readFile(`${file}.map`, "utf8"));
+
 		await report.add([{ ...entry, url: pathToFileURL(file).href, sourceMap }]);
 	}
 }
@@ -33,6 +37,7 @@ async function saveCoverage(page: Page) {
 export const test = base.extend({
 	page: async ({ page, javaScriptEnabled }, use) => {
 		if (javaScriptEnabled === false) return use(page);
+
 		await use(await startCoverage(page));
 		await saveCoverage(page);
 	},

@@ -24,9 +24,7 @@ export function PrivacySection({ content, email }: Readonly<PrivacySectionProps>
 			<LegalSection description={content.hostingDescription} id="privacy-hosting-title" title={content.hostingTitle}>
 				<ExternalLink
 					className={[
-						// LINK LAYOUT
 						"mt-1 inline-flex",
-						// UNDERLINE
 						"underline underline-offset-2",
 					].join(" ")}
 					href={privacyPolicyUrls.cloudflare}
@@ -42,9 +40,7 @@ export function PrivacySection({ content, email }: Readonly<PrivacySectionProps>
 
 				<ExternalLink
 					className={[
-						// LINK LAYOUT
 						"mt-1 flex w-fit",
-						// UNDERLINE
 						"underline underline-offset-2",
 					].join(" ")}
 					href={privacyPolicyUrls.google}

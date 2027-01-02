@@ -29,9 +29,7 @@ export function ThemeSwitcher({ theme }: Readonly<ThemeSwitcherProps>) {
 	return (
 		<fieldset
 			className={[
-				// PRINT VISIBILITY
 				"print:hidden",
-				// FIELDSET RESET
 				"m-0 flex-none p-0",
 			].join(" ")}
 		>

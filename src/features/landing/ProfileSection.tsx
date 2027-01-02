@@ -11,6 +11,7 @@ export function ProfileSection({ summary, title }: Readonly<ProfileSectionProps>
 	const paragraphs = summary.split("\n").map((content) => {
 		const occurrence = paragraphOccurrences.get(content) ?? 0;
 		paragraphOccurrences.set(content, occurrence + 1);
+
 		return { content, id: `${content}-${occurrence}` };
 	});
 

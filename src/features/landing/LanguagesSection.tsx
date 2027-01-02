@@ -15,7 +15,6 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 		<Section labelledBy="languages-title" title={title} highlight="items">
 			<ul
 				className={[
-					// SHARED SPACING
 					skillGridClass,
 					// LANGUAGE, LEVEL AND SKILL COLUMNS
 					"grid-cols-[auto_auto_auto_auto_1fr]",
@@ -27,13 +26,13 @@ export function LanguagesSection({ languages, title }: Readonly<LanguagesSection
 						<span aria-hidden="true" className="font-semibold">-</span>
 						<span>{language.level}</span>
 						<span aria-hidden="true" className="hidden h-4 w-0.5 bg-(--border-color) sm:block" />
+
 						<SkillList
 							className={[
 								// SPACING AFTER COMMAS
 								"[word-spacing:0.375rem] max-[23rem]:[word-spacing:0.1875rem]",
-								// MOBILE ROW
+								// RESPONSIVE ROW PLACEMENT
 								"mt-1 max-sm:col-span-full",
-								// DESKTOP ALIGNMENT
 								"sm:mt-0",
 							].join(" ")}
 							items={language.capabilities}

@@ -4,122 +4,126 @@
 @source "../**/*.tsx";
 @source "../../src/**/*.tsx";
 
-/* The image and its 1px border share both transitions, including mid-zoom navigation. */
 @property --slide {
-	syntax: "<number>";
-	inherits: true;
-	initial-value: 0;
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 @property --preview-zoom {
-	syntax: "<number>";
-	inherits: true;
-	initial-value: 0;
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 :root {
-	@apply overscroll-y-none has-[:modal]:overflow-hidden;
-	-webkit-tap-highlight-color: transparent;
+  @apply overscroll-y-none has-[:modal]:overflow-hidden;
+  -webkit-tap-highlight-color: transparent;
 
-	--background-color: #ffffff;
-	--active-hover-color: #262626;
-	--border-color: #a3a3a3;
-	--body-color: #000000;
-	--foreground-color: #000000;
-	--inactive-hover-color: #e6e6e6;
-	--muted-color: #737373;
+  --background-color: #ffffff;
+  --active-hover-color: #262626;
+  --border-color: #a3a3a3;
+  --body-color: #000000;
+  --foreground-color: #000000;
+  --inactive-hover-color: #e6e6e6;
+  --muted-color: #737373;
 
-	font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	font-synthesis: none;
-	text-rendering: optimizeLegibility;
-	color: var(--foreground-color);
-	background: var(--background-color);
-	color-scheme: light dark;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color: var(--foreground-color);
+  background: var(--background-color);
+  color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
-	:root:not([data-theme]) {
-		--background-color: #000000;
-		--active-hover-color: #d9d9d9;
-		--border-color: #737373;
-		--body-color: #e2e2e2;
-		--foreground-color: #ffffff;
-		--inactive-hover-color: #1a1a1a;
-		--muted-color: #a3a3a3;
+  :root:not([data-theme]) {
+    --background-color: #000000;
+    --active-hover-color: #d9d9d9;
+    --border-color: #737373;
+    --body-color: #e2e2e2;
+    --foreground-color: #ffffff;
+    --inactive-hover-color: #1a1a1a;
+    --muted-color: #a3a3a3;
 
-		color-scheme: dark;
-	}
+    color-scheme: dark;
+  }
 }
 
 :root[data-theme="dark"] {
-	--background-color: #000000;
-	--active-hover-color: #d9d9d9;
-	--border-color: #737373;
-	--body-color: #e2e2e2;
-	--foreground-color: #ffffff;
-	--inactive-hover-color: #1a1a1a;
-	--muted-color: #a3a3a3;
+  --background-color: #000000;
+  --active-hover-color: #d9d9d9;
+  --border-color: #737373;
+  --body-color: #e2e2e2;
+  --foreground-color: #ffffff;
+  --inactive-hover-color: #1a1a1a;
+  --muted-color: #a3a3a3;
 
-	color-scheme: dark;
+  color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-	color-scheme: light;
+  color-scheme: light;
 }
 
 ::selection {
-	background: var(--active-hover-color);
-	color: var(--background-color);
+  background: var(--active-hover-color);
+  color: var(--background-color);
 }
 
 * {
-	scrollbar-width: thin;
-	scrollbar-color: var(--border-color) transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
 }
 
 @layer components {
-	.readable {
-		@apply relative isolate -mx-2 px-2;
-	}
+  .readable {
+    @apply relative isolate -mx-2 px-2;
+  }
 
-	.readable::before {
-		content: "";
-		@apply absolute -inset-x-4 inset-y-0 -z-10;
-	}
+  .readable::before {
+    content: "";
+    @apply absolute -inset-x-4 inset-y-0 -z-10;
+  }
 
-	/* An overflow definition is positioned against the skills list, beside its heading. */
-	.readable:has(.skill-term > :not([hidden]) ~ :not([hidden])) {
-		position: static;
-		isolation: auto;
-		&::before {
-			content: none;
-		}
-	}
+  .readable:has(.skill-term > :not([hidden]) ~ :not([hidden])) {
+    position: static;
+    isolation: auto;
+
+    &::before {
+      content: none;
+    }
+  }
 }
 
 @media screen and (forced-colors: none) {
-	.reading {
-		background-color: light-dark(#252525, #d8d8d8);
-		color: var(--background-color);
-		--border-color: var(--background-color);
-		--foreground-color: var(--background-color);
-		--muted-color: var(--background-color);
-	}
+  .reading {
+    background-color: light-dark(#252525, #d8d8d8);
+    color: var(--background-color);
+    --border-color: var(--background-color);
+    --foreground-color: var(--background-color);
+    --muted-color: var(--background-color);
+  }
 
-	.reading:not(:has(.skill-term)) {
-		--body-color: var(--background-color);
-	}
+  .reading:not(:has(.skill-term)) {
+    --body-color: var(--background-color);
+  }
 
-	.reading::selection,
-	.reading *::selection {
-		background: var(--background-color);
-		color: var(--active-hover-color);
-	}
+  .reading::selection,
+  .reading *::selection {
+    background: var(--background-color);
+    color: var(--active-hover-color);
+  }
 }
 
-/* Override Preflight's important hidden rule in the same layer for static motion alternatives. */
 @layer base {
-	span[data-role][hidden] {
-		@apply sm:inline! sm:[content-visibility:visible]!;
-	}
+  span[data-role][hidden] {
+    @apply sm:inline! sm:[content-visibility:visible]!;
+  }
 }

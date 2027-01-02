@@ -25,7 +25,7 @@ export function SkillsSection({ skillGroups, title, skipLabel }: Readonly<Skills
 		>
 			<dl
 				className={[
-					// GRID AND SCROLL OFFSET
+					// GRID LAYOUT
 					"relative mt-2 grid",
 					// ROW AND COLUMN SPACING
 					"gap-x-2 gap-y-2.25 print:gap-y-[0.675rem]",
@@ -36,6 +36,7 @@ export function SkillsSection({ skillGroups, title, skipLabel }: Readonly<Skills
 				{skillGroups.map(({ id, label, skills }) => (
 					<div key={id} id={id} className="readable -my-1 py-1 sm:col-span-full sm:grid sm:grid-cols-subgrid">
 						<dt className="font-semibold text-(--foreground-color)">{label}</dt>
+
 						<dd className="mt-1 flex min-w-0 gap-2 sm:mt-0">
 							<span aria-hidden="true" className="my-1 w-0.5 shrink-0 bg-(--border-color)" />
 							<SkillList items={skills} expandAcronyms className="min-w-0 flex-1" />

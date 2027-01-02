@@ -11,7 +11,9 @@ function isTemporaryStatus(response) {
 
 function assertUsableResponse(response) {
 	if (isTemporaryStatus(response)) {
-		if (response.status === 429 || response.status === 403) throw createTemporaryError(`GitHub temporarily limited the request (HTTP ${response.status}).`);
+		if (response.status === 429 || response.status === 403)
+			throw createTemporaryError(`GitHub temporarily limited the request (HTTP ${response.status}).`);
+
 		throw createTemporaryError(`GitHub returned a temporary server error (HTTP ${response.status}).`);
 	}
 
@@ -41,10 +43,12 @@ export async function fetchRepositories({ githubUser, cache, fetchImpl, timeoutM
 		assertUsableResponse(response);
 
 		let repositories: unknown;
+
 		try {
 			repositories = await response.json();
 		} catch (error) {
 			if (controller.signal.aborted || error?.name === "AbortError") throw createTemporaryError(`GitHub request timed out after ${timeoutMs}ms.`);
+
 			throw createPermanentError("GitHub returned invalid JSON for Side Projects.");
 		}
 

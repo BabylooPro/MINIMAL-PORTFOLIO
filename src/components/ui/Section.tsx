@@ -26,6 +26,7 @@ export function Section({ children, labelledBy, title, headingAction, beforeHead
 	return (
 		<section {...props} aria-labelledby={labelledBy}>
 			{beforeHeading}
+
 			{headingAction ? (
 				<div className="relative flex items-center gap-1 border-b border-(--muted-color)">
 					{heading}

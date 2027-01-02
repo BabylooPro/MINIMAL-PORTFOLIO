@@ -1,5 +1,4 @@
-import type { Locale } from "@/src/lib/i18n/config";
-import { localeConfigs } from "@/src/lib/i18n/config";
+import { type Locale, localeConfigs } from "@/src/lib/i18n/config";
 import type { DatePrecision } from "@/src/types/portfolio";
 
 function parsePortfolioDate(value: string): Date {

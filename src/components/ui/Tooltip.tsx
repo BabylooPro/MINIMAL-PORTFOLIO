@@ -15,9 +15,7 @@ export function Tooltip({ children, id, trigger, triggerClassName, triggerLabel 
 				aria-describedby={id}
 				aria-label={triggerLabel}
 				className={[
-					// TRIGGER STYLES
 					triggerClassName ?? "flex size-6 items-center justify-center text-(--muted-color) hover:text-(--foreground-color)",
-					// FOCUS
 					"focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-solid focus-visible:outline-offset-2",
 				].join(" ")}
 				data-tooltip-trigger

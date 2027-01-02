@@ -82,6 +82,7 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 				const Term = searchDefinition ? "span" : "abbr";
 				const definitionId = id.replaceAll(" ", "-");
 				const comma = index < items.length - 1 ? "," : "";
+
 				return (
 					<Fragment key={id}>
 						{index > 0 ? " " : null}
@@ -101,9 +102,11 @@ export function SkillList({ items, className, expandAcronyms }: Readonly<SkillLi
 								<span>
 									<Term className={termClass} aria-describedby={definitionId}>
 										<span>{label}</span>
+
 										{label === "STT" || label === "TTS" ? (
 											<span className={definitionClass} id={`${id}-alias`} data-alias data-until-found="" ref={hideDefinition}>{definition.replaceAll("-", " ")}</span>
 										) : null}
+
 										<span className={definitionClass} id={definitionId} lang={id === "HERMES" ? undefined : "en"} data-until-found="" ref={hideDefinition}>{definition}</span>
 									</Term>{comma}
 								</span>

@@ -3,9 +3,11 @@ import { rootUrl } from "@/config/site.mts";
 export { rootUrl };
 
 export const locales = ["en", "fr", "de"] as const;
+
 export type Locale = (typeof locales)[number];
 
 export const legalPageIds = ["privacy", "legal"] as const;
+
 export type LegalPageId = (typeof legalPageIds)[number];
 
 export const defaultLocale: Locale = "en";

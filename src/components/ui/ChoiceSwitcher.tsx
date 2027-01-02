@@ -13,7 +13,10 @@ type LinkChoice = Choice & {
 };
 
 type ButtonChoice = Choice & {
-	buttonProps?: Omit<ComponentPropsWithoutRef<"button">, "aria-label" | "aria-pressed" | "children" | "className" | "type"> & Partial<Record<`data-${string}`, string>>;
+	buttonProps?: Omit<
+		ComponentPropsWithoutRef<"button">,
+		"aria-label" | "aria-pressed" | "children" | "className" | "type"
+	> & Partial<Record<`data-${string}`, string>>;
 	icon?: ReactNode;
 };
 
@@ -29,7 +32,10 @@ type ButtonChoiceSwitcherProps = {
 
 type ChoiceSwitcherProps = LinkChoiceSwitcherProps | ButtonChoiceSwitcherProps;
 
-function ChoiceList<T extends Choice>({ choices, renderChoice }: Readonly<{ choices: readonly T[]; renderChoice: (choice: T) => ReactNode }>) {
+function ChoiceList<T extends Choice>({ choices, renderChoice }: Readonly<{
+	choices: readonly T[];
+	renderChoice: (choice: T) => ReactNode;
+}>) {
 	return (
 		<ul className="flex items-center text-sm">
 			{choices.map((choice, index) => (
@@ -51,7 +57,8 @@ export function ChoiceSwitcher(props: ChoiceSwitcherProps) {
 			choices={props.choices}
 			renderChoice={({ isSelected, label, linkProps }) => (
 				<a
-					{...linkProps} aria-current={isSelected ? "page" : undefined}
+					{...linkProps}
+					aria-current={isSelected ? "page" : undefined}
 					className={[
 						// BASE
 						"relative w-6 text-center",

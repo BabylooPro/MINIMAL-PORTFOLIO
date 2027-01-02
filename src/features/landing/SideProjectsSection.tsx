@@ -32,6 +32,7 @@ function homepageLabel(url: string): string {
 	const { hostname } = new URL(url);
 	if (hostname === "marketplace.visualstudio.com") return "VS Marketplace";
 	if (hostname === "pypi.org") return "PyPI";
+
 	return hostname;
 }
 
@@ -73,6 +74,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 									].join(" ")}
 								/>
 							) : null}
+
 							<article
 								id={project.slug.split("/").pop()}
 								className={[
@@ -94,8 +96,10 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 										].join(" ")}
 									/>
 								) : null}
+
 								<div className="flex flex-wrap items-baseline justify-between gap-x-3">
 									<h3 className="font-semibold text-(--foreground-color)">{name}</h3>
+
 									<time dateTime={project.createdAt} className="text-sm text-(--muted-color) [font-variant-numeric:tabular-nums]">
 										{formatSideProjectDate(locale, project.createdAt)}
 									</time>
@@ -111,6 +115,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 													<use href={`${skillLogos}#${icon}`} />
 												</svg>
 											) : null}
+
 											{language}{topics.length > 0 ? "," : ""}
 										</span>
 									) : null}
@@ -120,9 +125,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 
 								<p
 									className={[
-										// LINK LAYOUT
 										"mt-2 flex flex-wrap items-center gap-x-3",
-										// TYPOGRAPHY
 										"text-sm font-medium text-(--foreground-color)",
 									].join(" ")}
 								>
@@ -132,6 +135,7 @@ export function SideProjectsSection({ content, locale, title }: Readonly<SidePro
 
 									{project.homepageUrl ? (<>
 										<span aria-hidden="true" className="h-4 w-0.5 bg-(--border-color)" />
+
 										<ExternalLink className={linkClass} href={project.homepageUrl}>
 											{homepageLabel(project.homepageUrl)}<span className="sr-only"> - {name}</span>
 										</ExternalLink>
